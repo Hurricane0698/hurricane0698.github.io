@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import { withBase } from '../consts';
+import { localePrefix, type Locale } from '../i18n/ui';
+import {
+  type ArticleEntry,
+  CATEGORY_META,
+  STATUS_META,
+  countBilingualStats,
+  formatDateCompact,
+  formatDateISO,
+  formatReadingTime,
+  getArticleTopics,
+} from '../utils/articles';
+
+interface Props {
+  entry: ArticleEntry;
+  lang?: Locale;
+  showThumb?: boolean;
+}
+
+const { entry, lang, showThumb = true } = Astro.props;
+const { data } = entry;
+const locale: Locale = lang ?? (data.lang === 'en' ? 'en' : 'zh-CN');
+const isEn = locale === 'en';
+const prefix = localePrefix(locale);
+
+const topics = getArticleTopics(entry);
+const stats = countBilingualStats(entry.body ?? '');
+const cat = CATEGORY_META[data.category];
+const hasThumb = showThumb && Boolean(data.cover);
+const searchText = [
+  data.title,
+  data.subtitle ?? '',
+  data.description,
+  ...topics,
+  cat.zh,
+  cat.en,
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<li
+  class:list={['article-row', !hasThumb && 'article-row--no-thumb']}
+  data-category={data.category}
+  data-search={searchText}
+>
+  <div class="article-row__date">
+    <time datetime={formatDateISO(data.pubDate)}>{formatDateCompact(data.pubDate)}</time>
+    <span class="article-row__cat">{isEn ? cat.en : cat.zh}</span>
+  </div>
+
+  <div>
+    <h3 class="article-row__title">
+      <a href={withBase(`${prefix}/articles/${entry.id}/`)}>{data.title}</a>
+    </h3>
+    <p class="article-row__desc">{data.description}</p>
+    <div class="article-row__foot">
+      <span>{formatReadingTime(stats.readingMinutes, locale)}</span>
+      {
+        data.status !== 'published' && (
+          <span class="status-tag">
+            {isEn ? STATUS_META[data.status].en : STATUS_META[data.status].zh}
+          </span>
+        )
+      }
+      {
+        topics.slice(0, 3).map((topic) => (
+          <a
+            class="article-row__topic"
+            href={withBase(`${prefix}/topics/${encodeURIComponent(topic)}/`)}
+          >
+            # {topic}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    hasThumb && data.cover && (
+      <a
+        class="article-row__thumb"
+        href={withBase(`${prefix}/articles/${entry.id}/`)}
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <Image
+          src={data.cover}
+          alt={data.coverAlt ?? data.title}
+          widths={[240, 360]}
+          sizes="156px"
+          loading="lazy"
+        />
+      </a>
+    )
+  }
+</li>

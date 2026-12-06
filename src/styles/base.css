@@ -1,0 +1,397 @@
+/* ============================================================================
+ * Base Reset, Editorial Chrome (Header / Footer), and Print Styles
+ * ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--paper);
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'pnum' on, 'lnum' on, 'liga' on;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--paper);
+  color: var(--ink-body);
+  overflow-x: clip;
+}
+
+main.site-main {
+  flex: 1 0 auto;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration-skip-ink: auto;
+}
+
+::selection {
+  background: rgba(198, 97, 63, 0.16);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-indigo);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Site Header — Anthropic / Alignment Science restrained single-row bar
+ * -------------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: var(--header-height);
+  background: var(--paper);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.site-header__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.site-brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  transform: translateY(2px);
+  color: var(--ink);
+  flex: none;
+}
+
+.site-brand__name {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.site-brand__sep {
+  color: var(--border-strong);
+  font-weight: 300;
+}
+
+.site-brand__sub {
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--ink-secondary);
+  letter-spacing: 0.005em;
+}
+
+@media (max-width: 560px) {
+  .site-brand__sep,
+  .site-brand__sub {
+    display: none;
+  }
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.15rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 450;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.site-nav__link:hover {
+  color: var(--ink);
+}
+
+.site-nav__link[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: var(--border-ink);
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}
+
+.site-nav__rss {
+  padding: 0.25rem;
+  color: var(--ink-muted);
+}
+
+.site-nav__rss svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Seamless 中 / EN language switcher */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.15rem;
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--border-subtle);
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  line-height: 1.25;
+}
+
+.lang-switch__item {
+  padding: 0.14rem 0.28rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-weight: 450;
+  border-radius: 999px;
+  transition: color 0.15s ease;
+}
+
+.lang-switch__item:hover {
+  color: var(--ink);
+}
+
+.lang-switch__item[aria-current='true'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.lang-switch__sep {
+  color: var(--border-strong);
+  font-size: 0.7rem;
+  user-select: none;
+}
+
+@media (max-width: 560px) {
+  .site-header__inner {
+    gap: 0.5rem;
+  }
+
+  .site-nav__rss {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-brand {
+    gap: 0.35rem;
+  }
+
+  .site-brand__name {
+    font-size: 0.84rem;
+  }
+
+  :lang(en) .site-brand__name {
+    font-size: 0.78rem;
+    letter-spacing: -0.025em;
+  }
+
+  .site-nav {
+    gap: 0.42rem;
+  }
+
+  .site-nav__link {
+    padding: 0.25rem 0.1rem;
+    font-size: 0.78rem;
+  }
+
+  .lang-switch {
+    margin-left: 0.1rem;
+    padding: 0 0 0 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .lang-switch__item {
+    padding: 0.1rem 0.18rem;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * Site Footer — quiet editorial colophon
+ * -------------------------------------------------------------------------- */
+.site-footer {
+  margin-top: 6rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--paper-subtle);
+  padding: 3rem 0 3.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+@media (max-width: 760px) {
+  .site-footer {
+    margin-top: 4rem;
+    padding: 2.25rem 0 2.5rem;
+  }
+
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+}
+
+.site-footer__heading {
+  margin: 0 0 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.site-footer__brand {
+  margin: 0 0 0.45rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.site-footer__desc {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--ink-secondary);
+}
+
+.site-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.site-footer__list a {
+  text-decoration: none;
+  color: var(--ink-secondary);
+  transition: color 0.16s ease;
+}
+
+.site-footer__list a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-footer__bottom {
+  margin-top: 2.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.site-footer__bottom a {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.18em;
+}
+
+.site-footer__bottom a:hover {
+  color: var(--ink);
+}
+
+/* Print styling lives in src/styles/print.css */

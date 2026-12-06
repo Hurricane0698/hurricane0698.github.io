@@ -1,0 +1,27 @@
+---
+/**
+ * Editorial figure container supporting Distill-style column widths:
+ * `body` (660px), `outset` (breaks out gently on desktop), `page` (body + right margin).
+ */
+interface Props {
+  number?: string | number;
+  caption?: string;
+  width?: 'body' | 'outset' | 'page';
+}
+
+const { number, caption, width = 'body' } = Astro.props;
+const widthClass =
+  width === 'outset' ? 'l-body-outset' : width === 'page' ? 'l-page' : 'l-body';
+---
+
+<figure class={widthClass}>
+  <slot />
+  {
+    caption && (
+      <figcaption>
+        {number !== undefined && <strong>Figure {number}. </strong>}
+        {caption}
+      </figcaption>
+    )
+  }
+</figure>

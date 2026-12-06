@@ -1,0 +1,221 @@
+---
+import { SITE, withBase } from '../consts';
+import { UI, localePrefix, type Locale } from '../i18n/ui';
+import {
+  type ArticleEntry,
+  CATEGORY_META,
+  buildBibTeX,
+  buildPlainCitation,
+  formatDateCompact,
+} from '../utils/articles';
+
+interface Props {
+  entry: ArticleEntry;
+  canonicalUrl: string;
+  related: ArticleEntry[];
+  staticPdf?: string | null;
+  pdfFilename?: string;
+}
+
+const { entry, canonicalUrl, related, staticPdf = null, pdfFilename } = Astro.props;
+const { data } = entry;
+const locale: Locale = data.lang === 'en' ? 'en' : 'zh-CN';
+const isEn = locale === 'en';
+const t = UI[locale];
+const prefix = localePrefix(locale);
+const bibtex = buildBibTeX(entry, canonicalUrl);
+const plainCitation = buildPlainCitation(entry, canonicalUrl);
+const references = data.references ?? [];
+---
+
+<aside class="article-appendix" aria-label={t.article.appendixAria}>
+  {
+    data.aiStatement && (
+      <section class="appendix-section" id="ai-statement">
+        <h2 class="appendix-heading">
+          <span>{t.article.aiHeading}</span>
+        </h2>
+        {data.aiStatement.split('\n\n').map((para) => (
+          <p class="appendix-text">{para}</p>
+        ))}
+        {data.aiCollaborators && data.aiCollaborators.length > 0 && (
+          <div class="ai-models" aria-label={t.article.aiModelsAria}>
+            {data.aiCollaborators.map((model) => (
+              <span class="ai-model-chip">{model}</span>
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  <section class="appendix-section" id="cite">
+    <h2 class="appendix-heading">
+      <span>{t.article.citeHeading}</span>
+      <span class="pdf-action-bar">
+        {
+          staticPdf && (
+            <a
+              class="copy-bibtex-btn"
+              href={withBase(staticPdf)}
+              download={pdfFilename}
+              style="text-decoration:none;"
+            >
+              {t.article.downloadPdf}
+            </a>
+          )
+        }
+        <button type="button" class="copy-bibtex-btn" data-print-pdf>
+          {t.article.printPdf}
+        </button>
+        <button
+          type="button"
+          class="copy-bibtex-btn"
+          data-copy-target="article-bibtex"
+          data-copied-label={t.article.copiedBibtex}
+        >
+          {t.article.copyBibtex}
+        </button>
+      </span>
+    </h2>
+    <p class="citation-plain">{plainCitation}</p>
+    {
+      data.doi && (
+        <p class="appendix-text">
+          DOI:{' '}
+          <a
+            href={`https://doi.org/${data.doi}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {data.doi}
+          </a>
+        </p>
+      )
+    }
+    <div class="bibtex-box">
+      <pre id="article-bibtex">{bibtex}</pre>
+    </div>
+  </section>
+
+  <section class="appendix-section" id="license">
+    <h2 class="appendix-heading">
+      <span>{t.article.licenseHeading}</span>
+    </h2>
+    <p class="appendix-text">
+      {
+        isEn ? (
+          <>
+            Original text by {SITE.author.nameEn} is licensed under{' '}
+            <a href={data.licenseUrl} target="_blank" rel="noopener noreferrer">
+              {data.license}
+            </a>
+            . Sharing, translation, and adaptation are welcome with attribution to the author and original publication.
+          </>
+        ) : (
+          <>
+            本文正文采用{' '}
+            <a href={data.licenseUrl} target="_blank" rel="noopener noreferrer">
+              {data.license}
+            </a>{' '}
+            国际许可协议。欢迎转载、翻译、引用及二次创作，请注明作者与原文出处。
+          </>
+        )
+      }
+    </p>
+    {
+      (data.licenseNote || data.coverCaption) && (
+        <p class="appendix-text">
+          {data.licenseNote ?? t.article.licenseDefaultNote}
+        </p>
+      )
+    }
+  </section>
+
+  {
+    references.length > 0 && (
+      <section class="appendix-section" id="references">
+        <h2 class="appendix-heading">
+          <span>{t.article.refHeading}</span>
+          <span>{references.length}</span>
+        </h2>
+        <ol class="ref-list">
+          {references.map((ref) => (
+            <li class="ref-item" id={`ref-${ref.id}`}>
+              <span class="ref-num">[{ref.id}]</span>
+              <div class="ref-body">
+                <span>{ref.authors}</span>
+                {', '}
+                {ref.url ? (
+                  <a href={ref.url} target="_blank" rel="noopener noreferrer">
+                    <span class="ref-title">{ref.title}</span>
+                  </a>
+                ) : (
+                  <span class="ref-title">{ref.title}</span>
+                )}
+                {ref.venue ? `, ${ref.venue}` : ''}
+                {ref.year ? `, ${ref.year}` : ''}
+                {ref.doi ? (
+                  <>
+                    . DOI:{' '}
+                    <a
+                      href={`https://doi.org/${ref.doi}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {ref.doi}
+                    </a>
+                  </>
+                ) : (
+                  '.'
+                )}
+                {ref.note ? ` ${ref.note}` : ''}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="appendix-section" id="further-reading">
+        <h2 class="appendix-heading">
+          <span>{t.article.furtherHeading}</span>
+          <a
+            href={withBase(`${prefix}/articles/`)}
+            style="text-transform:none;letter-spacing:0;font-weight:450;text-decoration:none;color:var(--ink-secondary);"
+          >
+            {t.article.allArticles}
+          </a>
+        </h2>
+        <div class="appendix-related">
+          {related.map((item) => (
+            <a
+              class="appendix-related__card"
+              href={withBase(`${prefix}/articles/${item.id}/`)}
+            >
+              <span class="appendix-related__meta">
+                {isEn ? CATEGORY_META[item.data.category].en : CATEGORY_META[item.data.category].zh}{' '}
+                · {formatDateCompact(item.data.pubDate)}
+              </span>
+              <span class="appendix-related__title">{item.data.title}</span>
+              <span class="appendix-related__desc">{item.data.description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</aside>
+
+{
+  references.length > 0 && (
+    <script
+      type="application/json"
+      id="article-refs"
+      set:html={JSON.stringify(references)}
+    />
+  )
+}

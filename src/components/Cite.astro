@@ -1,0 +1,22 @@
+---
+/**
+ * Inline academic citation trigger (`[3]` or `[6, 7]`).
+ * Displays a Transformer Circuits style hover/focus reference card when the
+ * article frontmatter declares structured `references`.
+ */
+interface Props {
+  id: number | number[];
+}
+
+const { id } = Astro.props;
+const ids = Array.isArray(id) ? id : [id];
+const firstId = ids[0];
+const label = `[${ids.join(', ')}]`;
+---
+
+<a
+  class="cite-ref"
+  href={`#ref-${firstId}`}
+  data-refs={ids.join(',')}
+  aria-label={`Reference ${ids.join(', ')}`}
+>{label}</a>

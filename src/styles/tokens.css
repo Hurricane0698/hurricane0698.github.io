@@ -1,0 +1,78 @@
+/* ============================================================================
+ * Design Tokens
+ * ----------------------------------------------------------------------------
+ * Color tokens informed by Anthropic Research (ivory paper ground, warm slate
+ * ink, low-saturation clay & olive accents), Transformer Circuits (parchment
+ * diagram nodes & hairline strokes), and Distill (deep scholarly indigo links,
+ * echoing the Prussian indigo ink of `墨韵双鱼旋流.png`).
+ * ========================================================================== */
+
+:root {
+  /* Paper & Surface Neutrals (Anthropic ivory ramp) */
+  --paper: #faf9f5;
+  --paper-subtle: #f5f4ed;
+  --paper-muted: #f0eee6;
+  --paper-oat: #e3dacc;
+  --node-parchment: #ebe8de;
+  --node-stroke: #6d6a5c;
+
+  /* Hairlines & Borders */
+  --border-subtle: #e8e6dc;
+  --border-default: #dedcd1;
+  --border-strong: #c8c5b8;
+  --border-ink: #8f8d84;
+
+  /* Ink & Text Hierarchy */
+  --ink: #141413;
+  --ink-body: #1f1e1c;
+  --ink-secondary: #5e5d59;
+  --ink-muted: #73726c;
+  --ink-faint: #96948c;
+
+  /* Natural Low-Saturation Editorial Accents */
+  --accent-indigo: #1f3a5c;       /* scholarly citations, active TOC, ink wash */
+  --accent-indigo-soft: #e9eef3;
+  --accent-clay: #c6613f;         /* restrained contrast, intervention markers */
+  --accent-clay-soft: #f5e9e3;
+  --accent-olive: #5f7148;        /* secondary diagram series, verified states */
+  --accent-olive-soft: #ecf0e6;
+  --accent-ochre: #8a6c3a;        /* working-note badges, subtle warnings */
+  --accent-ochre-soft: #f4efe3;
+
+  /* Typography */
+  --font-serif:
+    'Source Serif 4 Variable', 'Source Serif 4',
+    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong',
+    'Georgia', 'Times New Roman', serif;
+  --font-sans:
+    'Inter Variable', 'Inter',
+    'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Hiragino Sans GB',
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono',
+    'SFMono-Regular', ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii — crisp book/editorial restraint */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+
+  /* Spacing & Header */
+  --header-height: 66px;
+  --topbar-height: 44px;
+
+  /* Elevation — kept paper-flat except true floating popovers */
+  --shadow-popover:
+    0 2px 6px rgba(20, 20, 19, 0.06),
+    0 12px 32px rgba(20, 20, 19, 0.09);
+
+  /* Stacking */
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-topbar: 50;
+  --z-popover: 60;
+  --z-drawer: 80;
+
+  /* Transitions */
+  --ease-quiet: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

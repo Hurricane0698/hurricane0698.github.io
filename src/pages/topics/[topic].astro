@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import TopicDetailView from '../../views/TopicDetailView.astro';
+import { translateTopic } from '../../i18n/ui';
+import { type ArticleEntry, getArticleTopics, sortArticles } from '../../utils/articles';
+
+export async function getStaticPaths() {
+  const all = sortArticles(await getCollection('articles', ({ data }) => !data.draft));
+  const enAll = await getCollection('articlesEn', ({ data }) => !data.draft);
+  const enTopics = new Set(enAll.flatMap((e) => getArticleTopics(e)));
+
+  const topicMap = new Map<string, ArticleEntry[]>();
+  for (const entry of all) {
+    for (const topic of getArticleTopics(entry)) {
+      if (!topicMap.has(topic)) topicMap.set(topic, []);
+      topicMap.get(topic)!.push(entry);
+    }
+  }
+
+  return [...topicMap.entries()].map(([topic, entries]) => ({
+    params: { topic },
+    props: {
+      topic,
+      entries,
+      hasAlternateTopic: enTopics.has(translateTopic(topic, 'en')),
+    },
+  }));
+}
+
+interface Props {
+  topic: string;
+  entries: ArticleEntry[];
+  hasAlternateTopic: boolean;
+}
+
+const { topic, entries, hasAlternateTopic } = Astro.props;
+---
+
+<TopicDetailView
+  lang="zh-CN"
+  topic={topic}
+  entries={entries}
+  hasAlternateTopic={hasAlternateTopic}
+/>

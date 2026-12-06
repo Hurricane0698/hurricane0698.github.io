@@ -1,0 +1,42 @@
+{
+  "name": "personal_website",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "sync:katex": "node scripts/sync-katex.mjs",
+    "prebuild": "node scripts/sync-katex.mjs",
+    "build": "astro build",
+    "export:pdf": "node scripts/export-pdf.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "import:obsidian": "node scripts/import-obsidian.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "astro": "^7.4.14",
+    "katex": "^0.19.1",
+    "mermaid": "^12.4.1",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-katex": "^7.0.1",
+    "rehype-slug": "^6.0.0",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.35.0",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
+    "typescript": "^6.0.3"
+  }
+}

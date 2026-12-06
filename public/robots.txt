@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hurricane0698.github.io/sitemap-index.xml

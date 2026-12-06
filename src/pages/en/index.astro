@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import HomeView from '../../views/HomeView.astro';
+import { sortArticles } from '../../utils/articles';
+
+const all = sortArticles(await getCollection('articlesEn', ({ data }) => !data.draft));
+---
+
+<HomeView lang="en" articles={all} />

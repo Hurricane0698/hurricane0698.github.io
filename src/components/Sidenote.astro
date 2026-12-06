@@ -1,0 +1,15 @@
+---
+/**
+ * Margin sidenote (floats into the right rail at >= 1220px, renders as a quiet
+ * inline inset note on narrower screens).
+ */
+interface Props {
+  label?: string;
+}
+const { label } = Astro.props;
+---
+
+<span class="sidenote" role="note">
+  {label && <strong style="color:var(--ink);margin-right:0.35em;">{label}</strong>}
+  <slot />
+</span>

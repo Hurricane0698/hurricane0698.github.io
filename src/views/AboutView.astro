@@ -1,0 +1,466 @@
+---
+import { Image } from 'astro:assets';
+import portraitImg from '../assets/portrait.jpg';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, withBase } from '../consts';
+import { UI, type Locale } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+const t = UI[lang];
+const alternateHref = isEn ? '/about/' : '/en/about/';
+---
+
+<BaseLayout
+  title={`${isEn ? 'About & CV' : '关于与简历'} · ${t.siteTitle}`}
+  description={
+    isEn
+      ? 'Education, research interests, open-source projects, and publishing principles of Junfeng Yang (Harbin Institute of Technology).'
+      : '杨俊峰（Junfeng Yang）的教育背景、研究兴趣、开源项目经历与个人研究日志出版说明。'
+  }
+  lang={lang}
+  alternateHref={alternateHref}
+  ogImage={portraitImg.src}
+>
+  <div class="page-shell">
+    <header class="subpage-header about-hero">
+      <div>
+        <p class="subpage-header__kicker">About & Curriculum Vitae</p>
+        <h1 class="subpage-header__title">
+          {isEn ? `${SITE.author.nameEn} · ${SITE.author.name}` : `${SITE.author.name} · ${SITE.author.nameEn}`}
+        </h1>
+        <p class="subpage-header__lead">
+          {
+            isEn
+              ? 'Undergraduate student at Harbin Institute of Technology. Drawn to foundational questions in artificial intelligence, language model systems, and emergent multi-agent intelligence—working from first-principles implementation and candid writing toward research that is both right and important.'
+              : '哈尔滨工业大学本科在读。对人工智能的基础理论、语言模型系统实现与智能涌现保持长期好奇，希望通过深入底层细节与真诚写作，做正确且重要的研究。'
+          }
+        </p>
+      </div>
+
+      <figure class="about-portrait">
+        <div class="about-portrait__frame">
+          <Image
+            src={portraitImg}
+            alt={isEn ? 'Portrait of Junfeng Yang' : '杨俊峰个人肖像'}
+            widths={[240, 360, 540]}
+            sizes="(max-width: 720px) 124px, 172px"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <figcaption>{isEn ? 'Harbin, 2026' : '哈尔滨 · 2026'}</figcaption>
+      </figure>
+    </header>
+
+    {
+      isEn ? (
+        <>
+          <!-- Overview & Links (EN) -->
+          <section class="cv-section" aria-labelledby="cv-about">
+            <h2 class="cv-section__label" id="cv-about">Overview</h2>
+            <div class="cv-content">
+              <p class="cv-intro">
+                This site is my long-term personal Research Journal for theoretical derivations, systems engineering notes, essays on research methodology, and annual reflections. I believe understanding requires building, and that good writing should leave readers—and one’s future self—with clearer, non-redundant insight.
+              </p>
+              <dl class="cv-kv" style="margin-top:1.35rem;">
+                <div class="cv-kv__row">
+                  <dt>GitHub</dt>
+                  <dd>
+                    <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">
+                      github.com/Hurricane0698
+                    </a>
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Community</dt>
+                  <dd>
+                    <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">
+                      linux.do/u/xyuan_issac
+                    </a>
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Research Interests</dt>
+                  <dd>
+                    LLM Systems · Deep Learning Architectures · Emergent Intelligence in Multi-Agent Systems
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Syndication</dt>
+                  <dd>
+                    <a href={withBase('/en/rss.xml')}>RSS 2.0 Feed (EN)</a>
+                    {' · '}
+                    <a href={withBase('/rss.xml')}>RSS 2.0 Feed (ZH)</a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <!-- Education (EN) -->
+          <section class="cv-section" aria-labelledby="cv-edu">
+            <h2 class="cv-section__label" id="cv-edu">Education</h2>
+            <div class="cv-content">
+              <div class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3 class="cv-entry__title">
+                    Harbin Institute of Technology · Robotics &amp; Intelligent Equipment
+                  </h3>
+                  <span class="cv-entry__period">2025.09 – 2029.06</span>
+                </div>
+                <p class="cv-entry__sub">B.Eng. Candidate · Harbin, China</p>
+                <ul class="cv-list">
+                  <li>
+                    <strong>Core Coursework:</strong> Calculus / Linear Algebra / Introduction to Artificial Intelligence &amp; Computing
+                  </li>
+                  <li>
+                    <strong>Research Interests:</strong> LLM Systems / Deep Learning Neural Network Architectures / Emergent Intelligence in Multi-Agent Relationships
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Projects (EN) -->
+          <section class="cv-section" aria-labelledby="cv-projects">
+            <h2 class="cv-section__label" id="cv-projects">Projects</h2>
+            <div class="cv-content">
+              <article class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3 class="cv-entry__title">
+                    TransformerLM from Scratch: Small LM Training System &amp; Learning-Rate Experiments
+                  </h3>
+                  <span class="cv-entry__period">2026.05 – Present</span>
+                </div>
+                <p class="cv-entry__sub">
+                  Independent implementation / extension of Stanford CS336 Assignment 1 ·{' '}
+                  <a
+                    href="https://github.com/Hurricane0698/TransformerLM-from-scratch"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Hurricane0698/TransformerLM-from-scratch
+                  </a>
+                </p>
+                <ul class="cv-list">
+                  <li>
+                    Built an end-to-end small language model training system from scratch in PyTorch—covering BPE tokenizer, TransformerLM, AdamW optimizer, training loop, and evaluation scripts—guided by <em>Build a Large Language Model (From Scratch)</em> and CS336 Assignment 1.
+                  </li>
+                  <li>
+                    Implemented and debugged RMSNorm, RoPE, Causal Multi-Head Attention, SwiGLU FFN, cross-entropy loss, AdamW, cosine learning-rate schedule, and checkpointing for a ~17M-parameter TransformerLM.
+                  </li>
+                  <li>
+                    Conducted local learning-rate sweeps comparing convergence speed and divergence regimes, then trained the model on TinyStories for ~320M tokens seen on a single cloud B200 GPU using the tuned learning rate.
+                  </li>
+                  <li>
+                    Evaluated temperature, top-k, and top-p decoding strategies on coherence, diversity, and repetition modes; documented loss curves, configs, and experimental reports.
+                  </li>
+                </ul>
+              </article>
+
+              <article class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3 class="cv-entry__title">
+                    NovelWriter: Structured World-Model-Driven AI Application for Long-Form Fiction
+                  </h3>
+                  <span class="cv-entry__period">2025.12 – 2026.03</span>
+                </div>
+                <p class="cv-entry__sub">
+                  Independent / Open-Source · GitHub 200+ stars, 50+ forks ·{' '}
+                  <a
+                    href="https://github.com/Hurricane0698/novelwriter"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Hurricane0698/novelwriter
+                  </a>
+                </p>
+                <ul class="cv-list">
+                  <li>
+                    <strong>Overview:</strong> Built an open-source, self-hosted AI long-form writing application addressing context forgetting, lore inconsistency, hallucination, and high token cost—supporting both drafting from scratch and continuing existing novels.
+                  </li>
+                  <li>
+                    <strong>Architecture:</strong> Designed a three-tier structured external memory (<em>World System — Entities — Relations</em>) modeling characters, locations, factions, rules, and links explicitly; built dynamic context assembly using entity relevance, relation adjacency, and chapter-window indexing.
+                  </li>
+                  <li>
+                    <strong>Writing Pipeline:</strong> Implemented an end-to-end flow of <em>Import text/outline → Build world model → AI chapter draft → Human review &amp; polish</em>, with BYOK support, custom model endpoints, lore retrieval, outlining, and writing-assistant tool calls.
+                  </li>
+                  <li>
+                    <strong>Agent Tooling:</strong> Implemented a Find-Open-Read style toolchain enabling the agent to query lore, inspect context windows, and assist brainstorming on demand.
+                  </li>
+                  <li>
+                    <strong>Evaluation:</strong> Annotated 407 entity anchors and 465 relation anchors across 5 novels of varying length and genre (4,417 chapters / 14.65M Chinese characters, including <em>The Three-Body Problem</em>, <em>Journey to the West</em>, and <em>Lord of the Mysteries</em>), evaluating recall with Precision, Recall, NDCG, and MRR. Under a Top-64 entity / Top-96 relation budget, entity hits rose from 36/407 to 80/407 (Precision 14.1% → 31.3%), while compressing candidate prompt tokens by ~51.3% on a 6.38M-character test set.
+                  </li>
+                  <li>
+                    <strong>Performance:</strong> Introduced Rust/PyO3 acceleration for candidate scanning, co-occurrence counting, and state-index construction, achieving ~417 ms runtime and 144 MB peak RSS on a 5.24M-character corpus.
+                  </li>
+                  <li>
+                    <strong>Community:</strong> Earned 200+ stars and 50+ forks on GitHub, accompanied by technical design write-ups shared on LinuxDo.
+                  </li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <!-- Skills & Honors (EN) -->
+          <section class="cv-section" aria-labelledby="cv-skills">
+            <h2 class="cv-section__label" id="cv-skills">Skills &amp; Honors</h2>
+            <div class="cv-content">
+              <dl class="cv-kv">
+                <div class="cv-kv__row">
+                  <dt>Deep Learning &amp; LLMs</dt>
+                  <dd>
+                    Foundations of deep learning; comfortable with NumPy and PyTorch; hands-on understanding of tokenization, attention, normalization, optimization, and decoding.
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Agents &amp; Systems</dt>
+                  <dd>
+                    Experience building structured external memory, tool-calling workflows, and long-context consistency systems for LLM applications.
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Engineering Tools</dt>
+                  <dd>
+                    Python / Linux / WSL / Git / tmux / NumPy / PyTorch / Matplotlib / VS Code; experienced with AI coding agents (Claude Code, Codex CLI).
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Honors</dt>
+                  <dd>
+                    Provincial First Prize in High School Physics Olympiad; Municipal First Prize in Mathematics Olympiad.
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Traits</dt>
+                  <dd>Strong intellectual curiosity and self-direction.</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <!-- Colophon (EN) -->
+          <section class="cv-section" aria-labelledby="cv-colophon">
+            <h2 class="cv-section__label" id="cv-colophon">Colophon</h2>
+            <div class="cv-content">
+              <p class="cv-intro">
+                Statically built with Astro, TypeScript, and Markdown/MDX and hosted on GitHub Pages. Body prose is set in Source Serif 4 paired with Noto Serif SC; headings and interface labels use Inter and Noto Sans SC; code and equations use JetBrains Mono and KaTeX. Every article supports archival A4 PDF export.
+              </p>
+              <p class="cv-intro">
+                The publication grid and editorial tokens adapt open-source ideas from Distill v2 (Apache-2.0) and Research Article Template (CC-BY-4.0), studying the long-form publishing practices of Anthropic Research and Transformer Circuits. Unless noted otherwise, original text is licensed under{' '}
+                <a href={SITE.defaultLicense.url} target="_blank" rel="noopener noreferrer">
+                  CC BY 4.0
+                </a>
+                ; museum cover art (Art Institute of Chicago CC0 open access) and cited figures carry individual attributions. Every article with material AI involvement includes an explicit AI Collaboration Statement.
+              </p>
+            </div>
+          </section>
+        </>
+      ) : (
+        <>
+          <!-- Overview & Links (ZH) -->
+          <section class="cv-section" aria-labelledby="cv-about">
+            <h2 class="cv-section__label" id="cv-about">简介</h2>
+            <div class="cv-content">
+              <p class="cv-intro">
+                这里是我长期维护的个人 Research Journal，用于沉淀 AI 理论推导、系统实现复盘、科研方法论随笔与阶段性札记。我相信「不能构建，何谈理解」，也相信好的写作应当帮助读者——以及未来的自己——抵达更清晰、非冗余的理解。
+              </p>
+              <dl class="cv-kv" style="margin-top:1.35rem;">
+                <div class="cv-kv__row">
+                  <dt>GitHub</dt>
+                  <dd>
+                    <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">
+                      github.com/Hurricane0698
+                    </a>
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>社区主页</dt>
+                  <dd>
+                    <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">
+                      linux.do/u/xyuan_issac
+                    </a>
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>研究兴趣</dt>
+                  <dd>
+                    LLM Systems · Deep Learning Architecture · 智能在 Multi-Agent 关系中的涌现
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>订阅更新</dt>
+                  <dd>
+                    <a href={withBase('/rss.xml')}>RSS 2.0 Feed（中文）</a>
+                    {' · '}
+                    <a href={withBase('/en/rss.xml')}>RSS 2.0 Feed (EN)</a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <!-- Education (ZH) -->
+          <section class="cv-section" aria-labelledby="cv-edu">
+            <h2 class="cv-section__label" id="cv-edu">教育背景</h2>
+            <div class="cv-content">
+              <div class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3 class="cv-entry__title">哈尔滨工业大学 · 机器人与智能装备</h3>
+                  <span class="cv-entry__period">2025.09 – 2029.06</span>
+                </div>
+                <p class="cv-entry__sub">本科在读 · Harbin Institute of Technology</p>
+                <ul class="cv-list">
+                  <li>
+                    <strong>核心课程：</strong>微积分 / 线性代数 / 人工智能与计算机导论
+                  </li>
+                  <li>
+                    <strong>研究兴趣：</strong>LLM Systems / Deep Learning NN Architecture / 智能在 Multi-Agent 关系中的涌现
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Projects (ZH) -->
+          <section class="cv-section" aria-labelledby="cv-projects">
+            <h2 class="cv-section__label" id="cv-projects">项目经历</h2>
+            <div class="cv-content">
+              <article class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3 class="cv-entry__title">
+                    从零构建 TransformerLM：小型语言模型训练系统实现与学习率实验
+                  </h3>
+                  <span class="cv-entry__period">2026.05 – 至今</span>
+                </div>
+                <p class="cv-entry__sub">
+                  独立实现 / CS336 Assignment 1 延伸 ·{' '}
+                  <a
+                    href="https://github.com/Hurricane0698/TransformerLM-from-scratch"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Hurricane0698/TransformerLM-from-scratch
+                  </a>
+                </p>
+                <ul class="cv-list">
+                  <li>
+                    基于《从零构建大模型》与 CS336 Assignment 1，独立手写实现从 BPE tokenizer、TransformerLM、AdamW 优化器到训练循环与评估脚本的端到端小型语言模型训练系统。
+                  </li>
+                  <li>
+                    实现并调试 RMSNorm、RoPE、Causal Multi-Head Attention、SwiGLU FFN、cross-entropy loss、AdamW、cosine learning rate schedule、checkpoint 等核心组件，完成约 17M 参数 TransformerLM。
+                  </li>
+                  <li>
+                    在本地完成 learning rate sweep，比较不同学习率下的收敛速度与发散现象；基于最优学习率在云端 B200 单卡上使用 TinyStories 完成约 320M tokens seen 训练。
+                  </li>
+                  <li>
+                    基于训练基模进行 temperature、top-k、top-p 采样实验，对比不同解码策略下生成文本的连贯性、多样性与重复模式；整理 loss curve、训练配置与实验分析报告。
+                  </li>
+                </ul>
+              </article>
+
+              <article class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3 class="cv-entry__title">
+                    NovelWriter：面向长篇小说创作的结构化世界模型驱动 AI 写作应用
+                  </h3>
+                  <span class="cv-entry__period">2025.12 – 2026.03</span>
+                </div>
+                <p class="cv-entry__sub">
+                  独立开发 / 开源项目 · GitHub 200+ stars, 50+ forks ·{' '}
+                  <a
+                    href="https://github.com/Hurricane0698/novelwriter"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Hurricane0698/novelwriter
+                  </a>
+                </p>
+                <ul class="cv-list">
+                  <li>
+                    <strong>项目概述：</strong>针对通用 LLM 在长篇写作中容易出现上下文遗忘、设定不一致、幻觉和高成本问题，开发开源自部署长篇小说 AI 写作应用，支持从零创作与基于已有小说续写。
+                  </li>
+                  <li>
+                    <strong>系统架构：</strong>设计「世界体系—实体—关系」三层结构化外部记忆，将人物、地点、组织、设定与关系显式建模；实现基于实体相关性、关系邻接与章节窗口索引的 context assembly，在生成时动态注入世界状态与约束信息。
+                  </li>
+                  <li>
+                    <strong>写作 Pipeline：</strong>实现 <em>导入文本/大纲 → 构建世界模型 → AI 生成章节 → 人类审核精修</em> 的完整流程；支持 BYOK、自定义模型接入、设定检索、文本构思与写作助手工具调用。
+                  </li>
+                  <li>
+                    <strong>Agent 与工具调用：</strong>实现 Find-Open-Read 风格的写作辅助工具链，使 Agent 能够根据写作需求检索设定、读取上下文并辅助头脑风暴。
+                  </li>
+                  <li>
+                    <strong>数据与评测：</strong>基于《三体 1》《西游记》《诡秘之主》等 5 本不同长度与文体文本（共 4,417 章 / 1,464.6 万字符），标注 407 个实体锚点与 465 个关系锚点，使用 Precision / Recall / NDCG / MRR 评估候选召回质量。在 Top-64 实体、Top-96 关系预算下，实体候选命中从 36/407 提升至 80/407，Precision 从 14.1% 提升至 31.3%，在 638 万字符评测集上将候选 prompt token 压缩约 51.3%。
+                  </li>
+                  <li>
+                    <strong>性能优化：</strong>针对长文本世界模型构建的高内存与低速瓶颈，引入 Rust/PyO3 加速候选扫描、共现统计与状态索引构建，在 524 万字符样例上实现约 417ms、144MB Peak RSS 的核心索引构建开销。
+                  </li>
+                  <li>
+                    <strong>开源成果：</strong>项目获得 GitHub 200+ stars、50+ forks，并在开源社群 LinuxDo 发布项目思路与技术总结。
+                  </li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <!-- Skills & Honors (ZH) -->
+          <section class="cv-section" aria-labelledby="cv-skills">
+            <h2 class="cv-section__label" id="cv-skills">技能与荣誉</h2>
+            <div class="cv-content">
+              <dl class="cv-kv">
+                <div class="cv-kv__row">
+                  <dt>深度学习与 LLM</dt>
+                  <dd>
+                    深度学习基础，熟悉 NumPy、PyTorch，理解 tokenizer、attention、normalization、optimizer、decoding 等核心环节。
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Agent 与应用系统</dt>
+                  <dd>
+                    具备结构化记忆、工具调用、长文本一致性维护等 AI 应用系统开发经验。
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>工程工具</dt>
+                  <dd>
+                    Python / Linux / WSL / Git / tmux / NumPy / PyTorch / Matplotlib / VS Code；熟悉 Claude Code、Codex CLI 等 AI 编程工具。
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>竞赛荣誉</dt>
+                  <dd>高中阶段曾获物理竞赛省级一等奖、数学竞赛市级一等奖。</dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>个人特质</dt>
+                  <dd>好奇心浓厚，自驱力较强。</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <!-- Colophon (ZH) -->
+          <section class="cv-section" aria-labelledby="cv-colophon">
+            <h2 class="cv-section__label" id="cv-colophon">出版与版本说明</h2>
+            <div class="cv-content">
+              <p class="cv-intro">
+                本站基于 Astro、TypeScript 与 Markdown/MDX 静态构建并部署至 GitHub Pages，支持中英双语切换与 A4 归档 PDF 导出。正文排版采用 Source Serif 4 搭配思源宋体（Noto Serif SC），标题与界面采用 Inter 搭配思源黑体（Noto Sans SC），代码与公式采用 JetBrains Mono 与 KaTeX。
+              </p>
+              <p class="cv-intro">
+                版式与网格体系参考了 Distill v2（Apache-2.0）、Research Article Template（CC-BY-4.0）以及 Anthropic Research 与 Transformer Circuits 的长文出版实践。除另有说明外，本站原创正文遵循{' '}
+                <a href={SITE.defaultLicense.url} target="_blank" rel="noopener noreferrer">
+                  CC BY 4.0
+                </a>{' '}
+                协议；第三方封面艺术品（含 Art Institute of Chicago CC0 开放馆藏）与论文引用原图均在图注中单独标明出处。每篇有 AI 深度参与写作或推导的文章均在文末附有明确的 AI 协作声明。
+              </p>
+            </div>
+          </section>
+        </>
+      )
+    }
+  </div>
+</BaseLayout>

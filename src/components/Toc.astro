@@ -1,0 +1,79 @@
+---
+/**
+ * Sticky desktop Table of Contents rail + slim narrow-screen sticky section topbar.
+ * Adapted from `tfrere/research-article-template` (CC-BY-4.0).
+ */
+import { UI, type Locale } from '../i18n/ui';
+
+interface Props {
+  expanded?: boolean;
+  readingMinutes: number;
+  lang?: Locale;
+}
+
+const { expanded = true, readingMinutes, lang = 'zh-CN' } = Astro.props;
+const t = UI[lang].article;
+---
+
+<nav
+  class="table-of-contents"
+  id="toc"
+  aria-label={t.tocAria}
+  data-toc-expanded={expanded ? 'true' : 'false'}
+  data-reading-minutes={String(readingMinutes)}
+>
+  <div class="toc-head">
+    <span class="toc-title">{t.tocTitle}</span>
+    <span class="toc-meta" data-toc-meta></span>
+    <button
+      class="toc-drawer-close"
+      type="button"
+      data-toc-close
+      aria-label={t.tocCloseAria}
+    >
+      {t.tocClose}
+    </button>
+  </div>
+  <div class="toc-scroll" data-toc-scroll>
+    <div class="toc-list">
+      <span class="toc-track" aria-hidden="true"></span>
+      <span class="toc-fill" aria-hidden="true"></span>
+      <span class="toc-indicator" aria-hidden="true"></span>
+      <ol data-toc-list></ol>
+    </div>
+  </div>
+</nav>
+
+<div class="toc-topbar" data-toc-topbar>
+  <button
+    class="toc-topbar__btn"
+    type="button"
+    data-toc-open
+    aria-controls="toc"
+    aria-expanded="false"
+    aria-label={t.tocOpenAria}
+  >
+    <span class="toc-topbar__label">{t.tocSection}</span>
+    <span class="toc-topbar__crumb" data-toc-crumb></span>
+    <span class="toc-topbar__meta" data-toc-meta></span>
+    <svg
+      class="toc-topbar__chevron"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 6l4 4 4-4" />
+    </svg>
+  </button>
+  <span class="toc-topbar__progress" aria-hidden="true"><i data-toc-progress></i></span>
+</div>
+
+<div class="toc-backdrop" data-toc-backdrop></div>
+
+<script>
+  import '../scripts/toc';
+</script>

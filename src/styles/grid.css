@@ -1,0 +1,143 @@
+/* ============================================================================
+ * Publication Grid Architecture
+ * ----------------------------------------------------------------------------
+ * Adapted from:
+ * - Distill v2 Template (`distillpub/template`, Apache-2.0) named-line grid
+ * - Research Article Template (`tfrere/research-article-template`, CC-BY-4.0)
+ *   3-column sticky TOC + centered prose + right margin rail
+ *
+ * Named lines (left to right on >= 1220px):
+ *   screen | page, toc | outset | body | outset | margin, page | screen
+ * ========================================================================== */
+
+:root {
+  --layout-outer: 24px;
+  --layout-gap: 48px;
+  --layout-body: 660px;
+  --layout-side: 212px;
+  --layout-rail-compact: 200px;
+  --layout-body-single: 680px;
+  --layout-sticky-top: 88px;
+  --layout-page-max: 1180px;
+
+  --article-cols:
+    [screen-start] minmax(var(--layout-outer), 1fr)
+    [page-start toc-start] var(--layout-side)
+    [toc-end] var(--layout-gap)
+    [body-start] var(--layout-body)
+    [body-end] var(--layout-gap)
+    [margin-start] var(--layout-side)
+    [margin-end page-end] minmax(var(--layout-outer), 1fr)
+    [screen-end];
+}
+
+@media (max-width: 1219px) {
+  :root {
+    --layout-gap: 36px;
+    --article-cols:
+      [screen-start] minmax(var(--layout-outer), 1fr)
+      [page-start toc-start] var(--layout-rail-compact)
+      [toc-end] var(--layout-gap)
+      [body-start] minmax(0, var(--layout-body))
+      [body-end margin-start margin-end page-end] minmax(var(--layout-outer), 1fr)
+      [screen-end];
+  }
+}
+
+@media (max-width: 979px) {
+  :root {
+    --layout-outer: 20px;
+    --article-cols:
+      [screen-start] minmax(var(--layout-outer), 1fr)
+      [page-start toc-start toc-end body-start] minmax(0, var(--layout-body-single))
+      [body-end margin-start margin-end page-end] minmax(var(--layout-outer), 1fr)
+      [screen-end];
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --layout-outer: 16px;
+  }
+}
+
+/* Shared page container derived directly from the article grid outer span */
+.page-shell {
+  width: 100%;
+  max-width: calc(var(--layout-page-max) + 2 * var(--layout-outer));
+  margin-inline: auto;
+  padding-inline: var(--layout-outer);
+}
+
+.reading-shell {
+  width: 100%;
+  max-width: calc(var(--layout-body) + 2 * var(--layout-outer));
+  margin-inline: auto;
+  padding-inline: var(--layout-outer);
+}
+
+/* Three-column Distill / Anthropic reading grid */
+.article-grid {
+  display: grid;
+  grid-template-columns: var(--article-cols);
+  align-items: start;
+}
+
+/* Wide breakout containers inside the center prose column */
+.l-body {
+  width: 100%;
+}
+
+.l-body-outset {
+  width: 100%;
+}
+
+@media (min-width: 1220px) {
+  /* Extend gently into the open right margin rail so wide elements keep crisp
+   * Swiss left alignment with prose AND never collide with the sticky left TOC. */
+  .article-prose .l-body-outset {
+    width: calc(var(--layout-body) + var(--layout-gap) + 96px);
+    margin-left: 0;
+  }
+
+  .article-prose .l-page,
+  .article-prose .article-figure--wide {
+    width: calc(var(--layout-body) + var(--layout-gap) + var(--layout-side));
+    margin-left: 0;
+  }
+}
+
+/* Sidenotes (placed inline cleanly on <= 1219px, floated into right margin >= 1220px) */
+.sidenote {
+  display: block;
+  margin: 1rem 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  border-left: 2px solid var(--border-strong);
+  background: var(--paper-subtle);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+@media (min-width: 1220px) {
+  .article-prose {
+    position: relative;
+  }
+
+  .sidenote {
+    float: right;
+    clear: right;
+    width: var(--layout-side);
+    margin-top: 0.25rem;
+    margin-bottom: 1.25rem;
+    margin-right: calc(-1 * (var(--layout-side) + var(--layout-gap)));
+    padding: 0;
+    padding-top: 0.55rem;
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle);
+    background: transparent;
+    font-size: 0.78125rem;
+    line-height: 1.58;
+  }
+}

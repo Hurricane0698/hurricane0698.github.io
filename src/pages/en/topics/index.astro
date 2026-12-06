@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import TopicsView from '../../../views/TopicsView.astro';
+import { sortArticles } from '../../../utils/articles';
+
+const all = sortArticles(await getCollection('articlesEn', ({ data }) => !data.draft));
+---
+
+<TopicsView lang="en" articles={all} />

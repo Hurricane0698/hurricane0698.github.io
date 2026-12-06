@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleRow from '../components/ArticleRow.astro';
+import { withBase } from '../consts';
+import { UI, localePrefix, translateTopic, type Locale } from '../i18n/ui';
+import type { ArticleEntry } from '../utils/articles';
+
+interface Props {
+  lang: Locale;
+  topic: string;
+  entries: ArticleEntry[];
+  hasAlternateTopic?: boolean;
+}
+
+const { lang, topic, entries, hasAlternateTopic = true } = Astro.props;
+const isEn = lang === 'en';
+const t = UI[lang];
+const prefix = localePrefix(lang);
+const targetLocale: Locale = isEn ? 'zh-CN' : 'en';
+const mappedTopic = translateTopic(topic, targetLocale);
+const alternateHref = hasAlternateTopic
+  ? `${localePrefix(targetLocale)}/topics/${encodeURIComponent(mappedTopic)}/`
+  : `${localePrefix(targetLocale)}/topics/`;
+---
+
+<BaseLayout
+  title={`${t.topics.singleTitle(topic)} · ${t.siteTitle}`}
+  description={t.topics.singleDesc(topic, entries.length)}
+  lang={lang}
+  alternateHref={alternateHref}
+>
+  <div class="page-shell">
+    <header class="subpage-header">
+      <p class="subpage-header__kicker">
+        <a href={withBase(`${prefix}/topics/`)} style="text-decoration:none;color:inherit;">
+          Topics
+        </a>{' '}
+        / {topic}
+      </p>
+      <h1 class="subpage-header__title">{topic}</h1>
+      <p class="subpage-header__lead">{t.topics.singleLead(entries.length)}</p>
+    </header>
+
+    <ol class="article-index" style="margin-top:0.5rem;">
+      {entries.map((entry) => <ArticleRow entry={entry} lang={lang} />)}
+    </ol>
+
+    <div style="margin-top:2rem;">
+      <a class="editorial-cta" href={withBase(`${prefix}/topics/`)}>
+        {t.topics.backAll}
+      </a>
+    </div>
+  </div>
+</BaseLayout>

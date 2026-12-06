@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleRow from '../components/ArticleRow.astro';
+import { UI, type Locale } from '../i18n/ui';
+import type { ArticleEntry } from '../utils/articles';
+
+interface Props {
+  lang: Locale;
+  articles: ArticleEntry[];
+}
+
+const { lang, articles } = Astro.props;
+const isEn = lang === 'en';
+const t = UI[lang];
+const alternateHref = isEn ? '/articles/' : '/en/articles/';
+
+const byYear = new Map<number, ArticleEntry[]>();
+for (const entry of articles) {
+  const y = entry.data.pubDate.getFullYear();
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(entry);
+}
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
+
+const counts = {
+  all: articles.length,
+  research: articles.filter((e) => e.data.category === 'research').length,
+  essay: articles.filter((e) => e.data.category === 'essay').length,
+  note: articles.filter((e) => e.data.category === 'note').length,
+};
+---
+
+<BaseLayout
+  title={`${t.archive.pageTitle} · ${t.siteTitle}`}
+  description={t.archive.description}
+  lang={lang}
+  alternateHref={alternateHref}
+>
+  <div class="page-shell">
+    <header class="subpage-header">
+      <p class="subpage-header__kicker">{t.archive.kicker}</p>
+      <h1 class="subpage-header__title">{t.archive.title}</h1>
+      <p class="subpage-header__lead">{t.archive.lead(articles.length)}</p>
+    </header>
+
+    <div class="archive-toolbar">
+      <div class="filter-tabs" role="group" aria-label={t.home.filterAria} data-archive-filters>
+        <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">
+          {t.home.filterAll} ({counts.all})
+        </button>
+        <button type="button" class="filter-tab" data-filter="research" aria-pressed="false">
+          {t.home.filterResearch} ({counts.research})
+        </button>
+        <button type="button" class="filter-tab" data-filter="essay" aria-pressed="false">
+          {t.home.filterEssay} ({counts.essay})
+        </button>
+        <button type="button" class="filter-tab" data-filter="note" aria-pressed="false">
+          {t.home.filterNote} ({counts.note})
+        </button>
+      </div>
+
+      <label>
+        <span class="sr-only">{t.archive.searchLabel}</span>
+        <input
+          type="search"
+          class="archive-search"
+          placeholder={t.archive.searchPlaceholder}
+          data-archive-search
+          autocomplete="off"
+        />
+      </label>
+    </div>
+
+    <div data-archive-groups>
+      {
+        years.map(([year, entries]) => (
+          <section class="year-group" data-year-group aria-labelledby={`year-${year}`}>
+            <h2 class="year-group__heading" id={`year-${year}`}>
+              {year}
+            </h2>
+            <ol class="article-index">
+              {entries.map((entry) => (
+                <ArticleRow entry={entry} lang={lang} />
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+
+    <p class="empty-state" data-archive-empty hidden>
+      {t.archive.empty}
+    </p>
+  </div>
+
+  <script>
+    const filters = document.querySelector('[data-archive-filters]');
+    const searchInput = document.querySelector<HTMLInputElement>('[data-archive-search]');
+    const groups = document.querySelectorAll<HTMLElement>('[data-year-group]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-archive-empty]');
+
+    let activeCat = 'all';
+
+    function applyFilter() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      let visibleTotal = 0;
+
+      groups.forEach((group) => {
+        const rows = group.querySelectorAll<HTMLLIElement>('.article-row');
+        let groupVisible = 0;
+        rows.forEach((row) => {
+          const catOk = activeCat === 'all' || row.dataset.category === activeCat;
+          const qOk = !q || (row.dataset.search || '').includes(q);
+          const show = catOk && qOk;
+          row.hidden = !show;
+          if (show) groupVisible += 1;
+        });
+        group.hidden = groupVisible === 0;
+        visibleTotal += groupVisible;
+      });
+
+      if (emptyEl) emptyEl.hidden = visibleTotal > 0;
+    }
+
+    filters?.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.filter || 'all';
+        filters
+          .querySelectorAll<HTMLButtonElement>('[data-filter]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        applyFilter();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyFilter);
+  </script>
+</BaseLayout>

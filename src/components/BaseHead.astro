@@ -1,0 +1,178 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/jetbrains-mono';
+
+import '../styles/tokens.css';
+import '../styles/grid.css';
+import '../styles/base.css';
+import '../styles/pages.css';
+import '../styles/print.css';
+
+import { SITE, withBase } from '../consts';
+import { UI, type Locale } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: Locale;
+  alternateHref?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  pubDate?: Date;
+  updatedDate?: Date;
+  authors?: string[];
+  doi?: string;
+  topics?: string[];
+  licenseUrl?: string;
+  includeKatex?: boolean;
+}
+
+const {
+  title,
+  description,
+  lang = 'zh-CN',
+  alternateHref,
+  ogType = 'website',
+  ogImage,
+  pubDate,
+  updatedDate,
+  authors,
+  doi,
+  topics = [],
+  licenseUrl = SITE.defaultLicense.url,
+  includeKatex = false,
+} = Astro.props;
+
+const isEn = lang === 'en';
+const t = UI[lang];
+const resolvedAuthors = authors?.length ? authors : [t.authorName];
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const alternateURL = alternateHref
+  ? new URL(withBase(alternateHref), Astro.site)
+  : undefined;
+const zhHref = isEn ? alternateURL : canonicalURL;
+const enHref = isEn ? canonicalURL : alternateURL;
+const resolvedOgImage = ogImage ? new URL(ogImage, Astro.site).toString() : undefined;
+
+const jsonLd =
+  ogType === 'article' && pubDate
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'ScholarlyArticle',
+        headline: title,
+        description,
+        inLanguage: lang,
+        datePublished: pubDate.toISOString(),
+        dateModified: (updatedDate ?? pubDate).toISOString(),
+        author: resolvedAuthors.map((name) => ({
+          '@type': 'Person',
+          name,
+        })),
+        publisher: {
+          '@type': 'Person',
+          name: `${SITE.author.name} (${SITE.author.nameEn})`,
+        },
+        url: canonicalURL.toString(),
+        license: licenseUrl,
+        ...(doi ? { identifier: `https://doi.org/${doi}`, sameAs: `https://doi.org/${doi}` } : {}),
+        ...(topics.length > 0 ? { keywords: topics.join(', ') } : {}),
+        ...(resolvedOgImage ? { image: resolvedOgImage } : {}),
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: t.siteTitle,
+        description: t.siteDescription,
+        url: Astro.site?.toString() ?? canonicalURL.toString(),
+        inLanguage: ['zh-CN', 'en'],
+        author: {
+          '@type': 'Person',
+          name: SITE.author.name,
+          alternateName: SITE.author.nameEn,
+          url: new URL(withBase(isEn ? '/en/about/' : '/about/'), Astro.site).toString(),
+          affiliation: {
+            '@type': 'Organization',
+            name: SITE.author.affiliationEn,
+          },
+          sameAs: [SITE.author.github, SITE.author.linuxdo],
+        },
+      };
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#faf9f5" />
+
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+<meta name="author" content={resolvedAuthors.join(', ')} />
+<link rel="canonical" href={canonicalURL} />
+
+{zhHref && <link rel="alternate" hreflang="zh-CN" href={zhHref} />}
+{enHref && <link rel="alternate" hreflang="en" href={enHref} />}
+{zhHref && <link rel="alternate" hreflang="x-default" href={zhHref} />}
+
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+<link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={UI['zh-CN'].siteTitle}
+  href={new URL(withBase('/rss.xml'), Astro.site)}
+/>
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={UI.en.siteTitle}
+  href={new URL(withBase('/en/rss.xml'), Astro.site)}
+/>
+
+<!-- Optional CJK editorial fonts (gracefully falls back to Songti SC / PingFang SC offline) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+/>
+
+{includeKatex && <link rel="stylesheet" href={withBase('/vendor/katex.min.css')} />}
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={t.siteTitle} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:locale" content={isEn ? 'en_US' : 'zh_CN'} />
+<meta property="og:locale:alternate" content={isEn ? 'zh_CN' : 'en_US'} />
+{resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content={resolvedOgImage ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
+
+<!-- Google Scholar / Zotero citation metadata -->
+{
+  ogType === 'article' && pubDate && (
+    <>
+      <meta name="citation_title" content={title} />
+      {resolvedAuthors.map((a) => <meta name="citation_author" content={a} />)}
+      <meta
+        name="citation_publication_date"
+        content={pubDate.toISOString().slice(0, 10).replaceAll('-', '/')}
+      />
+      <meta name="citation_journal_title" content={`${SITE.author.nameEn} ${SITE.journalName}`} />
+      <meta name="citation_language" content={lang} />
+      <meta name="citation_public_url" content={canonicalURL.toString()} />
+      {doi && <meta name="citation_doi" content={doi} />}
+      <meta name="dc.rights" content={licenseUrl} />
+    </>
+  )
+}
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

@@ -1,0 +1,1456 @@
+/* ============================================================================
+ * Article Reading Experience
+ * ----------------------------------------------------------------------------
+ * Synthesizes:
+ * - Anthropic Research (`anthropic.com/research/teaching-claude-why`):
+ *   centered title & cover, serif prose + sans headings, hairline right meta
+ *   table, quiet inline footnotes & 2-column bottom footnote list.
+ * - Alignment Science / Distill v2 (`distillpub/template`, Apache-2.0):
+ *   section hierarchy with crisp bottom rules, structured academic byline,
+ *   booktabs tables, appendix discipline.
+ * - Transformer Circuits (`transformer-circuits.pub`):
+ *   hoverable `[n]` reference popovers, warm parchment concept tokens.
+ * ========================================================================== */
+
+.article-page {
+  padding-top: clamp(2.75rem, 6vw, 4.75rem);
+  padding-bottom: 2rem;
+}
+
+/* ----------------------------------------------------------------------------
+ * Article Title Block
+ * -------------------------------------------------------------------------- */
+.article-hero {
+  grid-column: body;
+  text-align: center;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.article-hero--text-only {
+  text-align: left;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 2.25rem;
+}
+
+.article-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 1.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 450;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
+.article-hero--text-only .article-eyebrow {
+  justify-content: flex-start;
+}
+
+.article-eyebrow__sep {
+  color: var(--border-strong);
+}
+
+.article-eyebrow__status {
+  color: var(--accent-ochre);
+  font-weight: 500;
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-default);
+  background: var(--paper-subtle);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--accent-ochre);
+  letter-spacing: 0.01em;
+}
+
+.article-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.024em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.article-subtitle {
+  margin: 0.8rem auto 0;
+  max-width: 34em;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 1.55vw, 1.22rem);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+  text-wrap: balance;
+}
+
+.article-hero--text-only .article-subtitle {
+  margin-left: 0;
+}
+
+.article-byline {
+  margin: 1.15rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  font-weight: 450;
+  line-height: 1.5;
+  color: var(--ink-body);
+}
+
+.article-hero--text-only .article-byline {
+  justify-content: flex-start;
+}
+
+.article-byline a {
+  color: var(--ink);
+  font-weight: 520;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.article-byline a:hover {
+  color: var(--accent-indigo);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.article-byline__sep {
+  color: var(--border-strong);
+}
+
+.article-byline__affil {
+  color: var(--ink-muted);
+}
+
+/* Compact centered inline metadata bar shown when the right desktop rail collapses (< 1220px) */
+.article-meta-inline {
+  grid-column: body;
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+  gap: 0.9rem 2rem;
+  padding: 1rem 0;
+  margin-bottom: 2.15rem;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.article-meta-inline__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+}
+
+.article-meta-inline__label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+}
+
+.article-meta-inline__value {
+  color: var(--ink-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.article-meta-inline__value.meta-actions {
+  justify-content: center;
+}
+
+.article-meta-inline__value a {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.16em;
+}
+
+@media (max-width: 1219px) {
+  .article-meta-inline {
+    display: flex;
+  }
+
+  .article-hero--text-only {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * Three-Column Body Region (TOC rail | Center prose | Right metadata rail)
+ * -------------------------------------------------------------------------- */
+.article-body-grid {
+  display: grid;
+  grid-template-columns: var(--article-cols);
+  align-items: start;
+}
+
+.article-column {
+  grid-column: body;
+  grid-row: 1;
+  min-width: 0;
+}
+
+/* Editorial Cover Figure (aligned vertically with top of left TOC & right Meta) */
+.article-cover {
+  margin: 0 0 2.5rem;
+}
+
+.article-cover__frame {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  background: var(--paper-subtle);
+}
+
+.article-cover__frame img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.article-cover__frame--16-9 img {
+  aspect-ratio: 16 / 9;
+}
+
+.article-cover__frame--3-2 img {
+  aspect-ratio: 3 / 2;
+}
+
+.article-cover__frame--4-3 img {
+  aspect-ratio: 4 / 3;
+}
+
+.article-cover__frame--5-4 img {
+  aspect-ratio: 5 / 4;
+}
+
+.article-cover figcaption {
+  margin-top: 0.65rem;
+  font-family: var(--font-sans);
+  font-size: 0.78125rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+/* Right Metadata Rail — Anthropic Research hairline key-value rows */
+.article-meta-rail {
+  grid-column: margin;
+  grid-row: 1;
+  width: var(--layout-side);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.52;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 1219px) {
+  .article-meta-rail {
+    display: none;
+  }
+}
+
+.meta-table {
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.meta-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.78rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: start;
+}
+
+:lang(en) .meta-row {
+  grid-template-columns: 66px minmax(0, 1fr);
+}
+
+.meta-row dt {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--ink-muted);
+  line-height: 1.58;
+}
+
+.meta-row dd {
+  margin: 0;
+  color: var(--ink-body);
+  font-size: 0.84375rem;
+  line-height: 1.58;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.meta-row dd a {
+  text-decoration: none;
+  color: var(--ink-body);
+  transition: color 0.15s ease;
+}
+
+.meta-row dd a:hover {
+  color: var(--accent-indigo);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.meta-topics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.meta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+}
+
+.meta-action-link,
+.meta-action-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.84375rem;
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.meta-row dd a.meta-action-link {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+}
+
+.meta-action-link:hover,
+.meta-action-btn:hover {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+}
+
+/* Optional Related Articles block lower in right rail (hairline list, no card clutter) */
+.rail-related {
+  margin-top: 2.25rem;
+}
+
+.rail-related__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.rail-related__list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.rail-related__item {
+  display: block;
+  padding: 0.72rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.rail-related__item:hover .rail-related__name {
+  color: var(--accent-indigo);
+}
+
+.rail-related__meta {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.22rem;
+}
+
+.rail-related__name {
+  display: block;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  line-height: 1.46;
+  color: var(--ink);
+  transition: color 0.16s ease;
+}
+
+/* ----------------------------------------------------------------------------
+ * Working-Note Notice Banner (honest status for draft notes)
+ * -------------------------------------------------------------------------- */
+.working-notice {
+  margin: 0 0 2rem;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--border-default);
+  border-left: 2px solid var(--accent-ochre);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--paper-subtle);
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+.working-notice strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Abstract lead block (when explicit abstract differs from first paragraph) */
+.article-abstract {
+  margin: 0 0 2.25rem;
+  padding: 1.15rem 1.35rem;
+  border-left: 2px solid var(--accent-indigo);
+  background: var(--paper-subtle);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--ink-secondary);
+}
+
+.article-abstract__label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-indigo);
+}
+
+/* ----------------------------------------------------------------------------
+ * Long-Form Prose Typography (Chinese & English optimized)
+ * -------------------------------------------------------------------------- */
+.article-prose {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem; /* 17px — matches Anthropic Research desktop body */
+  line-height: 1.86;   /* generous breathing room for dense CJK + inline math */
+  letter-spacing: 0.012em;
+  color: var(--ink-body);
+  overflow-wrap: break-word;
+  hanging-punctuation: allow-end;
+}
+
+.article-prose:lang(en) {
+  line-height: 1.64;
+  letter-spacing: 0;
+  hyphens: auto;
+}
+
+@media (max-width: 640px) {
+  .article-prose {
+    font-size: 1rem; /* 16px on mobile */
+    line-height: 1.82;
+  }
+
+  .article-prose:lang(en) {
+    line-height: 1.6;
+  }
+}
+
+.article-prose > :first-child {
+  margin-top: 0;
+}
+
+.article-prose p {
+  margin: 0 0 1.35em;
+}
+
+.article-prose:lang(en) p {
+  margin-bottom: 1.18em;
+}
+
+.article-prose strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.article-prose em {
+  font-style: italic;
+}
+
+/* Links */
+.article-prose a:not(.h-anchor):not(.cite-ref):not(.footnote-backref) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--border-ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.16s ease, text-decoration-color 0.16s ease;
+}
+
+.article-prose a:not(.h-anchor):not(.cite-ref):not(.footnote-backref):hover {
+  color: var(--accent-indigo);
+  text-decoration-color: var(--accent-indigo);
+}
+
+/* Part Dividers (for multi-part monographs like Part I / II / III) */
+.article-prose h2.part-heading {
+  margin: 4.5rem 0 2rem;
+  padding: 2rem 0 0.85rem;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-sans);
+  font-size: clamp(1.375rem, 2.3vw, 1.72rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  scroll-margin-top: 84px;
+}
+
+.article-prose h2.part-heading .part-kicker {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-clay);
+}
+
+/* H2 — Alignment Science / Distill crisp rule rhythm */
+.article-prose h2:not(.part-heading) {
+  margin: 3.1rem 0 1.35rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-sans);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 680;
+  line-height: 1.32;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  scroll-margin-top: 84px;
+}
+
+.article-prose h2.part-heading + h2:not(.part-heading) {
+  margin-top: 2rem;
+}
+
+.article-prose h3 {
+  margin: 2.35rem 0 0.9rem;
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1.5vw, 1.2rem);
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  scroll-margin-top: 84px;
+}
+
+.article-prose h4:not(.lab-title) {
+  margin: 1.75rem 0 0.65rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  scroll-margin-top: 84px;
+}
+
+/* Quiet heading anchor icon (adapted from research-article-template) */
+.h-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.45rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  border: 0;
+  opacity: 0;
+  vertical-align: middle;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.h-anchor svg {
+  width: 14px;
+  height: 14px;
+}
+
+.article-prose :is(h2, h3, h4):hover .h-anchor,
+.h-anchor:focus-visible,
+.h-anchor.is-copied {
+  opacity: 1;
+}
+
+.h-anchor:hover {
+  color: var(--accent-indigo);
+}
+
+.h-anchor.is-copied::after {
+  content: '已复制';
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+:lang(en) .h-anchor.is-copied::after {
+  content: 'Copied';
+}
+
+/* Horizontal Rules — spacious contemplative breaks */
+.article-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 3rem 0;
+}
+
+/* Hide redundant hr right before a Part divider */
+.article-prose hr:has(+ h2.part-heading) {
+  display: none;
+}
+
+/* Lists */
+.article-prose ul,
+.article-prose ol {
+  margin: 0 0 1.45em;
+  padding-left: 1.55em;
+}
+
+.article-prose li {
+  margin-bottom: 0.55em;
+  padding-left: 0.15em;
+}
+
+.article-prose li:last-child {
+  margin-bottom: 0;
+}
+
+.article-prose li > p {
+  margin-bottom: 0.6em;
+}
+
+.article-prose li > p:last-child {
+  margin-bottom: 0;
+}
+
+.article-prose ul li::marker {
+  color: var(--ink-muted);
+}
+
+.article-prose ol li::marker {
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+/* Blockquotes — serene left hairline without heavy card box */
+.article-prose blockquote {
+  margin: 1.75rem 0;
+  padding: 0.15rem 0 0.15rem 1.35rem;
+  border-left: 2px solid var(--border-strong);
+  color: var(--ink-secondary);
+  font-size: 1.03em;
+  line-height: 1.82;
+}
+
+.article-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Obsidian Callouts (> [!note], > [!important], etc.) */
+.article-prose aside.callout {
+  margin: 1.75rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 2.5px solid var(--accent-indigo);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--paper-subtle);
+  font-family: var(--font-sans);
+  font-size: 0.9125rem;
+  line-height: 1.7;
+  color: var(--ink-body);
+}
+
+.article-prose aside.callout--warning,
+.article-prose aside.callout--caution {
+  border-left-color: var(--accent-clay);
+}
+
+.article-prose aside.callout--tip,
+.article-prose aside.callout--example {
+  border-left-color: var(--accent-olive);
+}
+
+.article-prose aside.callout--question,
+.article-prose aside.callout--remark {
+  border-left-color: var(--accent-ochre);
+}
+
+.callout-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.78125rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.article-prose aside.callout p:last-child {
+  margin-bottom: 0;
+}
+
+/* Inline Wikilink references (Obsidian [[...]]) */
+.wiki-ref {
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  padding: 0.05em 0.35em;
+  border-radius: var(--radius-xs);
+  background: var(--paper-muted);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+/* Transformer Circuits inspired inline concept / feature chip */
+.concept-chip {
+  display: inline-block;
+  padding: 0 0.35em;
+  margin: 0 0.06em;
+  border-radius: var(--radius-xs);
+  background: var(--node-parchment);
+  border: 1px solid var(--node-stroke);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  line-height: 1.48;
+  color: var(--ink);
+  vertical-align: baseline;
+}
+
+/* ----------------------------------------------------------------------------
+ * Booktabs Academic Tables
+ * -------------------------------------------------------------------------- */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin: 2rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.article-prose table:not(.id-table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.article-prose table:not(.id-table) thead th {
+  padding: 0.65rem 0.85rem;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  text-align: left;
+  background: var(--paper-subtle);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.article-prose table:not(.id-table) tbody td {
+  padding: 0.62rem 0.85rem;
+  color: var(--ink-body);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.article-prose table:not(.id-table) tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.article-prose th[align='right'],
+.article-prose td[align='right'] {
+  text-align: right;
+}
+
+.article-prose th[align='center'],
+.article-prose td[align='center'] {
+  text-align: center;
+}
+
+/* ----------------------------------------------------------------------------
+ * Inline Code & Code Cards (Shiki + Copy button)
+ * -------------------------------------------------------------------------- */
+.article-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.835em;
+  padding: 0.12em 0.36em;
+  border-radius: var(--radius-xs);
+  background: var(--paper-muted);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink);
+}
+
+.code-card {
+  margin: 1.75rem 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--paper-subtle);
+  overflow: hidden;
+}
+
+.code-card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--paper-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.code-lang {
+  margin-right: auto;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.code-copy {
+  padding: 0.18rem 0.5rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  background: var(--paper);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.code-copy:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.code-copy.is-copied {
+  color: var(--accent-olive);
+  border-color: var(--accent-olive);
+  background: var(--accent-olive-soft);
+}
+
+.code-card pre,
+.article-prose pre.astro-code {
+  margin: 0 !important;
+  padding: 1rem 1.2rem;
+  background: var(--paper-subtle) !important;
+  font-family: var(--font-mono);
+  font-size: 0.84375rem;
+  line-height: 1.62;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+/* ----------------------------------------------------------------------------
+ * KaTeX Mathematical Equations
+ * -------------------------------------------------------------------------- */
+.article-prose .katex {
+  font-size: 1.02em;
+  color: var(--ink);
+}
+
+.article-prose .katex-display {
+  margin: 1.65rem 0;
+  padding: 0.35rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.article-prose .katex-display > .katex {
+  font-size: 1.04em;
+}
+
+/* Harmonize `\boxed{...}` key theorem equations with warm paper aesthetic */
+.article-prose .katex-display:has(.boxpad) > .katex {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper-subtle);
+}
+
+.article-prose .katex .fbox {
+  border: 0 !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * Images, Academic Figures, Lightbox & Mermaid Diagrams
+ * -------------------------------------------------------------------------- */
+.article-prose img {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  margin: 1.75rem auto;
+}
+
+.article-prose figure {
+  margin: 2.25rem 0;
+}
+
+.article-prose figure > img {
+  margin: 0 auto;
+}
+
+.article-figure__surface {
+  padding: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.article-figure--constrained .article-figure__surface {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.article-figure__surface img {
+  margin: 0 auto !important;
+  border: 0 !important;
+  border-radius: 2px;
+  cursor: zoom-in;
+}
+
+.article-figure--wide .article-figure__surface {
+  padding: 1rem 1.15rem;
+}
+
+/* Native <dialog> lightbox for inspecting dense multi-panel academic figures */
+.figure-lightbox {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  padding: 1rem;
+  max-width: min(96vw, 1360px);
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: var(--shadow-popover);
+}
+
+.figure-lightbox::backdrop {
+  background: rgba(20, 20, 19, 0.56);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.figure-lightbox img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 78vh;
+  margin: 0 auto;
+  cursor: zoom-out;
+}
+
+.figure-lightbox__caption {
+  margin: 0.75rem auto 0;
+  max-width: 78ch;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+.article-prose figcaption {
+  margin-top: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+
+.article-prose figcaption strong {
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.mermaid-figure {
+  margin: 2.25rem 0;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--paper-subtle);
+  overflow-x: auto;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
+.mermaid-svg-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.mermaid-svg-wrap svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.mermaid-figure pre.mermaid {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  white-space: pre-wrap;
+}
+
+.mermaid-figure svg {
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.mermaid-figure svg .edgeLabel rect,
+.mermaid-figure svg .edgeLabel .background {
+  fill: var(--paper-subtle) !important;
+  opacity: 1 !important;
+  fill-opacity: 1 !important;
+}
+
+.mermaid-figure svg .edgeLabel {
+  background-color: var(--paper-subtle) !important;
+}
+
+.mermaid-figure figcaption {
+  margin-top: 1rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+/* ----------------------------------------------------------------------------
+ * Inline Citations & Transformer Circuits Style Hover Popover
+ * -------------------------------------------------------------------------- */
+.cite-ref {
+  display: inline;
+  padding: 0 0.14em;
+  font-family: var(--font-sans);
+  font-size: 0.76em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-indigo);
+  text-decoration: none;
+  border-bottom: 0;
+  vertical-align: super;
+  line-height: 0;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  border-radius: 2px;
+}
+
+.cite-ref:hover,
+.cite-ref:focus-visible {
+  background: var(--accent-indigo-soft);
+  color: var(--ink);
+}
+
+.cite-popover {
+  position: fixed;
+  z-index: var(--z-popover);
+  width: min(400px, calc(100vw - 24px));
+  padding: 0.9rem 1.05rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--ink-body);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.cite-popover.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.cite-popover__item + .cite-popover__item {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cite-popover__title {
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 0.2rem;
+}
+
+.cite-popover__link {
+  margin-left: 0.35rem;
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--accent-indigo);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.cite-popover__meta {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+/* Markdown Footnotes — Anthropic 2-column hairline aesthetic */
+.article-prose .footnotes {
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border-default);
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+.article-prose .footnotes h2 {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.125rem;
+  color: var(--ink-muted);
+}
+
+.article-prose .footnotes ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem 2rem;
+  padding-left: 1.25rem;
+  margin: 0;
+}
+
+@media (max-width: 680px) {
+  .article-prose .footnotes ol {
+    grid-template-columns: 1fr;
+  }
+}
+
+.article-prose sup a[data-footnote-ref] {
+  display: inline-block;
+  padding: 0 0.32em;
+  margin-left: 0.12em;
+  border-radius: 2px;
+  background: var(--paper-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75em;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.article-prose sup a[data-footnote-ref]:hover {
+  background: var(--paper-oat);
+  color: var(--ink);
+}
+
+/* ----------------------------------------------------------------------------
+ * Academic Appendix (AI Disclosure, Cite/BibTeX, License, References, Related)
+ * -------------------------------------------------------------------------- */
+.article-appendix {
+  margin-top: 4rem;
+  padding-top: 2.25rem;
+  border-top: 1.5px solid var(--border-strong);
+  font-family: var(--font-sans);
+  color: var(--ink-secondary);
+}
+
+.appendix-section {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.appendix-section:first-child {
+  padding-top: 0;
+}
+
+.appendix-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.appendix-heading {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.appendix-text {
+  margin: 0 0 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+}
+
+.appendix-text:last-child {
+  margin-bottom: 0;
+}
+
+.appendix-text a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.18em;
+}
+
+.appendix-text a:hover {
+  color: var(--accent-indigo);
+}
+
+.ai-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.ai-model-chip {
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  background: var(--paper-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+}
+
+.citation-plain {
+  margin: 0 0 0.85rem;
+  padding: 0.75rem 0.95rem;
+  border-left: 2px solid var(--border-strong);
+  background: var(--paper-subtle);
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--ink-body);
+}
+
+.bibtex-box {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--paper-subtle);
+  overflow: hidden;
+}
+
+.bibtex-box pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  overflow-x: auto;
+}
+
+.pdf-action-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.copy-bibtex-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  background: var(--paper);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-bibtex-btn:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.copy-bibtex-btn.is-copied {
+  color: var(--accent-olive);
+  border-color: var(--accent-olive);
+  background: var(--accent-olive-soft);
+}
+
+/* Numbered Academic Bibliography */
+.ref-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.ref-item {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  gap: 0.45rem;
+  font-size: 0.83125rem;
+  line-height: 1.62;
+  scroll-margin-top: 90px;
+}
+
+.ref-item:target {
+  background: var(--accent-indigo-soft);
+  padding: 0.35rem 0.5rem;
+  margin: -0.35rem -0.5rem;
+  border-radius: var(--radius-xs);
+}
+
+.ref-num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  padding-top: 0.14rem;
+}
+
+.ref-body {
+  color: var(--ink-secondary);
+}
+
+.ref-body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.16em;
+}
+
+.ref-body a:hover {
+  color: var(--accent-indigo);
+}
+
+.ref-title {
+  font-style: italic;
+  color: var(--ink);
+}
+
+/* Bottom related readings (always visible on mobile/tablet, subtle continuation) */
+.appendix-related {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .appendix-related {
+    grid-template-columns: 1fr;
+  }
+}
+
+.appendix-related__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.appendix-related__card:hover {
+  border-color: var(--border-strong);
+  background: var(--paper-subtle);
+}
+
+.appendix-related__meta {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.appendix-related__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.appendix-related__desc {
+  font-family: var(--font-serif);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

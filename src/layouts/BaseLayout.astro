@@ -1,0 +1,72 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { UI, type Locale } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: Locale;
+  alternateHref?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  pubDate?: Date;
+  updatedDate?: Date;
+  authors?: string[];
+  doi?: string;
+  topics?: string[];
+  licenseUrl?: string;
+  includeKatex?: boolean;
+}
+
+const {
+  title,
+  lang = 'zh-CN',
+  description = UI[lang].siteDescription,
+  alternateHref,
+  ogType = 'website',
+  ogImage,
+  pubDate,
+  updatedDate,
+  authors,
+  doi,
+  topics,
+  licenseUrl,
+  includeKatex = false,
+} = Astro.props;
+
+const t = UI[lang];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      lang={lang}
+      alternateHref={alternateHref}
+      ogType={ogType}
+      ogImage={ogImage}
+      pubDate={pubDate}
+      updatedDate={updatedDate}
+      authors={authors}
+      doi={doi}
+      topics={topics}
+      licenseUrl={licenseUrl}
+      includeKatex={includeKatex}
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">
+      {t.skipToContent}
+    </a>
+    <SiteHeader lang={lang} alternateHref={alternateHref} />
+    <main class="site-main" id="main-content">
+      <slot />
+    </main>
+    <SiteFooter lang={lang} />
+  </body>
+</html>

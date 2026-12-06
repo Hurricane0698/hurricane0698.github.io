@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, withBase } from '../consts';
+---
+
+<BaseLayout
+  title={`404 · ${SITE.fullTitle}`}
+  description="请求的页面不存在 / The requested page could not be found."
+  alternateHref="/en/"
+>
+  <div class="reading-shell" style="padding-top:6rem;padding-bottom:4rem;">
+    <p class="subpage-header__kicker">404 · Not Found</p>
+    <h1 class="subpage-header__title">未找到该页面 / Page not found</h1>
+    <p class="subpage-header__lead">
+      你访问的地址可能已移动、归档或拼写有误。The requested address may have moved or been archived.
+    </p>
+    <div style="margin-top:2rem;display:flex;flex-wrap:wrap;gap:1.5rem;">
+      <a class="editorial-cta" href={withBase('/')}>返回中文首页 →</a>
+      <a class="editorial-cta" href={withBase('/en/')}>English Home →</a>
+      <a class="editorial-cta" href={withBase('/articles/')}>全部文章 →</a>
+    </div>
+  </div>
+</BaseLayout>

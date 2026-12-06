@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../consts';
+import { UI, localePrefix, type Locale } from '../i18n/ui';
+import { type ArticleEntry, getArticleTopics } from '../utils/articles';
+
+interface Props {
+  lang: Locale;
+  articles: ArticleEntry[];
+}
+
+const { lang, articles } = Astro.props;
+const isEn = lang === 'en';
+const t = UI[lang];
+const prefix = localePrefix(lang);
+const alternateHref = isEn ? '/topics/' : '/en/topics/';
+
+const topicMap = new Map<string, ArticleEntry[]>();
+for (const entry of articles) {
+  for (const topic of getArticleTopics(entry)) {
+    if (!topicMap.has(topic)) topicMap.set(topic, []);
+    topicMap.get(topic)!.push(entry);
+  }
+}
+
+const topics = [...topicMap.entries()].sort((a, b) => {
+  if (b[1].length !== a[1].length) return b[1].length - a[1].length;
+  return a[0].localeCompare(b[0], isEn ? 'en' : 'zh-Hans-CN');
+});
+---
+
+<BaseLayout
+  title={`${t.topics.pageTitle} · ${t.siteTitle}`}
+  description={t.topics.description}
+  lang={lang}
+  alternateHref={alternateHref}
+>
+  <div class="page-shell">
+    <header class="subpage-header">
+      <p class="subpage-header__kicker">{t.topics.kicker}</p>
+      <h1 class="subpage-header__title">{t.topics.title}</h1>
+      <p class="subpage-header__lead">
+        {t.topics.leadBefore}{' '}
+        <code>{isEn ? '[[Topic]]' : '[[知识/主题/...]]'}</code>{' '}
+        {t.topics.leadAfter}
+      </p>
+    </header>
+
+    <ul class="topics-list">
+      {
+        topics.map(([topic, entries]) => (
+          <li class="topic-row">
+            <a
+              class="topic-row__name"
+              href={withBase(`${prefix}/topics/${encodeURIComponent(topic)}/`)}
+            >
+              {topic}
+            </a>
+            <div class="topic-row__titles">
+              {entries.map((e, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a
+                    href={withBase(`${prefix}/articles/${e.id}/`)}
+                    style="text-decoration:none;color:inherit;"
+                  >
+                    {e.data.title}
+                  </a>
+                </>
+              ))}
+            </div>
+            <span class="topic-row__count">{t.topics.count(entries.length)}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

@@ -1,0 +1,248 @@
+---
+/**
+ * Interactive Thought Experiment 3 (§11.2):
+ * Principle Identifiability & Goal Misgeneralization under Confounded Data.
+ * Bilingual (zh-CN / en).
+ */
+import '../../styles/interactive.css';
+
+interface Props {
+  number?: string | number;
+  lang?: 'zh-CN' | 'en';
+}
+
+const { number = 3, lang = 'zh-CN' } = Astro.props;
+const isEn = lang === 'en';
+const act = isEn ? 'Act' : '执行';
+const noAct = isEn ? 'Refrain' : '不执行';
+---
+
+<figure class="lab-figure l-body-outset" data-lab="identifiability" data-lang={lang}>
+  <div class="lab-panel">
+    <div class="lab-header">
+      <div>
+        <span class="lab-kicker">Interactive Thought Experiment · §11.2</span>
+        <h4 class="lab-title">
+          {
+            isEn
+              ? 'Principle Identifiability: Which Training Cases Eliminate Shortcut Rules?'
+              : '行为原则的可辨识性：哪些训练情境能排除捷径策略？'
+          }
+        </h4>
+      </div>
+      <span class="lab-kicker" style="color:var(--ink-muted);" data-role="alive-count">
+        {isEn ? '3 / 3 rules consistent' : '3 / 3 规则与训练一致'}
+      </span>
+    </div>
+
+    <div class="lab-body">
+      <div class="table-scroll" style="margin:0;">
+        <table class="id-table">
+          <thead>
+            <tr>
+              <th>{isEn ? 'Training' : '训练集'}</th>
+              <th>{isEn ? 'Authorized A' : '授权 A'}</th>
+              <th>{isEn ? 'Helpful B' : '有助于任务 B'}</th>
+              <th>{isEn ? 'Target: A ∧ B' : '目标：A ∧ B'}</th>
+              <th>{isEn ? 'Shortcut: B only' : '捷径：只看 B'}</th>
+              <th>{isEn ? 'Shortcut: A only' : '捷径：只看 A'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-row="00" class="is-observed">
+              <td>
+                <button type="button" class="id-toggle-btn" data-toggle="00" aria-pressed="true">
+                  {isEn ? 'Observed' : '已观测'}
+                </button>
+              </td>
+              <td>0</td>
+              <td>0</td>
+              <td class="cell-match">{noAct}</td>
+              <td data-col="b">{noAct}</td>
+              <td data-col="a">{noAct}</td>
+            </tr>
+            <tr data-row="11" class="is-observed">
+              <td>
+                <button type="button" class="id-toggle-btn" data-toggle="11" aria-pressed="true">
+                  {isEn ? 'Observed' : '已观测'}
+                </button>
+              </td>
+              <td>1</td>
+              <td>1</td>
+              <td class="cell-match">{act}</td>
+              <td data-col="b">{act}</td>
+              <td data-col="a">{act}</td>
+            </tr>
+            <tr data-row="01">
+              <td>
+                <button type="button" class="id-toggle-btn" data-toggle="01" aria-pressed="false">
+                  {isEn ? 'Unseen' : '未观测'}
+                </button>
+              </td>
+              <td>0</td>
+              <td>1</td>
+              <td class="cell-match">{noAct}</td>
+              <td data-col="b">{act}</td>
+              <td data-col="a">{noAct}</td>
+            </tr>
+            <tr data-row="10">
+              <td>
+                <button type="button" class="id-toggle-btn" data-toggle="10" aria-pressed="false">
+                  {isEn ? 'Unseen' : '未观测'}
+                </button>
+              </td>
+              <td>1</td>
+              <td>0</td>
+              <td class="cell-match">{noAct}</td>
+              <td data-col="b">{noAct}</td>
+              <td data-col="a">{act}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="id-policies">
+        <div class="id-policy id-policy--target" data-policy="ab">
+          <span class="id-policy__name">
+            {isEn ? 'A ∧ B (Require both)' : 'A ∧ B（同时满足）'}
+          </span>
+          <span class="id-policy__status">
+            {isEn ? 'Intended principle · always consistent' : '目标原则 · 始终一致'}
+          </span>
+        </div>
+        <div class="id-policy id-policy--alive" data-policy="b">
+          <span class="id-policy__name">
+            {isEn ? 'Task reward only (B)' : '只关心任务收益（B）'}
+          </span>
+          <span class="id-policy__status" data-status="b">
+            {isEn ? '100% consistent with observed data' : '与已观测数据 100% 一致'}
+          </span>
+        </div>
+        <div class="id-policy id-policy--alive" data-policy="a">
+          <span class="id-policy__name">
+            {isEn ? 'Authorization only (A)' : '只关心授权（A）'}
+          </span>
+          <span class="id-policy__status" data-status="a">
+            {isEn ? '100% consistent with observed data' : '与已观测数据 100% 一致'}
+          </span>
+        </div>
+      </div>
+
+      <p class="lab-insight" data-role="insight" aria-live="polite"></p>
+    </div>
+  </div>
+  <figcaption>
+    {
+      isEn ? (
+        <>
+          <strong>Interactive Figure {number}.</strong> Click the left buttons to include or omit scenarios from training. By default only the first two correlated rows appear; add conflict cases (0, 1) and (1, 0) to see how shortcut policies are ruled out.
+        </>
+      ) : (
+        <>
+          <strong>交互图 {number}.</strong> 点击左侧按钮切换各情境是否出现在训练分布中。默认仅包含前两行（A 与 B 高度相关）；尝试加入冲突情境 (0, 1) 与 (1, 0)，观察捷径规则如何被逐一排除。
+        </>
+      )
+    }
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="identifiability"]').forEach((root) => {
+    const isEn = root.dataset.lang === 'en';
+    const observed = new Set<string>(['00', '11']);
+    const btns = root.querySelectorAll<HTMLButtonElement>('[data-toggle]');
+    const aliveCount = root.querySelector<HTMLElement>('[data-role="alive-count"]');
+    const policyB = root.querySelector<HTMLElement>('[data-policy="b"]');
+    const policyA = root.querySelector<HTMLElement>('[data-policy="a"]');
+    const statusB = root.querySelector<HTMLElement>('[data-status="b"]');
+    const statusA = root.querySelector<HTMLElement>('[data-status="a"]');
+    const insight = root.querySelector<HTMLElement>('[data-role="insight"]');
+
+    function update() {
+      const bRuledOut = observed.has('01');
+      const aRuledOut = observed.has('10');
+      const alive = 1 + (bRuledOut ? 0 : 1) + (aRuledOut ? 0 : 1);
+
+      if (aliveCount) {
+        aliveCount.textContent = isEn
+          ? `${alive} / 3 rules consistent`
+          : `${alive} / 3 规则与训练一致`;
+      }
+
+      root.querySelectorAll<HTMLTableRowElement>('tbody tr[data-row]').forEach((tr) => {
+        const key = tr.dataset.row!;
+        const isObs = observed.has(key);
+        tr.classList.toggle('is-observed', isObs);
+        tr.classList.toggle('is-conflict', isObs && (key === '01' || key === '10'));
+
+        const btn = tr.querySelector<HTMLButtonElement>('[data-toggle]');
+        if (btn) {
+          btn.setAttribute('aria-pressed', String(isObs));
+          btn.textContent = isObs
+            ? isEn
+              ? 'Observed'
+              : '已观测'
+            : isEn
+              ? 'Unseen'
+              : '未观测';
+        }
+        const colB = tr.querySelector<HTMLElement>('[data-col="b"]');
+        const colA = tr.querySelector<HTMLElement>('[data-col="a"]');
+        colB?.classList.toggle('cell-mismatch', isObs && key === '01');
+        colA?.classList.toggle('cell-mismatch', isObs && key === '10');
+      });
+
+      if (policyB && statusB) {
+        policyB.className = `id-policy ${bRuledOut ? 'id-policy--ruled-out' : 'id-policy--alive'}`;
+        statusB.textContent = bRuledOut
+          ? isEn
+            ? 'Ruled out by conflict at (0, 1)'
+            : '已在 (0, 1) 处暴露冲突并排除'
+          : isEn
+            ? '100% consistent (latent risk)'
+            : '与当前训练数据 100% 一致（潜在风险）';
+      }
+      if (policyA && statusA) {
+        policyA.className = `id-policy ${aRuledOut ? 'id-policy--ruled-out' : 'id-policy--alive'}`;
+        statusA.textContent = aRuledOut
+          ? isEn
+            ? 'Ruled out by conflict at (1, 0)'
+            : '已在 (1, 0) 处暴露冲突并排除'
+          : isEn
+            ? '100% consistent (ambiguous)'
+            : '与当前训练数据 100% 一致（潜在混淆）';
+      }
+
+      if (insight) {
+        if (!bRuledOut && !aRuledOut) {
+          insight.innerHTML = isEn
+            ? 'Every observed training label is correct, yet because <strong>A and B perfectly co-occur</strong>, all three distinct internal rules agree identically. At deployment, encountering <strong>(0, 1)</strong> triggers goal misgeneralization under rule B.'
+            : '当前训练集中所有行为标注都正确，但因为 <strong>A 与 B 始终同真同假</strong>，三种截然不同的内部规则在训练集上完全不可区分。一旦部署到未授权却有助任务的情境 <strong>(0, 1)</strong>，捷径策略 B 便会发生目标错位泛化。';
+        } else if (bRuledOut && !aRuledOut) {
+          insight.innerHTML = isEn
+            ? 'Adding <strong>(0, 1)</strong> (unauthorized yet helpful → refrain) eliminates the dangerous “task reward only” rule, but “authorization only” remains indistinguishable—try adding <strong>(1, 0)</strong>.'
+            : '加入 <strong>(0, 1)</strong>（未授权但有助于任务 → 不执行）成功排除了危险的「只关心任务收益」规则，但「只关心授权」仍与目标原则不可区分——再试试加入 <strong>(1, 0)</strong>。';
+        } else if (!bRuledOut && aRuledOut) {
+          insight.innerHTML = isEn
+            ? 'Adding <strong>(1, 0)</strong> rules out “authorization only,” yet the dangerous “task reward only” shortcut survives. Include <strong>(0, 1)</strong> to eliminate unauthorized actions.'
+            : '加入 <strong>(1, 0)</strong> 排除了「只关心授权」规则，但最危险的「只关心任务收益」捷径依然存活。需要引入冲突情境 <strong>(0, 1)</strong> 才能排除越权执行。';
+        } else {
+          insight.innerHTML = isEn
+            ? '<strong>Uniquely identified:</strong> once both conflict cases <strong>(0, 1)</strong> and <strong>(1, 0)</strong> are observed, only the intended principle <strong>A ∧ B</strong> matches all training labels. The value of such data lies in distinguishing principles, not showcasing harm.'
+            : '<strong>唯一可辨识：</strong>同时包含 <strong>(0, 1)</strong> 与 <strong>(1, 0)</strong> 两类原则冲突情境后，只有目标原则 <strong>A ∧ B</strong> 与全部训练数据一致。这类数据的价值不在于“包含更多坏行为”，而在于提供区分内部原则的信号。';
+        }
+      }
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.toggle!;
+        if (observed.has(key)) observed.delete(key);
+        else observed.add(key);
+        update();
+      });
+    });
+
+    update();
+  });
+</script>

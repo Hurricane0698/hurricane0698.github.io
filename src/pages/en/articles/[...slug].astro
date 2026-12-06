@@ -1,0 +1,45 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import { type ArticleEntry, getRelatedArticles } from '../../../utils/articles';
+
+export async function getStaticPaths() {
+  const all = await getCollection('articlesEn', ({ data }) => !data.draft);
+  const zhAll = await getCollection('articles', ({ data }) => !data.draft);
+  const zhIds = new Set(zhAll.map((e) => e.id));
+
+  return all.map((entry) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      related: getRelatedArticles(entry, all, 2),
+      alternateHref: zhIds.has(entry.id)
+        ? `/articles/${entry.id}/`
+        : '/articles/',
+    },
+  }));
+}
+
+interface Props {
+  entry: ArticleEntry;
+  related: ArticleEntry[];
+  alternateHref: string;
+}
+
+const { entry, related, alternateHref } = Astro.props;
+const { Content } = await render(entry);
+
+const rawBody = entry.body ?? '';
+const hasMath = /\$\$[\s\S]+?\$\$|\$[^\s$][^$\n]*?\$/.test(rawBody);
+const hasMermaid = /```mermaid\b/.test(rawBody);
+---
+
+<ArticleLayout
+  entry={entry}
+  related={related}
+  hasMath={hasMath}
+  hasMermaid={hasMermaid}
+  alternateHref={alternateHref}
+>
+  <Content />
+</ArticleLayout>
