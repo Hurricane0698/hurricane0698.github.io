@@ -202,16 +202,16 @@
  * -------------------------------------------------------------------------- */
 .article-prose {
   font-family: var(--font-serif);
-  font-size: 1.0625rem; /* 17px — matches Anthropic Research desktop body */
-  line-height: 1.86;   /* generous breathing room for dense CJK + inline math */
-  letter-spacing: 0.012em;
+  font-size: 1.03125rem; /* 16.5px — crisp long-form reading */
+  line-height: 1.72;     /* calibrated for cohesive Chinese prose + math */
+  letter-spacing: 0.005em;
   color: var(--ink-body);
   overflow-wrap: break-word;
   hanging-punctuation: allow-end;
 }
 
 .article-prose:lang(en) {
-  line-height: 1.64;
+  line-height: 1.58;
   letter-spacing: 0;
   hyphens: auto;
 }
@@ -219,11 +219,11 @@
 @media (max-width: 640px) {
   .article-prose {
     font-size: 1rem; /* 16px on mobile */
-    line-height: 1.82;
+    line-height: 1.7;
   }
 
   .article-prose:lang(en) {
-    line-height: 1.6;
+    line-height: 1.56;
   }
 }
 
@@ -232,11 +232,11 @@
 }
 
 .article-prose p {
-  margin: 0 0 1.35em;
+  margin: 0 0 1em;
 }
 
 .article-prose:lang(en) p {
-  margin-bottom: 1.18em;
+  margin-bottom: 0.95em;
 }
 
 .article-prose strong {
@@ -291,8 +291,8 @@
 
 /* H2 — Alignment Science / Distill crisp rule rhythm */
 .article-prose h2:not(.part-heading) {
-  margin: 3.1rem 0 1.35rem;
-  padding-bottom: 0.6rem;
+  margin: 2.5rem 0 1.05rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--border-subtle);
   font-family: var(--font-sans);
   font-size: clamp(1.25rem, 2vw, 1.55rem);
@@ -304,11 +304,11 @@
 }
 
 .article-prose h2.part-heading + h2:not(.part-heading) {
-  margin-top: 2rem;
+  margin-top: 1.75rem;
 }
 
 .article-prose h3 {
-  margin: 2.35rem 0 0.9rem;
+  margin: 1.9rem 0 0.72rem;
   font-family: var(--font-sans);
   font-size: clamp(1.0625rem, 1.5vw, 1.2rem);
   font-weight: 650;
@@ -393,12 +393,12 @@
 /* Lists */
 .article-prose ul,
 .article-prose ol {
-  margin: 0 0 1.45em;
+  margin: 0 0 1.1em;
   padding-left: 1.55em;
 }
 
 .article-prose li {
-  margin-bottom: 0.55em;
+  margin-bottom: 0.38em;
   padding-left: 0.15em;
 }
 
@@ -407,7 +407,7 @@
 }
 
 .article-prose li > p {
-  margin-bottom: 0.6em;
+  margin-bottom: 0.45em;
 }
 
 .article-prose li > p:last-child {
@@ -428,12 +428,12 @@
 
 /* Blockquotes — serene left hairline without heavy card box */
 .article-prose blockquote {
-  margin: 1.75rem 0;
-  padding: 0.15rem 0 0.15rem 1.35rem;
+  margin: 1.35rem 0;
+  padding: 0.1rem 0 0.1rem 1.25rem;
   border-left: 2px solid var(--border-strong);
   color: var(--ink-secondary);
-  font-size: 1.03em;
-  line-height: 1.82;
+  font-size: 1.02em;
+  line-height: 1.72;
 }
 
 .article-prose blockquote p:last-child {
@@ -646,8 +646,8 @@
 }
 
 .article-prose .katex-display {
-  margin: 1.65rem 0;
-  padding: 0.35rem 0;
+  margin: 1.1rem 0 1rem;
+  padding: 0.2rem 0;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;

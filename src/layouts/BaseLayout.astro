@@ -68,5 +68,29 @@ const t = UI[lang];
       <slot />
     </main>
     <SiteFooter lang={lang} />
+    <script>
+      document.addEventListener('click', async (e) => {
+        const btn = (e.target as Element | null)?.closest?.<HTMLButtonElement>('[data-copy-text]');
+        if (!btn) return;
+        const text = btn.dataset.copyText;
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          return;
+        }
+        const orig = btn.dataset.origLabel || btn.textContent || '';
+        btn.dataset.origLabel = orig;
+        btn.textContent = btn.dataset.copiedLabel || '已复制';
+        btn.classList.add('is-copied');
+        clearTimeout(Number(btn.dataset.copyTimer));
+        btn.dataset.copyTimer = String(
+          window.setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('is-copied');
+          }, 1500),
+        );
+      });
+    </script>
   </body>
 </html>

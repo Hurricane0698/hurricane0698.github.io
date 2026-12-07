@@ -32,6 +32,23 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
         <h1 class="subpage-header__title">
           {isEn ? `${SITE.author.nameEn} · ${SITE.author.name}` : `${SITE.author.name} · ${SITE.author.nameEn}`}
         </h1>
+        <p class="about-contact">
+          <button
+            type="button"
+            class="inline-copy-btn"
+            data-copy-text={SITE.author.wechat}
+            data-copied-label={isEn ? 'Copied WeChat ID' : '已复制微信号'}
+            title={isEn ? 'Click to copy WeChat ID' : '点击复制微信号'}
+          >
+            {isEn ? `WeChat: ${SITE.author.wechat}` : `微信：${SITE.author.wechat}`}
+          </button>
+          <span aria-hidden="true">·</span>
+          <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span aria-hidden="true">·</span>
+          <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">LinuxDo</a>
+          <span aria-hidden="true">·</span>
+          <a href={withBase(isEn ? '/en/rss.xml' : '/rss.xml')}>RSS</a>
+        </p>
         <p class="subpage-header__lead">
           {
             isEn
@@ -64,9 +81,23 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
             <h2 class="cv-section__label" id="cv-about">Overview</h2>
             <div class="cv-content">
               <p class="cv-intro">
-                This site is my long-term personal Research Journal for theoretical derivations, systems engineering notes, essays on research methodology, and annual reflections. I believe understanding requires building, and that good writing should leave readers—and one’s future self—with clearer, non-redundant insight.
+                This site is my long-term personal Research Journal for theoretical derivations, systems engineering notes, essays on research methodology, and annual reflections. I believe understanding requires building, and that good writing should leave readers—and one’s future self—with clearer, non-redundant insight. Feel free to reach out on WeChat (<code>{SITE.author.wechat}</code>) to discuss any essay, AI research, or collaboration.
               </p>
               <dl class="cv-kv" style="margin-top:1.35rem;">
+                <div class="cv-kv__row">
+                  <dt>WeChat</dt>
+                  <dd>
+                    <button
+                      type="button"
+                      class="inline-copy-btn"
+                      data-copy-text={SITE.author.wechat}
+                      data-copied-label="Copied"
+                      title="Click to copy WeChat ID"
+                    >
+                      {SITE.author.wechat}
+                    </button>
+                  </dd>
+                </div>
                 <div class="cv-kv__row">
                   <dt>GitHub</dt>
                   <dd>
@@ -258,9 +289,23 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
             <h2 class="cv-section__label" id="cv-about">简介</h2>
             <div class="cv-content">
               <p class="cv-intro">
-                这里是我长期维护的个人 Research Journal，用于沉淀 AI 理论推导、系统实现复盘、科研方法论随笔与阶段性札记。我相信「不能构建，何谈理解」，也相信好的写作应当帮助读者——以及未来的自己——抵达更清晰、非冗余的理解。
+                这里是我长期维护的个人 Research Journal，用于沉淀 AI 理论推导、系统实现复盘、科研方法论随笔与阶段性札记。我相信「不能构建，何谈理解」，也相信好的写作应当帮助读者——以及未来的自己——抵达更清晰、非冗余的理解。欢迎就文章讨论的问题、AI 研究或交流合作随时通过微信（<code>{SITE.author.wechat}</code>）联系我。
               </p>
               <dl class="cv-kv" style="margin-top:1.35rem;">
+                <div class="cv-kv__row">
+                  <dt>微信</dt>
+                  <dd>
+                    <button
+                      type="button"
+                      class="inline-copy-btn"
+                      data-copy-text={SITE.author.wechat}
+                      data-copied-label="已复制"
+                      title="点击复制微信号"
+                    >
+                      {SITE.author.wechat}
+                    </button>
+                  </dd>
+                </div>
                 <div class="cv-kv__row">
                   <dt>GitHub</dt>
                   <dd>

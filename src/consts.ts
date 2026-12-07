@@ -22,6 +22,7 @@ export const SITE = {
     location: 'Harbin, China',
     github: 'https://github.com/Hurricane0698',
     linuxdo: 'https://linux.do/u/xyuan_issac/summary',
+    wechat: 'kmar359',
   },
   defaultLicense: {
     name: 'CC BY 4.0',

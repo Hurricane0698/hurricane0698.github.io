@@ -576,9 +576,9 @@ iGPT also uncovered a striking, counterintuitive result:
 
 *Figure 1 | Representation quality of iGPT on CIFAR-10. The horizontal axis shows the generative pretraining validation loss (lower to the right), and the vertical axis shows linear probe accuracy; each curve traces the training trajectory of a single model scale. Reading vertically at the same loss, larger models consistently sit higher. Source: Chen et al., 2020, Figure 3.*
 
-This means that while compression ability and representation quality are correlated, the relationship is not a simple one-to-one mapping.
+To be sure, comparing linear probes across model scales is confounded by factors such as wider models naturally forming sparser, more linearly separable representations; moreover, validation loss measures only average predictive code length on in-distribution data rather than full compression once model complexity is accounted for.
 
-If validation loss is a good proxy for compression rate, then **two models with comparable compression rates may have discovered different regularities—or organized them in different ways.**
+Even so, this phenomenon suggests another hypothesis: **even when two models reach comparable validation loss, the regularities they discover—or the ways they organize those regularities—need not be the same.**
 
 In 2026, *Rethinking Generative Image Pretraining*<Cite id={11} /> went further, finding that even under the exact same next-pixel prediction objective, the compute-optimal scaling strategies for image generation and image classification differ markedly.
 

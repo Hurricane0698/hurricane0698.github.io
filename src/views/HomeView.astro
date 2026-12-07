@@ -48,6 +48,16 @@ const hasNote = rest.some((e) => e.data.category === 'note');
         <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>
         <span aria-hidden="true">·</span>
         <a href={rssHref}>{t.home.rssLink}</a>
+        <span aria-hidden="true">·</span>
+        <button
+          type="button"
+          class="inline-copy-btn"
+          data-copy-text={SITE.author.wechat}
+          data-copied-label={isEn ? 'Copied' : '已复制'}
+          title={isEn ? 'Click to copy WeChat ID' : '点击复制微信号'}
+        >
+          {isEn ? `WeChat: ${SITE.author.wechat}` : `微信：${SITE.author.wechat}`}
+        </button>
       </p>
     </section>
 

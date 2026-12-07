@@ -28,12 +28,42 @@ const references = data.references ?? [];
 ---
 
 <aside class="article-appendix" aria-label={t.article.appendixAria}>
-  <!-- Quiet Post-Reading Subscribe & Topics Strip -->
+  <!-- Quiet Post-Reading Subscribe, Contact & Topics Strip -->
   <section class="appendix-section appendix-postscript">
     <p class="appendix-subscribe">
-      {t.article.subscribeLead}
-      <a href={rssHref}>{t.article.subscribeLink}</a>
-      {t.article.subscribeTail}
+      {
+        isEn ? (
+          <>
+            If you found this useful, follow future notes via{' '}
+            <a href={rssHref}>RSS</a>, or reach out on WeChat{' '}
+            <button
+              type="button"
+              class="inline-copy-btn"
+              data-copy-text={SITE.author.wechat}
+              data-copied-label="Copied"
+              title="Click to copy WeChat ID"
+            >
+              {SITE.author.wechat}
+            </button>{' '}
+            to discuss.
+          </>
+        ) : (
+          <>
+            如果这篇文章对你有启发，欢迎通过{' '}
+            <a href={rssHref}>RSS 订阅</a>后续更新，或加微信{' '}
+            <button
+              type="button"
+              class="inline-copy-btn"
+              data-copy-text={SITE.author.wechat}
+              data-copied-label="已复制"
+              title="点击复制微信号"
+            >
+              {SITE.author.wechat}
+            </button>{' '}
+            交流讨论。
+          </>
+        )
+      }
     </p>
     {
       topics.length > 0 && (
