@@ -51,6 +51,8 @@
   .toc-backdrop,
   .article-meta-rail,
   .article-meta-inline,
+  .article-meta-line__export,
+  .appendix-postscript,
   .code-copy,
   .h-anchor,
   .cite-popover,
@@ -140,6 +142,13 @@
     line-height: 1.55 !important;
     max-width: 90% !important;
     text-align: center !important;
+  }
+
+  .article-meta-line {
+    justify-content: center !important;
+    font-size: 9pt !important;
+    margin-top: 7pt !important;
+    color: #5e5d59 !important;
   }
 
   .article-byline {

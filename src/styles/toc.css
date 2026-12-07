@@ -66,9 +66,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding: 2px 4px 16px 0;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
+  padding: 8px 4px 18px 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 18px), transparent);
 }
 
 .toc-scroll::-webkit-scrollbar {
@@ -215,7 +215,7 @@
   left: 0;
   right: 0;
   height: var(--topbar-height);
-  z-index: var(--z-topbar);
+  z-index: calc(var(--z-header) - 1);
   display: none;
   align-items: center;
   gap: 0.7rem;
@@ -226,14 +226,12 @@
   background: var(--paper);
   border-bottom: 1px solid var(--border-subtle);
   transform: translateY(-105%);
-  opacity: 0;
   pointer-events: none;
-  transition: transform 0.22s ease, opacity 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 .toc-topbar-visible .toc-topbar {
   transform: translateY(0);
-  opacity: 1;
   pointer-events: auto;
 }
 

@@ -11,65 +11,25 @@ const isEn = lang === 'en';
 const t = UI[lang];
 const prefix = localePrefix(lang);
 const year = new Date().getFullYear();
+const rssHref = withBase(isEn ? '/en/rss.xml' : '/rss.xml');
 ---
 
 <footer class="site-footer">
-  <div class="page-shell">
-    <div class="site-footer__grid">
-      <div>
-        <p class="site-footer__brand">{t.siteTitle}</p>
-        <p class="site-footer__desc">{t.footer.desc}</p>
-      </div>
+  <div class="page-shell site-footer__inner">
+    <span class="site-footer__copy">
+      © {year} {t.authorName}
+      <span class="site-footer__sep" aria-hidden="true">·</span>
+      <a href={SITE.defaultLicense.url} target="_blank" rel="noopener noreferrer">
+        {SITE.defaultLicense.name}
+      </a>
+    </span>
 
-      <div>
-        <h2 class="site-footer__heading">{t.footer.directory}</h2>
-        <ul class="site-footer__list">
-          <li><a href={withBase(`${prefix}/`)}>{t.footer.home}</a></li>
-          <li><a href={withBase(`${prefix}/articles/`)}>{t.footer.archive}</a></li>
-          <li><a href={withBase(`${prefix}/topics/`)}>{t.footer.topics}</a></li>
-          <li><a href={withBase(`${prefix}/about/`)}>{t.footer.about}</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h2 class="site-footer__heading">{t.footer.connect}</h2>
-        <ul class="site-footer__list">
-          <li>
-            <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">
-              GitHub · Hurricane0698
-            </a>
-          </li>
-          <li>
-            <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">
-              LinuxDo · xyuan_issac
-            </a>
-          </li>
-          <li>
-            <a href={withBase(isEn ? '/en/rss.xml' : '/rss.xml')}>
-              {isEn ? 'RSS Feed (English)' : 'RSS Feed（中文）'}
-            </a>
-          </li>
-          <li>
-            <a href={withBase(isEn ? '/rss.xml' : '/en/rss.xml')}>
-              {isEn ? 'RSS Feed (中文)' : 'RSS Feed (English)'}
-            </a>
-          </li>
-          <li><a href={withBase('/sitemap-index.xml')}>Sitemap</a></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="site-footer__bottom">
-      <span>
-        © {year} {isEn ? SITE.author.nameEn : `${SITE.author.name} (${SITE.author.nameEn})`}.{' '}
-        {t.footer.rightsBefore}{' '}
-        <a href={SITE.defaultLicense.url} target="_blank" rel="noopener noreferrer">
-          {SITE.defaultLicense.name}
-        </a>
-        {isEn ? '' : ' '}
-        {t.footer.rightsAfter}
-      </span>
-      <span>{t.footer.colophon}</span>
-    </div>
+    <nav class="site-footer__links" aria-label={t.footer.connect}>
+      <a href={rssHref}>{t.footer.rss}</a>
+      <span class="site-footer__sep" aria-hidden="true">·</span>
+      <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <span class="site-footer__sep" aria-hidden="true">·</span>
+      <a href={withBase(`${prefix}/about/`)}>{t.footer.about}</a>
+    </nav>
   </div>
 </footer>

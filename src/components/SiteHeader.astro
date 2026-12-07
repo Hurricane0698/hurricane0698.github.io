@@ -1,5 +1,5 @@
 ---
-import { SITE, withBase } from '../consts';
+import { withBase } from '../consts';
 import { UI, localePrefix, type Locale } from '../i18n/ui';
 
 interface Props {
@@ -13,6 +13,9 @@ const t = UI[lang];
 const prefix = localePrefix(lang);
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const homePath = withBase(`${prefix}/`).replace(/\/+$/, '') || '/';
+const isHome = currentPath === homePath;
+
 const navItems = [
   { label: t.nav.articles, href: `${prefix}/articles/` },
   { label: t.nav.topics, href: `${prefix}/topics/` },
@@ -21,7 +24,6 @@ const navItems = [
 
 const zhTarget = isEn ? withBase(alternateHref ?? '/') : Astro.url.pathname;
 const enTarget = isEn ? Astro.url.pathname : withBase(alternateHref ?? '/en/');
-const rssHref = withBase(isEn ? '/en/rss.xml' : '/rss.xml');
 
 function isCurrent(href: string): boolean {
   const resolved = withBase(href).replace(/\/+$/, '') || '/';
@@ -32,18 +34,15 @@ function isCurrent(href: string): boolean {
 
 <header class="site-header">
   <div class="page-shell site-header__inner">
-    <a class="site-brand" href={withBase(`${prefix}/`)} aria-label={t.siteTitle}>
-      <span class="site-brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
-          <rect x="2" y="2" width="16" height="16" rx="2.5" stroke="currentColor" stroke-width="1.35" />
-          <path d="M6.2 13.8L10 5.8L13.8 13.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
-          <line x1="7.4" y1="11.2" x2="12.6" y2="11.2" stroke="#c6613f" stroke-width="1.35" stroke-linecap="round" />
-        </svg>
-      </span>
-      <span class="site-brand__name">{t.authorName}</span>
-      <span class="site-brand__sep" aria-hidden="true">/</span>
-      <span class="site-brand__sub">{SITE.journalName}</span>
-    </a>
+    {
+      !isHome ? (
+        <a class="site-brand" href={withBase(`${prefix}/`)} aria-label={t.siteTitle}>
+          <span class="site-brand__name">{t.authorName}</span>
+        </a>
+      ) : (
+        <span class="site-brand-spacer" aria-hidden="true" />
+      )
+    }
 
     <nav class="site-nav" aria-label={t.navLabel}>
       {
@@ -81,19 +80,6 @@ function isCurrent(href: string): boolean {
           {t.langSwitch.enLabel}
         </a>
       </div>
-
-      <a
-        class="site-nav__link site-nav__rss"
-        href={rssHref}
-        title={t.nav.rssTitle}
-        aria-label={t.nav.rssTitle}
-      >
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-          <circle cx="3.5" cy="12.5" r="1.1" fill="currentColor" stroke="none" />
-          <path d="M2.5 7.6a5.9 5.9 0 0 1 5.9 5.9" />
-          <path d="M2.5 3a10.5 10.5 0 0 1 10.5 10.5" />
-        </svg>
-      </a>
     </nav>
   </div>
 </header>

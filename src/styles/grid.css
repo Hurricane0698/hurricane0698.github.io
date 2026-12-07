@@ -4,42 +4,40 @@
  * Adapted from:
  * - Distill v2 Template (`distillpub/template`, Apache-2.0) named-line grid
  * - Research Article Template (`tfrere/research-article-template`, CC-BY-4.0)
- *   3-column sticky TOC + centered prose + right margin rail
  *
- * Named lines (left to right on >= 1220px):
- *   screen | page, toc | outset | body | outset | margin, page | screen
+ * Simplified two-column reading layout (left sticky TOC rail + centered prose,
+ * no distracting right sidebar) paired with a tranquil 880px single-axis shell
+ * for the homepage, archive, topics, and about pages.
  * ========================================================================== */
 
 :root {
   --layout-outer: 24px;
   --layout-gap: 48px;
-  --layout-body: 660px;
-  --layout-side: 212px;
-  --layout-rail-compact: 200px;
+  --layout-body: 680px;
+  --layout-toc: 196px;
+  --layout-toc-compact: 180px;
   --layout-body-single: 680px;
-  --layout-sticky-top: 88px;
-  --layout-page-max: 1180px;
+  --layout-sticky-top: 84px;
+  --layout-page-max: 880px;
 
   --article-cols:
     [screen-start] minmax(var(--layout-outer), 1fr)
-    [page-start toc-start] var(--layout-side)
+    [page-start toc-start] var(--layout-toc)
     [toc-end] var(--layout-gap)
     [body-start] var(--layout-body)
-    [body-end] var(--layout-gap)
-    [margin-start] var(--layout-side)
-    [margin-end page-end] minmax(var(--layout-outer), 1fr)
+    [body-end page-end] minmax(var(--layout-outer), 1fr)
     [screen-end];
 }
 
-@media (max-width: 1219px) {
+@media (max-width: 1159px) {
   :root {
     --layout-gap: 36px;
     --article-cols:
       [screen-start] minmax(var(--layout-outer), 1fr)
-      [page-start toc-start] var(--layout-rail-compact)
+      [page-start toc-start] var(--layout-toc-compact)
       [toc-end] var(--layout-gap)
       [body-start] minmax(0, var(--layout-body))
-      [body-end margin-start margin-end page-end] minmax(var(--layout-outer), 1fr)
+      [body-end page-end] minmax(var(--layout-outer), 1fr)
       [screen-end];
   }
 }
@@ -50,7 +48,7 @@
     --article-cols:
       [screen-start] minmax(var(--layout-outer), 1fr)
       [page-start toc-start toc-end body-start] minmax(0, var(--layout-body-single))
-      [body-end margin-start margin-end page-end] minmax(var(--layout-outer), 1fr)
+      [body-end page-end] minmax(var(--layout-outer), 1fr)
       [screen-end];
   }
 }
@@ -61,7 +59,7 @@
   }
 }
 
-/* Shared page container derived directly from the article grid outer span */
+/* Tranquil single-axis page container */
 .page-shell {
   width: 100%;
   max-width: calc(var(--layout-page-max) + 2 * var(--layout-outer));
@@ -76,68 +74,50 @@
   padding-inline: var(--layout-outer);
 }
 
-/* Three-column Distill / Anthropic reading grid */
+/* Two-column reading grid */
 .article-grid {
   display: grid;
   grid-template-columns: var(--article-cols);
   align-items: start;
 }
 
-/* Wide breakout containers inside the center prose column */
-.l-body {
-  width: 100%;
-}
-
+/* Wide breakout containers inside the reading column */
+.l-body,
 .l-body-outset {
   width: 100%;
 }
 
-@media (min-width: 1220px) {
-  /* Extend gently into the open right margin rail so wide elements keep crisp
-   * Swiss left alignment with prose AND never collide with the sticky left TOC. */
+@media (min-width: 1240px) {
+  /* Gently extend wide charts and interactive labs into the open right margin
+   * while keeping crisp left alignment with prose and never overlapping the TOC. */
   .article-prose .l-body-outset {
-    width: calc(var(--layout-body) + var(--layout-gap) + 96px);
+    width: calc(var(--layout-body) + 110px);
     margin-left: 0;
   }
 
   .article-prose .l-page,
   .article-prose .article-figure--wide {
-    width: calc(var(--layout-body) + var(--layout-gap) + var(--layout-side));
+    width: calc(var(--layout-body) + 140px);
     margin-left: 0;
   }
 }
 
-/* Sidenotes (placed inline cleanly on <= 1219px, floated into right margin >= 1220px) */
+@media (min-width: 1380px) {
+  .article-prose .l-page,
+  .article-prose .article-figure--wide {
+    width: calc(var(--layout-body) + 190px);
+  }
+}
+
+/* Quiet inline sidenote (no right rail clutter) */
 .sidenote {
   display: block;
   margin: 1rem 0 1.25rem;
-  padding: 0.65rem 0.9rem;
+  padding: 0.65rem 0.95rem;
   border-left: 2px solid var(--border-strong);
   background: var(--paper-subtle);
   font-family: var(--font-sans);
   font-size: 0.8125rem;
-  line-height: 1.6;
+  line-height: 1.62;
   color: var(--ink-secondary);
-}
-
-@media (min-width: 1220px) {
-  .article-prose {
-    position: relative;
-  }
-
-  .sidenote {
-    float: right;
-    clear: right;
-    width: var(--layout-side);
-    margin-top: 0.25rem;
-    margin-bottom: 1.25rem;
-    margin-right: calc(-1 * (var(--layout-side) + var(--layout-gap)));
-    padding: 0;
-    padding-top: 0.55rem;
-    border-left: 0;
-    border-top: 1px solid var(--border-subtle);
-    background: transparent;
-    font-size: 0.78125rem;
-    line-height: 1.58;
-  }
 }

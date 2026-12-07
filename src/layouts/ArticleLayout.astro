@@ -8,17 +8,14 @@ import Toc from '../components/Toc.astro';
 import ArticleAppendix from '../components/ArticleAppendix.astro';
 import MermaidInit from '../components/MermaidInit.astro';
 import { withBase } from '../consts';
-import { UI, localePrefix, type Locale } from '../i18n/ui';
+import { UI, type Locale } from '../i18n/ui';
 import {
   type ArticleEntry,
-  CATEGORY_META,
   STATUS_META,
   countBilingualStats,
-  formatDateCompact,
   formatDateEditorial,
   formatDateISO,
   formatReadingTime,
-  formatWordCount,
   getArticleTopics,
   getStaticPdfPath,
 } from '../utils/articles';
@@ -36,18 +33,14 @@ const { data } = entry;
 const locale: Locale = data.lang === 'en' ? 'en' : 'zh-CN';
 const isEn = locale === 'en';
 const t = UI[locale];
-const prefix = localePrefix(locale);
 
 const topics = getArticleTopics(entry);
 const stats = countBilingualStats(entry.body ?? '');
 const readingTimeLabel = formatReadingTime(stats.readingMinutes, locale);
-const wordCountLabel = formatWordCount(stats, locale);
-const cat = CATEGORY_META[data.category];
 const status = STATUS_META[data.status];
 const authors = data.authors?.length ? data.authors : [t.authorName];
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const fullTitle = `${data.title} · ${t.siteTitle}`;
-const hasCover = Boolean(data.cover);
 const staticPdf = getStaticPdfPath(entry.id, locale);
 const pdfFilename = `${entry.id}${isEn ? '-en' : '-zh'}.pdf`;
 const aspectClass =
@@ -72,121 +65,7 @@ const aspectClass =
   includeKatex={hasMath}
 >
   <article class="article-page" lang={locale}>
-    <!-- Centered Editorial Title Block (or left-aligned text-only Distill mode) -->
-    <div class="article-grid">
-      <header class:list={['article-hero', !hasCover && 'article-hero--text-only']}>
-        <div class="article-eyebrow">
-          <span>{isEn ? cat.en : cat.zh}</span>
-          <span class="article-eyebrow__sep" aria-hidden="true">·</span>
-          <time datetime={formatDateISO(data.pubDate)}>
-            {formatDateEditorial(data.pubDate, locale)}
-          </time>
-          {
-            data.status !== 'published' && (
-              <>
-                <span class="article-eyebrow__sep" aria-hidden="true">·</span>
-                <span class="article-eyebrow__status">
-                  {isEn ? status.en : status.zh}
-                </span>
-              </>
-            )
-          }
-        </div>
-
-        <h1 class="article-title">{data.title}</h1>
-        {data.subtitle && <p class="article-subtitle">{data.subtitle}</p>}
-
-        <p class="article-byline">
-          <a href={withBase(`${prefix}/about/`)}>{authors.join(isEn ? ', ' : '、')}</a>
-          <span class="article-byline__sep" aria-hidden="true">·</span>
-          <span class="article-byline__affil">{t.authorAffiliationShort}</span>
-        </p>
-      </header>
-
-      <!-- Print / PDF only quiet centered colophon line -->
-      <div class="print-colophon-banner">
-        <div class="print-colophon-banner__line">
-          {
-            data.doi && (
-              <>
-                <span>
-                  DOI:{' '}
-                  <a href={`https://doi.org/${data.doi}`}>{data.doi}</a>
-                </span>
-                <span aria-hidden="true">·</span>
-              </>
-            )
-          }
-          {
-            data.updatedDate && (
-              <>
-                <span>
-                  {isEn ? 'Updated' : '更新'} {formatDateISO(data.updatedDate)}
-                </span>
-                <span aria-hidden="true">·</span>
-              </>
-            )
-          }
-          <span>{data.license}</span>
-        </div>
-        <div class="print-colophon-banner__url">
-          <a href={canonicalUrl}>{canonicalUrl.replace(/^https?:\/\//, '')}</a>
-        </div>
-      </div>
-
-      <!-- Compact centered inline metadata bar (< 1220px) -->
-      <div class="article-meta-inline" aria-label={t.article.metaAria}>
-        <div class="article-meta-inline__item">
-          <span class="article-meta-inline__label">{t.article.length}</span>
-          <span class="article-meta-inline__value">
-            {wordCountLabel} · {readingTimeLabel}
-          </span>
-        </div>
-        {
-          data.doi && (
-            <div class="article-meta-inline__item">
-              <span class="article-meta-inline__label">DOI</span>
-              <span class="article-meta-inline__value">
-                <a
-                  href={`https://doi.org/${data.doi}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {data.doi}
-                </a>
-              </span>
-            </div>
-          )
-        }
-        <div class="article-meta-inline__item">
-          <span class="article-meta-inline__label">{t.article.license}</span>
-          <span class="article-meta-inline__value">
-            <a href={data.licenseUrl} target="_blank" rel="noopener noreferrer">
-              {data.license}
-            </a>
-          </span>
-        </div>
-        <div class="article-meta-inline__item">
-          <span class="article-meta-inline__label">{t.article.export}</span>
-          <span class="article-meta-inline__value meta-actions">
-            {
-              staticPdf ? (
-                <a href={withBase(staticPdf)} download={pdfFilename}>
-                  {t.article.downloadPdf}
-                </a>
-              ) : (
-                <button type="button" class="meta-action-btn" data-print-pdf>
-                  {t.article.printPdf}
-                </button>
-              )
-            }
-            <a href="#cite">BibTeX</a>
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Three-Column Reading Layout: Left Sticky TOC | Center Prose | Right Metadata Rail -->
+    <!-- Two-Column Reading Layout: Left Sticky TOC | Centered 680px Reading Column -->
     <div class="article-body-grid">
       {
         data.toc && (
@@ -199,6 +78,83 @@ const aspectClass =
       }
 
       <div class="article-column">
+        <header class="article-hero">
+          <h1 class="article-title">{data.title}</h1>
+          {data.subtitle && <p class="article-subtitle">{data.subtitle}</p>}
+
+          <div class="article-meta-line">
+            <time datetime={formatDateISO(data.pubDate)}>
+              {formatDateEditorial(data.pubDate, locale)}
+            </time>
+            <span class="article-meta-line__sep" aria-hidden="true">·</span>
+            <span>{readingTimeLabel}</span>
+            {
+              data.status !== 'published' && (
+                <>
+                  <span class="article-meta-line__sep" aria-hidden="true">·</span>
+                  <span class="article-meta-line__status">
+                    {isEn ? status.en : status.zh}
+                  </span>
+                </>
+              )
+            }
+            <span class="article-meta-line__export">
+              <span class="article-meta-line__sep" aria-hidden="true">·</span>
+              {
+                staticPdf ? (
+                  <a
+                    class="article-meta-line__pdf"
+                    href={withBase(staticPdf)}
+                    download={pdfFilename}
+                  >
+                    {t.article.pdfShort}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    class="article-meta-line__pdf"
+                    data-print-pdf
+                  >
+                    {t.article.pdfShort}
+                  </button>
+                )
+              }
+            </span>
+          </div>
+        </header>
+
+        <!-- Print / PDF only quiet colophon line -->
+        <div class="print-colophon-banner">
+          <div class="print-colophon-banner__line">
+            <span>{authors.join(isEn ? ', ' : '、')} · {t.authorAffiliationShort}</span>
+            {
+              data.doi && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    DOI: <a href={`https://doi.org/${data.doi}`}>{data.doi}</a>
+                  </span>
+                </>
+              )
+            }
+            {
+              data.updatedDate && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {isEn ? 'Updated' : '更新'} {formatDateISO(data.updatedDate)}
+                  </span>
+                </>
+              )
+            }
+            <span aria-hidden="true">·</span>
+            <span>{data.license}</span>
+          </div>
+          <div class="print-colophon-banner__url">
+            <a href={canonicalUrl}>{canonicalUrl.replace(/^https?:\/\//, '')}</a>
+          </div>
+        </div>
+
         {
           data.cover && (
             <figure class="article-cover">
@@ -206,8 +162,8 @@ const aspectClass =
                 <Image
                   src={data.cover}
                   alt={data.coverAlt ?? data.title}
-                  widths={[660, 960, 1320]}
-                  sizes="(max-width: 720px) 100vw, 660px"
+                  widths={[680, 960, 1360]}
+                  sizes="(max-width: 720px) 100vw, 680px"
                   loading="eager"
                   fetchpriority="high"
                 />
@@ -243,133 +199,9 @@ const aspectClass =
           entry={entry}
           canonicalUrl={canonicalUrl}
           related={related}
-          staticPdf={staticPdf}
-          pdfFilename={pdfFilename}
+          topics={topics}
         />
       </div>
-
-      <!-- Quiet right metadata hairline table (>= 1220px) -->
-      <aside class="article-meta-rail" aria-label={t.article.metaAria}>
-        <dl class="meta-table">
-          <div class="meta-row">
-            <dt>{t.article.published}</dt>
-            <dd>
-              <time datetime={formatDateISO(data.pubDate)}>
-                {formatDateCompact(data.pubDate)}
-              </time>
-            </dd>
-          </div>
-          {
-            data.updatedDate && (
-              <div class="meta-row">
-                <dt>{t.article.updated}</dt>
-                <dd>
-                  <time datetime={formatDateISO(data.updatedDate)}>
-                    {formatDateCompact(data.updatedDate)}
-                  </time>
-                </dd>
-              </div>
-            )
-          }
-          <div class="meta-row">
-            <dt>{t.article.length}</dt>
-            <dd>
-              {wordCountLabel}
-              <br />
-              {readingTimeLabel}
-            </dd>
-          </div>
-          {
-            data.doi && (
-              <div class="meta-row">
-                <dt>DOI</dt>
-                <dd>
-                  <a
-                    href={`https://doi.org/${data.doi}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {data.doi}
-                  </a>
-                </dd>
-              </div>
-            )
-          }
-          {
-            topics.length > 0 && (
-              <div class="meta-row">
-                <dt>{t.article.topics}</dt>
-                <dd>
-                  <ul class="meta-topics">
-                    {topics.map((topic) => (
-                      <li>
-                        <a href={withBase(`${prefix}/topics/${encodeURIComponent(topic)}/`)}>
-                          {topic}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            )
-          }
-          <div class="meta-row">
-            <dt>{t.article.license}</dt>
-            <dd>
-              <a href={data.licenseUrl} target="_blank" rel="noopener noreferrer">
-                {data.license}
-              </a>
-            </dd>
-          </div>
-          <div class="meta-row">
-            <dt>{t.article.export}</dt>
-            <dd class="meta-actions">
-              {
-                staticPdf ? (
-                  <a class="meta-action-link" href={withBase(staticPdf)} download={pdfFilename}>
-                    {t.article.downloadPdf}
-                  </a>
-                ) : (
-                  <button type="button" class="meta-action-btn" data-print-pdf>
-                    {t.article.printPdf}
-                  </button>
-                )
-              }
-              <a class="meta-action-link" href="#cite">BibTeX</a>
-              <button
-                type="button"
-                class="meta-action-btn"
-                data-copy-url={canonicalUrl}
-                data-copied-label={t.article.copiedLink}
-              >
-                {t.article.copyLink}
-              </button>
-            </dd>
-          </div>
-        </dl>
-
-        {
-          related.length > 0 && (
-            <div class="rail-related">
-              <h2 class="rail-related__title">{t.article.related}</h2>
-              <div class="rail-related__list">
-                {related.map((item) => (
-                  <a
-                    class="rail-related__item"
-                    href={withBase(`${prefix}/articles/${item.id}/`)}
-                  >
-                    <span class="rail-related__meta">
-                      <span>{isEn ? CATEGORY_META[item.data.category].en : CATEGORY_META[item.data.category].zh}</span>
-                      <span>{formatDateCompact(item.data.pubDate)}</span>
-                    </span>
-                    <span class="rail-related__name">{item.data.title}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          )
-        }
-      </aside>
     </div>
   </article>
 

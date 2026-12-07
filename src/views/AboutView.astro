@@ -19,8 +19,8 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
   title={`${isEn ? 'About & CV' : '关于与简历'} · ${t.siteTitle}`}
   description={
     isEn
-      ? 'Education, research interests, open-source projects, and publishing principles of Junfeng Yang (Harbin Institute of Technology).'
-      : '杨俊峰（Junfeng Yang）的教育背景、研究兴趣、开源项目经历与个人研究日志出版说明。'
+      ? 'Background, education, open-source projects, and publishing notes of Junfeng Yang (Harbin Institute of Technology).'
+      : '杨俊峰（Junfeng Yang）的教育背景、开源项目经历与个人研究日志出版说明。'
   }
   lang={lang}
   alternateHref={alternateHref}
@@ -29,15 +29,14 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
   <div class="page-shell">
     <header class="subpage-header about-hero">
       <div>
-        <p class="subpage-header__kicker">About & Curriculum Vitae</p>
         <h1 class="subpage-header__title">
           {isEn ? `${SITE.author.nameEn} · ${SITE.author.name}` : `${SITE.author.name} · ${SITE.author.nameEn}`}
         </h1>
         <p class="subpage-header__lead">
           {
             isEn
-              ? 'Undergraduate student at Harbin Institute of Technology. Drawn to foundational questions in artificial intelligence, language model systems, and emergent multi-agent intelligence—working from first-principles implementation and candid writing toward research that is both right and important.'
-              : '哈尔滨工业大学本科在读。对人工智能的基础理论、语言模型系统实现与智能涌现保持长期好奇，希望通过深入底层细节与真诚写作，做正确且重要的研究。'
+              ? 'Undergraduate student at Harbin Institute of Technology. Interested in understanding intelligence from first principles—through building systems, reading carefully, and writing down what endures.'
+              : '哈尔滨工业大学本科在读。通过亲手构建系统、深入底层细节与真诚写作，记录关于人工智能、工程实践与思考方法的长期笔记。'
           }
         </p>
       </div>
@@ -85,12 +84,6 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
                   </dd>
                 </div>
                 <div class="cv-kv__row">
-                  <dt>Research Interests</dt>
-                  <dd>
-                    LLM Systems · Deep Learning Architectures · Emergent Intelligence in Multi-Agent Systems
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
                   <dt>Syndication</dt>
                   <dd>
                     <a href={withBase('/en/rss.xml')}>RSS 2.0 Feed (EN)</a>
@@ -117,9 +110,6 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
                 <ul class="cv-list">
                   <li>
                     <strong>Core Coursework:</strong> Calculus / Linear Algebra / Introduction to Artificial Intelligence &amp; Computing
-                  </li>
-                  <li>
-                    <strong>Research Interests:</strong> LLM Systems / Deep Learning Neural Network Architectures / Emergent Intelligence in Multi-Agent Relationships
                   </li>
                 </ul>
               </div>
@@ -288,12 +278,6 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
                   </dd>
                 </div>
                 <div class="cv-kv__row">
-                  <dt>研究兴趣</dt>
-                  <dd>
-                    LLM Systems · Deep Learning Architecture · 智能在 Multi-Agent 关系中的涌现
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
                   <dt>订阅更新</dt>
                   <dd>
                     <a href={withBase('/rss.xml')}>RSS 2.0 Feed（中文）</a>
@@ -318,9 +302,6 @@ const alternateHref = isEn ? '/about/' : '/en/about/';
                 <ul class="cv-list">
                   <li>
                     <strong>核心课程：</strong>微积分 / 线性代数 / 人工智能与计算机导论
-                  </li>
-                  <li>
-                    <strong>研究兴趣：</strong>LLM Systems / Deep Learning NN Architecture / 智能在 Multi-Agent 关系中的涌现
                   </li>
                 </ul>
               </div>

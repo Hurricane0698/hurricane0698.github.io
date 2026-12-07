@@ -6,10 +6,8 @@ import {
   type ArticleEntry,
   CATEGORY_META,
   STATUS_META,
-  countBilingualStats,
   formatDateCompact,
   formatDateISO,
-  formatReadingTime,
   getArticleTopics,
 } from '../utils/articles';
 
@@ -26,7 +24,6 @@ const isEn = locale === 'en';
 const prefix = localePrefix(locale);
 
 const topics = getArticleTopics(entry);
-const stats = countBilingualStats(entry.body ?? '');
 const cat = CATEGORY_META[data.category];
 const hasThumb = showThumb && Boolean(data.cover);
 const searchText = [
@@ -46,34 +43,24 @@ const searchText = [
   data-category={data.category}
   data-search={searchText}
 >
-  <div class="article-row__date">
-    <time datetime={formatDateISO(data.pubDate)}>{formatDateCompact(data.pubDate)}</time>
-    <span class="article-row__cat">{isEn ? cat.en : cat.zh}</span>
-  </div>
-
-  <div>
+  <div class="article-row__content">
     <h3 class="article-row__title">
       <a href={withBase(`${prefix}/articles/${entry.id}/`)}>{data.title}</a>
     </h3>
     <p class="article-row__desc">{data.description}</p>
-    <div class="article-row__foot">
-      <span>{formatReadingTime(stats.readingMinutes, locale)}</span>
+    <div class="article-row__meta">
+      <time datetime={formatDateISO(data.pubDate)}>{formatDateCompact(data.pubDate)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{isEn ? cat.en : cat.zh}</span>
       {
         data.status !== 'published' && (
-          <span class="status-tag">
-            {isEn ? STATUS_META[data.status].en : STATUS_META[data.status].zh}
-          </span>
+          <>
+            <span aria-hidden="true">·</span>
+            <span class="article-row__status">
+              {isEn ? STATUS_META[data.status].en : STATUS_META[data.status].zh}
+            </span>
+          </>
         )
-      }
-      {
-        topics.slice(0, 3).map((topic) => (
-          <a
-            class="article-row__topic"
-            href={withBase(`${prefix}/topics/${encodeURIComponent(topic)}/`)}
-          >
-            # {topic}
-          </a>
-        ))
       }
     </div>
   </div>
@@ -90,7 +77,7 @@ const searchText = [
           src={data.cover}
           alt={data.coverAlt ?? data.title}
           widths={[240, 360]}
-          sizes="156px"
+          sizes="148px"
           loading="lazy"
         />
       </a>
