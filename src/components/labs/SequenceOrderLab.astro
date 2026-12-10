@@ -1,8 +1,8 @@
 ---
 /**
- * Interactive Thought Experiment 2 (§6.1 & §7):
- * Sequence Reordering — Computational Accessibility vs Long-Range Retrieval.
- * Bilingual (zh-CN / en).
+ * Interactive Thought Experiment 2 (§6.1):
+ * Invertible sequence reordering under a finite context window.
+ * Strictly scoped to §6.1 (no forward spoilers from §7 or V-Information).
  */
 import '../../styles/interactive.css';
 
@@ -17,121 +17,67 @@ const isEn = lang === 'en';
 
 <figure class="lab-figure l-body-outset" data-lab="sequence" data-lang={lang}>
   <div class="lab-panel">
-    <div class="lab-header">
-      <div>
-        <span class="lab-kicker">Interactive Thought Experiment · §6.1 / §7</span>
-        <h4 class="lab-title">
-          {
-            isEn
-              ? 'Two Sides of Reversible Reordering: Accessibility vs. Long-Range Retrieval'
-              : '可逆重排的两面性：计算可达性 vs 长距离检索'
-          }
-        </h4>
+    <div class="lab-bar-top">
+      <div class="lab-controls">
+        <div class="lab-control-group">
+          <span class="lab-control-label">{isEn ? 'Sequence' : '序列'}</span>
+          <div class="lab-segmented" role="group" aria-label={isEn ? 'Select sequence' : '选择序列'}>
+            <button type="button" class="lab-seg-btn" data-seq="aba" aria-pressed="true">
+              (A, B, A)
+            </button>
+            <button type="button" class="lab-seg-btn" data-seq="baa" aria-pressed="false">
+              (B, A, A)
+            </button>
+          </div>
+        </div>
+
+        <div class="lab-control-group">
+          <span class="lab-control-label">{isEn ? 'Window' : '可见前项'}</span>
+          <div class="lab-segmented" role="group" aria-label={isEn ? 'Select context window' : '选择可见前项'}>
+            <button type="button" class="lab-seg-btn" data-win="1" aria-pressed="true">
+              k = 1
+            </button>
+            <button type="button" class="lab-seg-btn" data-win="2" aria-pressed="false">
+              k = 2
+            </button>
+          </div>
+        </div>
       </div>
-      <span class="lab-kicker" style="color:var(--ink-muted);">
-        {isEn ? 'Shannon entropy fixed at 2 bits' : 'Shannon 熵恒为 2 bits'}
+
+      <span class="lab-meta">
+        {isEn ? 'Code length ' : '总编码 '}
+        <strong data-role="total-bits">3 bits</strong>
+        {isEn ? ' · H = 2 bits' : ' · 熵 2 bits'}
       </span>
     </div>
 
-    <div class="lab-body">
-      <div class="lab-controls">
-        <div class="lab-control-group">
-          <span class="lab-control-label">{isEn ? 'Sequence' : '序列组织'}</span>
-          <div class="lab-segmented" role="group" aria-label={isEn ? 'Select sequence' : '选择序列'}>
-            <button type="button" class="lab-seg-btn" data-seq="aba" aria-pressed="true">
-              X = (A, B, A)
-            </button>
-            <button type="button" class="lab-seg-btn" data-seq="baa" aria-pressed="false">
-              X′ = (B, A, A)
-            </button>
-          </div>
-        </div>
-
-        <div class="lab-control-group">
-          <span class="lab-control-label">{isEn ? 'Context window k' : '预测器视野 k'}</span>
-          <div class="lab-segmented" role="group" aria-label={isEn ? 'Select context window' : '选择上下文窗口'}>
-            <button type="button" class="lab-seg-btn" data-win="1" aria-pressed="true">
-              {isEn ? 'k = 1 (previous token)' : 'k = 1（仅紧邻前项）'}
-            </button>
-            <button type="button" class="lab-seg-btn" data-win="2" aria-pressed="false">
-              {isEn ? 'k = 2 (prev. two)' : 'k = 2（前两项）'}
-            </button>
-          </div>
-        </div>
-
-        <div class="lab-control-group">
-          <span class="lab-control-label">{isEn ? 'Design goal' : '设计目标'}</span>
-          <div class="lab-segmented" role="group" aria-label={isEn ? 'Select design goal' : '选择数据设计目标'}>
-            <button type="button" class="lab-seg-btn" data-goal="reveal" aria-pressed="true">
-              {isEn ? 'Reveal structure' : '显露结构'}
-            </button>
-            <button type="button" class="lab-seg-btn" data-goal="induce" aria-pressed="false">
-              {isEn ? 'Induce retrieval' : '诱导长距离检索'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="seq-stage">
-        <div class="lab-metric__row">
-          <span>
-            {
-              isEn
-                ? 'Click any position to inspect the predictor’s visible history at step t'
-                : '点击任意位置查看第 t 步预测时模型可见的历史窗口'
-            }
-          </span>
-          <span data-role="step-label">
-            {isEn ? 'Predicting: ' : '当前预测：'}<strong>t = 3 (A)</strong>
-          </span>
-        </div>
-
-        <div class="seq-row" data-role="seq-row">
-          <button type="button" class="seq-cell" data-step="0">
-            <span class="seq-cell__pos">t = 1</span>
-            <span class="seq-cell__sym" data-sym="0">A</span>
-            <span class="seq-cell__cost" data-cost="0">1 bit</span>
-          </button>
-          <button type="button" class="seq-cell seq-cell--visible" data-step="1">
-            <span class="seq-cell__pos">{isEn ? 't = 2 · visible' : 't = 2 · 可见'}</span>
-            <span class="seq-cell__sym" data-sym="1">B</span>
-            <span class="seq-cell__cost" data-cost="1">1 bit</span>
-          </button>
-          <button type="button" class="seq-cell seq-cell--current" data-step="2">
-            <span class="seq-cell__pos">{isEn ? 't = 3 · target' : 't = 3 · 待预测'}</span>
-            <span class="seq-cell__sym" data-sym="2">A</span>
-            <span class="seq-cell__cost" data-cost="2">1 bit</span>
-          </button>
-        </div>
-
-        <div class="seq-summary">
-          <span>
-            {isEn ? 'Shannon entropy H = ' : '经典 Shannon 熵 H = '}<strong>2 bits</strong>
-            {isEn ? ' (invariant)' : '（可逆变换不变）'}
-          </span>
-          <span>
-            {isEn ? 'Constrained code length = ' : '受限预测总编码长度 = '}
-            <strong data-role="total-bits">3 bits</strong>
-          </span>
-          <span>
-            {isEn ? 'Goal fit: ' : '目标适配度：'}
-            <strong data-role="verdict">{isEn ? 'Suboptimal' : '次优'}</strong>
-          </span>
-        </div>
-      </div>
-
-      <p class="lab-insight" data-role="insight" aria-live="polite"></p>
+    <div class="seq-row" data-role="seq-row">
+      <button type="button" class="seq-cell seq-cell--dim" data-step="0">
+        <span class="seq-cell__pos">{isEn ? 't = 1 · hidden' : 't = 1 · 不可见'}</span>
+        <span class="seq-cell__sym" data-sym="0">A</span>
+        <span class="seq-cell__cost" data-cost="0">1 bit</span>
+      </button>
+      <button type="button" class="seq-cell seq-cell--visible" data-step="1">
+        <span class="seq-cell__pos">{isEn ? 't = 2 · visible' : 't = 2 · 可见'}</span>
+        <span class="seq-cell__sym" data-sym="1">B</span>
+        <span class="seq-cell__cost" data-cost="1">1 bit</span>
+      </button>
+      <button type="button" class="seq-cell seq-cell--current" data-step="2">
+        <span class="seq-cell__pos">{isEn ? 't = 3 · target' : 't = 3 · 待预测'}</span>
+        <span class="seq-cell__sym" data-sym="2">A</span>
+        <span class="seq-cell__cost" data-cost="2">1 bit</span>
+      </button>
     </div>
   </div>
   <figcaption>
     {
       isEn ? (
         <>
-          <strong>Interactive Figure {number}.</strong> Swapping the first two tokens leaves Shannon entropy unchanged at 2 bits, yet shifts the total code length for a k = 1 predictor between 3 bits and 2 bits. Toggle “Design goal” to see the core tension between §6 and §7.
+          <strong>Interactive Figure {number}.</strong> Switch between (A, B, A) and (B, A, A), or click any position to inspect the predictor’s visible history and per-token code length.
         </>
       ) : (
         <>
-          <strong>交互图 {number}.</strong> 仅交换前两个 token，信息论中的 Shannon 熵保持 2 bits 不变；但对视野 k = 1 的受限预测器而言，总编码长度在 3 bits 与 2 bits 之间变化。切换右侧「设计目标」可对比 §6 与 §7 的核心张力。
+          <strong>交互图 {number}.</strong> 切换 (A, B, A) 与 (B, A, A)，或点击任意位置，查看预测器在受限视野下的可见历史与编码代价。
         </>
       )
     }
@@ -148,17 +94,12 @@ const isEn = lang === 'en';
     const isEn = root.dataset.lang === 'en';
     const seqBtns = root.querySelectorAll<HTMLButtonElement>('[data-seq]');
     const winBtns = root.querySelectorAll<HTMLButtonElement>('[data-win]');
-    const goalBtns = root.querySelectorAll<HTMLButtonElement>('[data-goal]');
     const cells = root.querySelectorAll<HTMLButtonElement>('[data-step]');
-    const stepLabel = root.querySelector<HTMLElement>('[data-role="step-label"]');
     const totalBitsEl = root.querySelector<HTMLElement>('[data-role="total-bits"]');
-    const verdictEl = root.querySelector<HTMLElement>('[data-role="verdict"]');
-    const insight = root.querySelector<HTMLElement>('[data-role="insight"]');
 
     let seqKey: 'aba' | 'baa' = 'aba';
     let win = 1;
     let step = 2;
-    let goal: 'reveal' | 'induce' = 'reveal';
 
     function costAt(tokens: readonly string[], idx: number, k: number): number {
       const start = Math.max(0, idx - k);
@@ -171,11 +112,6 @@ const isEn = lang === 'en';
       const total = costs.reduce((a, b) => a + b, 0);
       const visStart = Math.max(0, step - win);
 
-      if (stepLabel) {
-        stepLabel.innerHTML = isEn
-          ? `Predicting: <strong>t = ${step + 1} (${tokens[step]})</strong>`
-          : `当前预测：<strong>t = ${step + 1} (${tokens[step]})</strong>`;
-      }
       if (totalBitsEl) totalBitsEl.textContent = `${total} bits`;
 
       cells.forEach((cell, i) => {
@@ -190,6 +126,7 @@ const isEn = lang === 'en';
         if (isCurrent) cell.classList.add('seq-cell--current');
         else if (isMatch) cell.classList.add('seq-cell--match');
         else if (isVisible) cell.classList.add('seq-cell--visible');
+        else cell.classList.add('seq-cell--dim');
 
         if (symEl) symEl.textContent = tokens[i];
         if (posEl) {
@@ -204,59 +141,6 @@ const isEn = lang === 'en';
           costEl.classList.toggle('seq-cell__cost--zero', costs[i] === 0);
         }
       });
-
-      const shortcutGap = costAt(tokens, 2, 1) - costAt(tokens, 2, 2);
-
-      if (goal === 'reveal') {
-        if (verdictEl) {
-          if (win === 2) {
-            verdictEl.textContent = isEn ? 'Tied (both reach 2-bit bound)' : '等价（均达 2 bits 熵界）';
-            verdictEl.style.color = 'var(--accent-indigo)';
-          } else if (seqKey === 'baa') {
-            verdictEl.textContent = isEn ? 'Better (saves 1 bit)' : '更优（节省 1 bit）';
-            verdictEl.style.color = 'var(--accent-olive)';
-          } else {
-            verdictEl.textContent = isEn ? 'Worse (+1 bit overhead)' : '较差（多花 1 bit）';
-            verdictEl.style.color = 'var(--accent-clay)';
-          }
-        }
-        if (insight) {
-          if (win === 1 && seqKey === 'aba') {
-            insight.innerHTML = isEn
-              ? 'At <strong>t = 3 (A)</strong>, a k = 1 window sees only the independent bit <strong>B</strong> and misses the earlier A at t = 1, yielding <strong>3 bits</strong> total (1 bit above entropy). Switch to <strong>X′ = (B, A, A)</strong> to compare.'
-              : '预测 <strong>t = 3 (A)</strong> 时，k = 1 的窗口只能看到与 A 独立的 <strong>B</strong>，无法利用 t = 1 处的 A，因此编码长度为 <strong>3 bits</strong>（高出 Shannon 熵 1 bit）。切换至 <strong>X′ = (B, A, A)</strong> 试试。';
-          } else if (win === 1 && seqKey === 'baa') {
-            insight.innerHTML = isEn
-              ? 'In <strong>X′ = (B, A, A)</strong>, predicting t = 3 (A) needs only the adjacent token t = 2 (A), reducing its cost to <strong>0 bit</strong> (<strong>2 bits</strong> total). Classical information did not grow, but <strong>usable V-Information</strong> did.'
-              : '在 <strong>X′ = (B, A, A)</strong> 中，预测 t = 3 (A) 只需观察紧邻的 t = 2 (A)，编码代价降至 <strong>0 bit</strong>（总计 <strong>2 bits</strong>）。信息总量未变，但对受限模型的<strong>可用信息（V-Information）</strong>增加了。';
-          } else {
-            insight.innerHTML = isEn
-              ? 'With a wider window <strong>k = 2</strong>, both sequences match the earlier A at t = 3 and hit the <strong>2-bit</strong> entropy floor. Whether data organization matters depends on the learner’s computational constraints.'
-              : '当模型视野放宽至 <strong>k = 2</strong>，两条序列在 t = 3 时都能命中此前的 A，总编码长度均达到理论下界 <strong>2 bits</strong>。可见“数据组织是否重要”取决于学习系统的计算约束。';
-          }
-        }
-      } else {
-        if (verdictEl) {
-          if (shortcutGap > 0) {
-            verdictEl.textContent = isEn ? 'Effective (Δ_shortcut = 1 bit)' : '有效（Δ_shortcut = 1 bit）';
-            verdictEl.style.color = 'var(--accent-olive)';
-          } else {
-            verdictEl.textContent = isEn ? 'Ineffective (Δ_shortcut = 0 bit)' : '失效（Δ_shortcut = 0 bit）';
-            verdictEl.style.color = 'var(--accent-clay)';
-          }
-        }
-        if (insight) {
-          if (seqKey === 'aba') {
-            insight.innerHTML = isEn
-              ? 'To <strong>induce long-range retrieval</strong>, <strong>X = (A, B, A)</strong> creates a penalty gap of <strong>Δ_shortcut = L(k=1) − L(k=2) = 1 bit</strong>: a local-only shortcut necessarily pays an extra bit, rewarding cross-step retrieval.'
-              : '若目标是<strong>诱导长距离检索</strong>，<strong>X = (A, B, A)</strong> 制造了 <strong>Δ_shortcut = L(k=1) − L(k=2) = 1 bit</strong> 的预测代价差距：只看紧邻 token 的捷径策略必然多付 1 bit，从而迫使模型发展跨步检索机制。';
-          } else {
-            insight.innerHTML = isEn
-              ? 'On <strong>X′ = (B, A, A)</strong>, the local shortcut (k = 1) matches long-range retrieval (k = 2) at <strong>2 bits</strong> (Δ_shortcut = 0). Making the sequence easier to compress removes the very pressure that teaches long-range retrieval.'
-              : '在 <strong>X′ = (B, A, A)</strong> 上，紧邻捷径（k = 1）与长距离检索（k = 2）取得<strong>完全相同的 2 bits 损失</strong>（Δ_shortcut = 0）。为了“更好压缩”而重排数据，反而消除了学习长距离检索的必要信号。';
-          }
-        }
-      }
     }
 
     seqBtns.forEach((b) =>
@@ -270,13 +154,6 @@ const isEn = lang === 'en';
       b.addEventListener('click', () => {
         win = Number(b.dataset.win || '1');
         winBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        update();
-      }),
-    );
-    goalBtns.forEach((b) =>
-      b.addEventListener('click', () => {
-        goal = b.dataset.goal === 'induce' ? 'induce' : 'reveal';
-        goalBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         update();
       }),
     );

@@ -20,6 +20,7 @@ export const SITE = {
     affiliation: '哈尔滨工业大学',
     affiliationEn: 'Harbin Institute of Technology',
     location: 'Harbin, China',
+    email: '2025211813@stu.hit.edu.cn',
     github: 'https://github.com/Hurricane0698',
     linuxdo: 'https://linux.do/u/xyuan_issac/summary',
     wechat: 'kmar359',

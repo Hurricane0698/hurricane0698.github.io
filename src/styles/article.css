@@ -518,7 +518,7 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.article-prose table:not(.id-table) {
+.article-prose table:not(.id-table):not(.comp-table) {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-sans);
@@ -529,7 +529,7 @@
   border-bottom: 1.5px solid var(--ink);
 }
 
-.article-prose table:not(.id-table) thead th {
+.article-prose table:not(.id-table):not(.comp-table) thead th {
   padding: 0.65rem 0.85rem;
   font-weight: 600;
   font-size: 0.8125rem;
@@ -540,14 +540,14 @@
   white-space: nowrap;
 }
 
-.article-prose table:not(.id-table) tbody td {
+.article-prose table:not(.id-table):not(.comp-table) tbody td {
   padding: 0.62rem 0.85rem;
   color: var(--ink-body);
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
 }
 
-.article-prose table:not(.id-table) tbody tr:last-child td {
+.article-prose table:not(.id-table):not(.comp-table) tbody tr:last-child td {
   border-bottom: 0;
 }
 

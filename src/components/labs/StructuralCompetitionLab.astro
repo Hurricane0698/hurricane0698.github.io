@@ -1,7 +1,7 @@
 ---
 /**
- * Interactive Thought Experiment 1 (§5.2): Structural Competition under Finite Capacity.
- * Bilingual (zh-CN / en), vanilla TypeScript micro-module loaded strictly on demand.
+ * Interactive Thought Experiment 1 (§5.2): 1-bit bottleneck, 1 × Z vs. m × N.
+ * Spoiler-free, self-evident living table (zh-CN / en).
  */
 import '../../styles/interactive.css';
 
@@ -22,167 +22,100 @@ const isEn = lang === 'en';
   data-initial-m={String(initialM)}
 >
   <div class="lab-panel">
-    <div class="lab-header">
-      <div>
-        <span class="lab-kicker">Interactive Thought Experiment · §5.2</span>
-        <h4 class="lab-title">
-          {
-            isEn
-              ? 'Structural Competition under Finite Capacity: Target Z vs. Repeated Noise N'
-              : '有限容量下的结构竞争：目标信息 Z 与重复噪声 N'
-          }
-        </h4>
+    <div class="lab-bar-top">
+      <label class="lab-control-group">
+        <span class="lab-control-label">
+          {isEn ? 'Repetitions of N (m)' : 'N 的预测次数 m'}
+        </span>
+        <input
+          class="lab-range"
+          type="range"
+          min="1"
+          max="8"
+          step="1"
+          value={String(initialM)}
+          data-role="m-slider"
+          aria-label={isEn ? 'Repetitions of N (m)' : 'N 的预测次数 m'}
+        />
+        <span class="lab-readout" data-role="m-value">{initialM}</span>
+      </label>
+
+      <div class="lab-token-strip" data-role="token-strip" aria-live="polite">
+        <span class="lab-token lab-token--z">Z</span>
+        <span class="lab-token">N₁</span>
+        <span class="lab-token">N₂</span>
+        <span class="lab-token">N₃</span>
       </div>
-      <span class="lab-kicker" style="color:var(--ink-muted);" data-role="tipping-label">
-        |R| = 1 bit · m = {initialM}
-      </span>
     </div>
 
-    <div class="lab-body">
-      <div class="lab-controls">
-        <label class="lab-control-group">
-          <span class="lab-control-label">
-            {isEn ? 'Repetitions of N (m)' : 'N 的预测次数 m'}
-          </span>
-          <input
-            class="lab-range"
-            type="range"
-            min="1"
-            max="8"
-            step="1"
-            value={String(initialM)}
-            data-role="m-slider"
-            aria-label={isEn ? 'Repetitions of N (m)' : 'N 的预测次数 m'}
-          />
-          <span class="lab-readout" data-role="m-value">{initialM}</span>
-        </label>
-
-        <div class="lab-control-group">
-          <span class="lab-control-label">
-            {isEn ? 'Capacity |R|' : '表征容量 |R|'}
-          </span>
-          <div class="lab-segmented" role="group" aria-label={isEn ? 'Representation capacity' : '表征容量'}>
-            <button type="button" class="lab-seg-btn" data-cap="1" aria-pressed="true">
-              {isEn ? '1 bit (constrained)' : '1 bit（受限）'}
-            </button>
-            <button type="button" class="lab-seg-btn" data-cap="2" aria-pressed="false">
-              {isEn ? '2 bits (sufficient)' : '2 bits（充足）'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="lab-metric__row" style="margin-bottom:0.45rem;">
-          <span>
-            {
-              isEn ? (
-                <>
-                  Prediction targets (1 × Z + <span data-role="m-inline">{initialM}</span> × N)
-                </>
-              ) : (
-                <>
-                  训练任务要求预测的序列（1 次 Z + <span data-role="m-inline">{initialM}</span> 次 N）
-                </>
-              )
-            }
-          </span>
-          <span>
-            {isEn ? 'Total entropy ' : '数据总熵 '}H(Z, N) = <strong>2 bits</strong>
-          </span>
-        </div>
-        <div class="lab-token-strip" data-role="token-strip" aria-live="polite">
-          <span class="lab-token lab-token--z">Z</span>
-          <span class="lab-token lab-token--n">N₁</span>
-          <span class="lab-token lab-token--n">N₂</span>
-          <span class="lab-token lab-token--n">N₃</span>
-        </div>
-      </div>
-
-      <div class="lab-compare" data-role="compare-grid">
-        <div class="lab-card" data-card="z">
-          <div class="lab-card__top">
-            <span class="lab-card__name">
-              {isEn ? 'Strategy A: Keep R = Z' : '策略 A：保留 R = Z'}
-            </span>
-            <span class="lab-badge" data-badge="z">
-              {isEn ? 'Downstream optimal' : '下游最优'}
-            </span>
-          </div>
-          <div class="lab-metric">
-            <div class="lab-metric__row">
-              <span>{isEn ? 'Total training cross-entropy' : '训练交叉熵总损失'}</span>
-              <strong data-loss="z">{initialM} bits</strong>
-            </div>
-            <div class="lab-bar">
-              <div class="lab-bar__fill" data-bar-loss="z" style={`width:${(initialM / 8) * 100}%`}></div>
-            </div>
-          </div>
-          <div class="lab-metric">
-            <div class="lab-metric__row">
-              <span>{isEn ? 'Downstream accuracy (predict Z)' : '下游任务：预测 Z 准确率'}</span>
-              <strong data-acc="z">100%</strong>
-            </div>
-            <div class="lab-bar">
-              <div class="lab-bar__fill lab-bar__fill--olive" data-bar-acc="z" style="width:100%"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lab-card lab-card--preferred" data-card="n">
-          <div class="lab-card__top">
-            <span class="lab-card__name">
-              {isEn ? 'Strategy B: Keep R = N' : '策略 B：保留 R = N'}
-            </span>
-            <span class="lab-badge lab-badge--nll" data-badge="n">
-              {isEn ? 'NLL preferred' : 'NLL 偏好'}
-            </span>
-          </div>
-          <div class="lab-metric">
-            <div class="lab-metric__row">
-              <span>{isEn ? 'Total training cross-entropy' : '训练交叉熵总损失'}</span>
-              <strong data-loss="n">1 bit</strong>
-            </div>
-            <div class="lab-bar">
-              <div class="lab-bar__fill lab-bar__fill--clay" data-bar-loss="n" style="width:12.5%"></div>
-            </div>
-          </div>
-          <div class="lab-metric">
-            <div class="lab-metric__row">
-              <span>{isEn ? 'Downstream accuracy (predict Z)' : '下游任务：预测 Z 准确率'}</span>
-              <strong data-acc="n">50%</strong>
-            </div>
-            <div class="lab-bar">
-              <div class="lab-bar__fill lab-bar__fill--clay" data-bar-acc="n" style="width:50%"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <p class="lab-insight" data-role="insight" aria-live="polite">
-        {
-          isEn ? (
-            <>
-              When <strong>m = {initialM} &gt; 1</strong> under a 1-bit bottleneck, discarding Z to memorize N cuts training loss from <strong>{initialM} bits</strong> to <strong>1 bit</strong>, while downstream Z accuracy collapses to chance (<strong>50%</strong>).
-            </>
-          ) : (
-            <>
-              当 <strong>m = {initialM} &gt; 1</strong> 且容量受限于 1 bit 时，放弃 Z 而记住 N 可使训练损失从 <strong>{initialM} bits</strong> 降至 <strong>1 bit</strong>，但预测 Z 的准确率退化为随机猜测（<strong>50%</strong>）。
-            </>
-          )
-        }
-      </p>
+    <div class="table-scroll" style="margin:0;">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>{isEn ? 'Retained bit' : '模型保留的表征'}</th>
+            <th>{isEn ? 'Training loss' : '训练交叉熵总损失'}</th>
+            <th>{isEn ? 'Predict Z' : '下游任务：预测 Z'}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-row="z" class="is-dim">
+            <td class="comp-rep">R = Z</td>
+            <td>
+              <span class="comp-cell-bar">
+                <span class="comp-track">
+                  <span class="comp-fill comp-fill--soft" data-bar-loss="z" style={`width:${(initialM / 8) * 100}%`}></span>
+                </span>
+                <span class="comp-val" data-loss="z">{initialM} bits</span>
+              </span>
+            </td>
+            <td>
+              <span class="comp-cell-bar">
+                <span class="comp-track">
+                  <span class="comp-fill" style="width:100%"></span>
+                </span>
+                <span class="comp-val">100%</span>
+              </span>
+            </td>
+            <td class="comp-note" data-note="z">
+              {isEn ? 'Downstream best' : '下游最优'}
+            </td>
+          </tr>
+          <tr data-row="n">
+            <td class="comp-rep">R = N</td>
+            <td>
+              <span class="comp-cell-bar">
+                <span class="comp-track">
+                  <span class="comp-fill comp-fill--slate" data-bar-loss="n" style="width:12.5%"></span>
+                </span>
+                <span class="comp-val">1 bit</span>
+              </span>
+            </td>
+            <td>
+              <span class="comp-cell-bar">
+                <span class="comp-track">
+                  <span class="comp-fill comp-fill--soft" style="width:50%"></span>
+                </span>
+                <span class="comp-val">50%</span>
+              </span>
+            </td>
+            <td class="comp-note comp-note--active" data-note="n">
+              {isEn ? 'Training preferred' : '训练偏好'}
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
   <figcaption>
     {
       isEn ? (
         <>
-          <strong>Interactive Figure {number}.</strong> Adjust the repetition count m of the non-target bit N, or toggle representation capacity |R|. Competition arises only when capacity is constrained, with the exact crossover at m = 1.
+          <strong>Interactive Figure {number}.</strong> Drag the slider to vary m and watch the training objective tip at m = 1.
         </>
       ) : (
         <>
-          <strong>交互图 {number}.</strong> 拖动滑块调节非目标信号 N 的重复次数 m，或切换内部表征容量 |R|。注意竞争仅在容量受限时出现，而临界翻转点恰好位于 m = 1。
+          <strong>交互图 {number}.</strong> 拖动滑块改变 N 的预测次数 m，观察训练偏好在 m = 1 临界点前后的变化。
         </>
       )
     }
@@ -196,117 +129,53 @@ const isEn = lang === 'en';
     const isEn = root.dataset.lang === 'en';
     const slider = root.querySelector<HTMLInputElement>('[data-role="m-slider"]');
     const mVal = root.querySelector<HTMLElement>('[data-role="m-value"]');
-    const mInline = root.querySelector<HTMLElement>('[data-role="m-inline"]');
-    const tipLabel = root.querySelector<HTMLElement>('[data-role="tipping-label"]');
     const strip = root.querySelector<HTMLElement>('[data-role="token-strip"]');
-    const insight = root.querySelector<HTMLElement>('[data-role="insight"]');
-    const capBtns = root.querySelectorAll<HTMLButtonElement>('[data-cap]');
-
-    const cardZ = root.querySelector<HTMLElement>('[data-card="z"]');
-    const cardN = root.querySelector<HTMLElement>('[data-card="n"]');
-    const badgeZ = root.querySelector<HTMLElement>('[data-badge="z"]');
-    const badgeN = root.querySelector<HTMLElement>('[data-badge="n"]');
+    const rowZ = root.querySelector<HTMLElement>('[data-row="z"]');
     const lossZ = root.querySelector<HTMLElement>('[data-loss="z"]');
-    const lossN = root.querySelector<HTMLElement>('[data-loss="n"]');
-    const accZ = root.querySelector<HTMLElement>('[data-acc="z"]');
-    const accN = root.querySelector<HTMLElement>('[data-acc="n"]');
     const barLossZ = root.querySelector<HTMLElement>('[data-bar-loss="z"]');
     const barLossN = root.querySelector<HTMLElement>('[data-bar-loss="n"]');
-    const barAccZ = root.querySelector<HTMLElement>('[data-bar-acc="z"]');
-    const barAccN = root.querySelector<HTMLElement>('[data-bar-acc="n"]');
+    const noteZ = root.querySelector<HTMLElement>('[data-note="z"]');
+    const noteN = root.querySelector<HTMLElement>('[data-note="n"]');
 
     let m = Number(root.dataset.initialM || '3');
-    let cap = 1;
 
     function update() {
       if (mVal) mVal.textContent = String(m);
-      if (mInline) mInline.textContent = String(m);
-      if (tipLabel) tipLabel.textContent = `|R| = ${cap} bit${cap > 1 ? 's' : ''} · m = ${m}`;
 
       if (strip) {
         const tokens = ['<span class="lab-token lab-token--z">Z</span>'];
         for (let i = 0; i < m; i++) {
-          tokens.push(`<span class="lab-token lab-token--n">N${SUBS[i] ?? i + 1}</span>`);
+          tokens.push(`<span class="lab-token">N${SUBS[i] ?? i + 1}</span>`);
         }
         strip.innerHTML = tokens.join('');
       }
 
-      const nameZ = cardZ?.querySelector('.lab-card__name');
-      const nameN = cardN?.querySelector('.lab-card__name');
-
-      if (cap === 2) {
-        cardZ?.classList.add('lab-card--preferred');
-        cardN?.classList.remove('lab-card--preferred');
-        if (nameZ) nameZ.textContent = isEn ? 'Sufficient: Keep R = (Z, N)' : '容量充足：保留 R = (Z, N)';
-        if (nameN) nameN.textContent = isEn ? 'Baseline: Keep only R = N' : '对照：仅保留 R = N';
-        if (badgeZ) {
-          badgeZ.textContent = isEn ? 'Jointly optimal' : '双目标同时最优';
-          badgeZ.className = 'lab-badge lab-badge--ok';
-        }
-        if (badgeN) {
-          badgeN.textContent = isEn ? 'Suboptimal' : '次优';
-          badgeN.className = 'lab-badge';
-        }
-        if (lossZ) lossZ.textContent = '0 bits';
-        if (lossN) lossN.textContent = '1 bit';
-        if (accZ) accZ.textContent = '100%';
-        if (accN) accN.textContent = '50%';
-        if (barLossZ) barLossZ.style.width = '2%';
-        if (barLossN) barLossN.style.width = '12.5%';
-        if (barAccZ) barAccZ.style.width = '100%';
-        if (barAccN) barAccN.style.width = '50%';
-        if (insight) {
-          insight.innerHTML = isEn
-            ? 'With <strong>2 bits</strong> of capacity, the model stores both Z and N losslessly: total loss drops to <strong>0 bits</strong> and competition disappears. Either <strong>scaling capacity</strong> or <strong>reducing repetition m</strong> relieves structural competition.'
-            : '当表征容量提升至 <strong>2 bits</strong> 时，模型可以同时无损保留 Z 与 N：总损失降为 <strong>0 bits</strong>，结构竞争随之消失。这解释了为何<strong>扩大容量</strong>或<strong>降低非目标信号重复率 m</strong>都能缓解竞争。';
-        }
-        return;
-      }
-
-      if (nameZ) nameZ.textContent = isEn ? 'Strategy A: Keep R = Z' : '策略 A：保留 R = Z';
-      if (nameN) nameN.textContent = isEn ? 'Strategy B: Keep R = N' : '策略 B：保留 R = N';
-
-      const maxLoss = 8;
       if (lossZ) lossZ.textContent = `${m} bit${m > 1 ? 's' : ''}`;
-      if (lossN) lossN.textContent = '1 bit';
-      if (accZ) accZ.textContent = '100%';
-      if (accN) accN.textContent = '50%';
-      if (barLossZ) barLossZ.style.width = `${(m / maxLoss) * 100}%`;
-      if (barLossN) barLossN.style.width = `${(1 / maxLoss) * 100}%`;
-      if (barAccZ) barAccZ.style.width = '100%';
-      if (barAccN) barAccN.style.width = '50%';
+      if (barLossZ) barLossZ.style.width = `${(m / 8) * 100}%`;
 
       if (m === 1) {
-        cardZ?.classList.add('lab-card--preferred');
-        cardN?.classList.add('lab-card--preferred');
-        if (badgeZ) {
-          badgeZ.textContent = isEn ? 'NLL tie · Downstream best' : 'NLL 打平 · 下游最优';
-          badgeZ.className = 'lab-badge lab-badge--tie';
+        rowZ?.classList.remove('is-dim');
+        if (barLossZ) barLossZ.className = 'comp-fill comp-fill--slate';
+        if (barLossN) barLossN.className = 'comp-fill comp-fill--slate';
+        if (noteZ) {
+          noteZ.textContent = isEn ? 'Tied · Downstream best' : '损失打平 · 下游最优';
+          noteZ.className = 'comp-note comp-note--active';
         }
-        if (badgeN) {
-          badgeN.textContent = isEn ? 'NLL tie' : 'NLL 打平';
-          badgeN.className = 'lab-badge lab-badge--tie';
-        }
-        if (insight) {
-          insight.innerHTML = isEn
-            ? 'At the tipping point <strong>m = 1</strong>, keeping Z and keeping N yield identical cross-entropy (<strong>1 bit</strong> each). NLL cannot distinguish them, yet downstream accuracy differs by a factor of two (<strong>100%</strong> vs. <strong>50%</strong>).'
-            : '在临界点 <strong>m = 1</strong> 处，保留 Z 与保留 N 的训练交叉熵完全相同（均为 <strong>1 bit</strong>）。仅凭 NLL 无法区分二者，但下游准确率相差整整一倍（<strong>100%</strong> vs <strong>50%</strong>）。';
+        if (noteN) {
+          noteN.textContent = isEn ? 'Tied' : '损失打平';
+          noteN.className = 'comp-note';
         }
       } else {
-        cardZ?.classList.remove('lab-card--preferred');
-        cardN?.classList.add('lab-card--preferred');
-        if (badgeZ) {
-          badgeZ.textContent = isEn ? 'Downstream best · Dropped' : '下游最优 · 被淘汰';
-          badgeZ.className = 'lab-badge';
+        rowZ?.classList.add('is-dim');
+        if (barLossZ) barLossZ.className = 'comp-fill comp-fill--soft';
+        if (barLossN) barLossN.className = 'comp-fill comp-fill--slate';
+        if (noteZ) {
+          noteZ.textContent = isEn ? 'Downstream best' : '下游最优';
+          noteZ.className = 'comp-note';
         }
-        if (badgeN) {
-          badgeN.textContent = isEn ? 'NLL preferred' : 'NLL 偏好';
-          badgeN.className = 'lab-badge lab-badge--nll';
-        }
-        if (insight) {
-          insight.innerHTML = isEn
-            ? `When <strong>m = ${m} &gt; 1</strong> under a 1-bit bottleneck, training strictly prefers discarding Z to keep N (loss <strong>1 bit</strong> &lt; <strong>${m} bits</strong>), collapsing downstream Z accuracy to chance (<strong>50%</strong>).`
-            : `当 <strong>m = ${m} &gt; 1</strong> 且容量受限于 1 bit 时，训练目标严格偏好放弃 Z 而记住 N（损失 <strong>1 bit</strong> &lt; <strong>${m} bits</strong>），但下游预测 Z 退化为随机猜测（<strong>50%</strong>）。`;
+        if (noteN) {
+          noteN.textContent = isEn ? 'Training preferred' : '训练偏好';
+          noteN.className = 'comp-note comp-note--active';
         }
       }
     }
@@ -314,14 +183,6 @@ const isEn = lang === 'en';
     slider?.addEventListener('input', () => {
       m = Number(slider.value);
       update();
-    });
-
-    capBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        cap = Number(btn.dataset.cap || '1');
-        capBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        update();
-      });
     });
 
     update();

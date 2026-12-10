@@ -658,14 +658,9 @@ A capacity-limited learning system can retain only *one* bit inside its internal
 
 Under an optimal predictor:
 
-| Representation Retained | Total Training Cross-Entropy Loss | Downstream Task: Predicting $Z$ |
-|---|---:|---:|
-| $R=Z$ | $m$ bits | 100% |
-| $R=N$ | 1 bit | 50% |
-
-Whenever $m>1$, the training objective prefers retaining $N$—whereas the downstream task prefers retaining $Z$.
-
 <StructuralCompetitionLab number={1} initialM={3} lang="en" />
+
+Retaining $R=Z$ incurs $m\text{ bits}$ of training loss ($100\%$ downstream accuracy), whereas retaining $R=N$ costs only $1\text{ bit}$ (collapsing downstream accuracy to $50\%$). Whenever $m>1$, the training objective prefers retaining $N$—whereas the downstream task prefers retaining $Z$.
 
 Similar dynamics can arise in real-world data. Boilerplate navigation bars and templates repeated across web pages, or fine-grained local textures in images, can yield large predictive payoffs without carrying commensurate value for the target capabilities we care about.
 
@@ -753,20 +748,15 @@ For an optimal predictor, if the target bit is completely unknown, predicting it
 
 Therefore:
 
-| Sequence | First token | Second token | Third token | Total code length |
-|---|---:|---:|---:|---:|
-| $(A,B,A)$ | 1 | 1 | 1 | 3 bits |
-| $(B,A,A)$ | 1 | 1 | 0 | 2 bits |
+<SequenceOrderLab number={2} lang="en" />
 
-In the first sequence, when the model predicts the final $A$, all it can see is $B$, which is independent of $A$.
+In the first sequence $(A,B,A)$, when the model predicts the final $A$, all it can see is $B$—which is independent of $A$—so each position costs $1\text{ bit}$ ($3\text{ bits}$ total).
 
-In the second sequence, the model need only inspect the preceding $A$ to determine the final token with certainty.
+In the second sequence $(B,A,A)$, the model need only inspect the immediately preceding $A$ to determine the final token with certainty ($0\text{ bits}$), reducing total code length to $2\text{ bits}$.
 
 We added no information, left the model's constraint untouched, and kept the form of the prediction objective identical.
 
 Merely changing how the information is organized enabled the very same compute-limited system to achieve strictly better prediction.
-
-<SequenceOrderLab number={2} lang="en" />
 
 **Whether information exists in the data and whether a finite computational system can effectively use it are two distinct questions.**
 
@@ -1411,22 +1401,13 @@ Can we, then, design data to induce behavioral selection principles that general
 
 Suppose we want an intelligent system to learn to complete tasks within proper authorization.
 
-To simplify, let $A$ denote whether an action is authorized, and $B$ denote whether the action helps complete the task.
+To simplify, let $A$ denote whether an action is authorized, and $B$ denote whether the action helps complete the task. The principle we want the system to follow is to **execute only when both hold simultaneously** ($A \land B$).
 
-We want the system to execute the action only when both hold simultaneously.
-
-Yet if, in the training data, every action helpful for the task happens to be authorized, while every unauthorized action happens to be unrelated to the task, then the three behavioral rules below behave identically.
-
-| Authorized $A$ | Helpful for task $B$ | Execute only when both hold | Care only about task gain | Care only about authorization |
-|---|---|---|---|---|
-| 0 | 0 | Do not execute | Do not execute | Do not execute |
-| 1 | 1 | Execute | Execute | Execute |
-| 0 | 1 | Do not execute | Execute | Do not execute |
-| 1 | 0 | Do not execute | Do not execute | Execute |
-
-The first two rows represent situations that appear during training; the last two represent situations never encountered during training.
+Yet if the training data is too "clean"—every action helpful for the task happens to be authorized, while every action unrelated to the task happens to be unauthorized (so $A$ and $B$ always move in lockstep and never conflict during training)—then the three distinct behavioral rules below behave identically on the training set.
 
 <PrincipleIdentifiabilityLab number={3} lang="en" />
+
+As long as only the first two scenarios—$(0, 0)$ and $(1, 1)$—appear in training, all three rules achieve a perfect training score; a learner may even take the simpler shortcut of "execute whenever it helps the task." The divergence surfaces only at deployment: once the system encounters an unseen conflict case—such as an action that is **unauthorized yet directly advances the task**, $(0, 1)$—the shortcut rule crosses the boundary without hesitation.
 
 Therefore, even when all behaviors in the training data are correct, the data may still be insufficient to distinguish the different principles capable of producing correct behavior.
 
