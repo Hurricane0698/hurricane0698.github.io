@@ -302,9 +302,9 @@ A larger hypothesis space allows the model to express more complex regularities,
 
 Conversely, as the number of independent samples $n$ grows, the amount by which empirical error can underestimate true error is bounded ever more tightly.
 
-To be sure, this generalization bound is quite crude for today's overparameterized neural networks. A model's effective complexity cannot be reduced simply to parameter count, and tokens in language modeling do not satisfy a naive i.i.d. assumption.
+To be sure, this derivation makes several simplifications relative to modern language models. Today's LLMs optimize cross-entropy loss, which has no $[0,1]$ upper bound in principle (if a model assigns a tiny probability to a token that actually occurs, the per-step loss can grow arbitrarily large), so this kind of concentration bound only carries over once predicted probabilities are bounded below. Moreover, tokens are not i.i.d., and a model's effective complexity cannot be reduced simply to parameter count. Even more importantly, large-scale pretraining today is typically *over-trained*—with far more data than parameters—so the tighter bottleneck in practice is rarely overfitting through memorization, but deciding what to retain under finite capacity, which is precisely the focus of Part II.
 
-Still, it gives us a solid theoretical starting point for understanding learning: under suitable conditions, low prediction error on the training set implies low prediction error on unseen data drawn from the same distribution.
+Still, this simplified bound gives us a clear theoretical starting point: under suitable conditions, low prediction error on the training set translates into low prediction error on unseen data drawn from the same distribution.
 
 ---
 
@@ -488,7 +488,7 @@ $$
 
 The takeaway is that if a probabilistic model—with a relatively small description length of its own—can compress the joint data close enough to the theoretical optimum, then its code length for predicting $Y$ given $X$ is bounded accordingly.
 
-Of course, $q$ here cannot be interpreted as the *trained weights*. Those weights have already memorized $X$, making $K(q)$ so huge that the bound becomes vacuous. Instead, we can interpret $q$ via *prequential coding*: the encoder and decoder share the exact same architecture and training code, encoding the data online while training, so $K(q)$ is merely the length of that code. This is also what Ilya means when he says that SGD searches through program space.
+Of course, $q$ here cannot be interpreted as the *already-trained weights*. Those weights already store information about $X$, so sending the full checkpoint to the decoder would make $K(q)$ so huge that the bound becomes vacuous. A more accurate interpretation is **online encoding while training** (*prequential coding*): the encoder and decoder agree upfront only on the same network architecture, training script, and random seed—so $K(q)$ is merely the tiny length of that code. After each piece of data is transmitted, both sides have seen the exact same data and run the exact same gradient update, keeping their models perfectly synchronized without ever transmitting weights. This is also what Ilya means when he says that SGD searches through program space.
 
 The inequality itself is rigorous, though its premise—that $\epsilon$ is sufficiently small—may not hold for real-world neural networks. Still, it at least gives us a solid theoretical framework relating predictive ability to cross-task knowledge transfer.
 
@@ -649,6 +649,8 @@ The first term measures the model's error in modeling $Z$; the second measures i
 **What jumps out from this equation is that the final NLL cares only about the sum of the two terms.**
 
 This means that even if a model makes no progress whatsoever on modeling the target information $Z$, its overall loss can still drop substantially so long as it improves enough on modeling everything else.
+
+Moreover, because cross-entropy severely penalizes overconfident misses (as the predicted probability approaches $0$, the negative log-loss diverges), lowering overall NLL often forces a model to spend substantial capacity finely calibrating surface-level probability details and hedging against rare variations—calibration that does not necessarily equate to the underlying structures downstream tasks actually need.
 
 ### 5.2 A Minimal Thought Experiment
 
