@@ -926,6 +926,10 @@
   margin: 0;
 }
 
+.article-prose .footnotes ol:has(> li:only-child) {
+  grid-template-columns: 1fr;
+}
+
 @media (max-width: 680px) {
   .article-prose .footnotes ol {
     grid-template-columns: 1fr;

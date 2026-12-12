@@ -108,11 +108,11 @@ const noAct = isEn ? 'Refrain' : '不执行';
     {
       isEn ? (
         <>
-          <strong>Interactive Figure {number}.</strong> Click the left column to include conflict rows (0, 1) and (1, 0) in training and see shortcut rules eliminated.
+          <strong>Interactive Figure {number}.</strong> Click the left column to toggle which scenarios appear in training. Try adding just one conflict row first—how many candidate rules still agree completely with training?
         </>
       ) : (
         <>
-          <strong>交互图 {number}.</strong> 点击左侧切换各情境是否出现在训练集中；加入后两行冲突情境，观察捷径规则如何暴露冲突并被排除。
+          <strong>交互图 {number}.</strong> 点击左侧切换哪些情境出现在训练集中。先试着只加入一行冲突情境，看看还剩几条候选规则与训练完全一致。
         </>
       )
     }
@@ -138,8 +138,8 @@ const noAct = isEn ? 'Refrain' : '不执行';
         aliveCount.textContent =
           alive === 1
             ? isEn
-              ? '1 / 3 · Unique'
-              : '1 / 3 · 唯一确定'
+              ? '1 / 3 · Only candidate consistent'
+              : '1 / 3 · 三条候选规则中仅此一条符合'
             : `${alive} / 3`;
       }
 

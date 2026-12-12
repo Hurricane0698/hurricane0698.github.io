@@ -73,11 +73,11 @@ const isEn = lang === 'en';
     {
       isEn ? (
         <>
-          <strong>Interactive Figure {number}.</strong> Switch between (A, B, A) and (B, A, A), or click any position to inspect the predictor’s visible history and per-token code length.
+          <strong>Interactive Figure {number}.</strong> Fix the window at k = 1 and switch between (A, B, A) and (B, A, A) to compare total code length; then invert the question—what is the smallest window k each sequence needs to reach 2 bits?
         </>
       ) : (
         <>
-          <strong>交互图 {number}.</strong> 切换 (A, B, A) 与 (B, A, A)，或点击任意位置，查看预测器在受限视野下的可见历史与编码代价。
+          <strong>交互图 {number}.</strong> 先固定可见前项 k = 1，切换 (A, B, A) 与 (B, A, A) 看总编码长度如何变化；再反过来，试试看要让两条序列都达到 2 bits，各自最少需要多大的窗口 k。
         </>
       )
     }

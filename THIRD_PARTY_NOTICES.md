@@ -37,7 +37,7 @@ Downloaded from the **Art Institute of Chicago** Open Access IIIF API (`api.arti
 ## Author-Provided Attachments & Cited Paper Figures
 
 - `src/assets/attachments/墨韵双鱼旋流.png` — Cover image for *《学习何以可能，又何以被设计？》* (credit: 微信视频号「今天歇」，经 ChatGPT image 高清重绘). Excluded from CC BY 4.0 text license.
-- `src/assets/attachments/学习何以可能-*.png` — Academic figures cited from Chen et al. (2020), Chan et al. (2022), Jiang et al. (2026), Huang et al. (2026), Ellis et al. (2021), and Shah et al. (2022), credited individually in each figure caption. Excluded from CC BY 4.0 text license.
+- `src/assets/attachments/学习何以可能-*.png` — Academic figures cited from Chen et al. (2020), Chan et al. (2022, Figures 2 & 6), Jiang et al. (2026), Huang et al. (2026), Ellis et al. (2021), and Shah et al. (2022), credited individually in each figure caption. Excluded from CC BY 4.0 text license.
 
 ## Typography
 

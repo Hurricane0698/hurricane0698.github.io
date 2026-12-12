@@ -11,8 +11,11 @@ interface Props {
   lang?: 'zh-CN' | 'en';
 }
 
-const { number = 1, initialM = 3, lang = 'zh-CN' } = Astro.props;
+const { number = 1, initialM = 1, lang = 'zh-CN' } = Astro.props;
 const isEn = lang === 'en';
+const isTied = initialM === 1;
+const initLossLabel = `${initialM} bit${initialM > 1 ? 's' : ''}`;
+const initWidth = `${(initialM / 8) * 100}%`;
 ---
 
 <figure
@@ -25,7 +28,7 @@ const isEn = lang === 'en';
     <div class="lab-bar-top">
       <label class="lab-control-group">
         <span class="lab-control-label">
-          {isEn ? 'Repetitions of N (m)' : 'N 的预测次数 m'}
+          {isEn ? 'Repetitions of N (m)' : '同一 N 的预测次数 m'}
         </span>
         <input
           class="lab-range"
@@ -35,16 +38,14 @@ const isEn = lang === 'en';
           step="1"
           value={String(initialM)}
           data-role="m-slider"
-          aria-label={isEn ? 'Repetitions of N (m)' : 'N 的预测次数 m'}
+          aria-label={isEn ? 'Repetitions of N (m)' : '同一 N 的预测次数 m'}
         />
         <span class="lab-readout" data-role="m-value">{initialM}</span>
       </label>
 
       <div class="lab-token-strip" data-role="token-strip" aria-live="polite">
         <span class="lab-token lab-token--z">Z</span>
-        <span class="lab-token">N₁</span>
-        <span class="lab-token">N₂</span>
-        <span class="lab-token">N₃</span>
+        {Array.from({ length: initialM }).map(() => <span class="lab-token">N</span>)}
       </div>
     </div>
 
@@ -59,14 +60,18 @@ const isEn = lang === 'en';
           </tr>
         </thead>
         <tbody>
-          <tr data-row="z" class="is-dim">
+          <tr data-row="z" class={isTied ? '' : 'is-dim'}>
             <td class="comp-rep">R = Z</td>
             <td>
               <span class="comp-cell-bar">
                 <span class="comp-track">
-                  <span class="comp-fill comp-fill--soft" data-bar-loss="z" style={`width:${(initialM / 8) * 100}%`}></span>
+                  <span
+                    class={isTied ? 'comp-fill comp-fill--slate' : 'comp-fill comp-fill--soft'}
+                    data-bar-loss="z"
+                    style={`width:${initWidth}`}
+                  ></span>
                 </span>
-                <span class="comp-val" data-loss="z">{initialM} bits</span>
+                <span class="comp-val" data-loss="z">{initLossLabel}</span>
               </span>
             </td>
             <td>
@@ -77,8 +82,16 @@ const isEn = lang === 'en';
                 <span class="comp-val">100%</span>
               </span>
             </td>
-            <td class="comp-note" data-note="z">
-              {isEn ? 'Downstream best' : '下游最优'}
+            <td class={isTied ? 'comp-note comp-note--active' : 'comp-note'} data-note="z">
+              {
+                isTied
+                  ? isEn
+                    ? 'Tied · Downstream best'
+                    : '损失打平 · 下游最优'
+                  : isEn
+                    ? 'Downstream best'
+                    : '下游最优'
+              }
             </td>
           </tr>
           <tr data-row="n">
@@ -99,8 +112,16 @@ const isEn = lang === 'en';
                 <span class="comp-val">50%</span>
               </span>
             </td>
-            <td class="comp-note comp-note--active" data-note="n">
-              {isEn ? 'Training preferred' : '训练偏好'}
+            <td class={isTied ? 'comp-note' : 'comp-note comp-note--active'} data-note="n">
+              {
+                isTied
+                  ? isEn
+                    ? 'Tied'
+                    : '损失打平'
+                  : isEn
+                    ? 'Training preferred'
+                    : '训练偏好'
+              }
             </td>
           </tr>
         </tbody>
@@ -111,11 +132,11 @@ const isEn = lang === 'en';
     {
       isEn ? (
         <>
-          <strong>Interactive Figure {number}.</strong> Drag the slider to vary m and watch the training objective tip at m = 1.
+          <strong>Interactive Figure {number}.</strong> Starting from m = 1, push the slider right—each extra test of the same N tips the training objective toward which bit?
         </>
       ) : (
         <>
-          <strong>交互图 {number}.</strong> 拖动滑块改变 N 的预测次数 m，观察训练偏好在 m = 1 临界点前后的变化。
+          <strong>交互图 {number}.</strong> 从 1 开始，每多考一次同一个 N，训练目标会更偏好记住谁？
         </>
       )
     }
@@ -123,8 +144,6 @@ const isEn = lang === 'en';
 </figure>
 
 <script>
-  const SUBS = ['₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈'];
-
   document.querySelectorAll<HTMLElement>('[data-lab="competition"]').forEach((root) => {
     const isEn = root.dataset.lang === 'en';
     const slider = root.querySelector<HTMLInputElement>('[data-role="m-slider"]');
@@ -137,7 +156,7 @@ const isEn = lang === 'en';
     const noteZ = root.querySelector<HTMLElement>('[data-note="z"]');
     const noteN = root.querySelector<HTMLElement>('[data-note="n"]');
 
-    let m = Number(root.dataset.initialM || '3');
+    let m = Number(root.dataset.initialM || '1');
 
     function update() {
       if (mVal) mVal.textContent = String(m);
@@ -145,7 +164,7 @@ const isEn = lang === 'en';
       if (strip) {
         const tokens = ['<span class="lab-token lab-token--z">Z</span>'];
         for (let i = 0; i < m; i++) {
-          tokens.push(`<span class="lab-token">N${SUBS[i] ?? i + 1}</span>`);
+          tokens.push('<span class="lab-token">N</span>');
         }
         strip.innerHTML = tokens.join('');
       }

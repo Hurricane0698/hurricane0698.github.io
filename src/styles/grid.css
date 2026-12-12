@@ -112,12 +112,33 @@
 /* Quiet inline sidenote (no right rail clutter) */
 .sidenote {
   display: block;
-  margin: 1rem 0 1.25rem;
-  padding: 0.65rem 0.95rem;
+  margin: 1rem 0 1.35rem;
+  padding: 0.72rem 1rem;
   border-left: 2px solid var(--border-strong);
   background: var(--paper-subtle);
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  line-height: 1.62;
+  font-size: 0.825rem;
+  line-height: 1.66;
   color: var(--ink-secondary);
+}
+
+.sidenote__label {
+  display: block;
+  margin-bottom: 0.28rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+
+.sidenote p {
+  margin: 0 0 0.55em;
+}
+
+.sidenote p:last-child {
+  margin-bottom: 0;
+}
+
+.sidenote .katex-display {
+  margin: 0.65rem 0;
 }
