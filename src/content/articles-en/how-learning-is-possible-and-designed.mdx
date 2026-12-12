@@ -528,11 +528,13 @@ We do not need to tell the model explicitly which pieces of knowledge to acquire
 
 ### Part I Overview
 
-Up to this point, we have built two theoretical bridges for understanding unsupervised learning.
+Let us look back once more at the two bridges from Section 02.
 
-Statistical learning theory explains why predictive accuracy generalizes to unseen data, while algorithmic information theory helps explain why shared structure across tasks makes knowledge transferable.
+Under the assumptions of Section 01, even when a model is selected only after seeing the training data, we can still bound—at a given confidence level—how much its training error can underestimate its true error.
 
-Yet two gaps remain before this picture explains real-world neural networks.
+The second bridge is subtler. Algorithmic information theory gives a crisp characterization of how much information can theoretically be saved when describing $Y$ after seeing $X$. Yet if all I know is that a model has compressed $X$ well, how much of that information will it actually use when the time comes to predict $Y$?
+
+For real-world neural networks, two further questions remain.
 
 First, conditional compression in theory has direct access to all of $X$, whereas practical pretraining must store whatever knowledge it extracts from $X$ inside finite model parameters.
 
@@ -700,21 +702,11 @@ What about the other side of the ledger: **can the cost required to learn a stru
 
 ## 06 Can the Learnability of Information Change?
 
-We have just seen that under finite learning resources, different structures compete because they differ in learning cost and predictive payoff.
-
-If we want to change the outcome of that competition, a natural idea is to change the conditions under which it occurs.
-
-The thought experiment in Section 05 already showed that adjusting how frequently different structures appear changes their predictive payoff.
-
-What about their learning cost?
-
-**Does the very same structure carry different learning costs under different organizations of the data?**
-
 When humans study the same mathematical concept, different textbooks and explanations can impose dramatically different costs of comprehension.
 
 Yet those textbooks may express the exact same mathematical knowledge.
 
-Does an analogous phenomenon hold for neural networks?
+For neural networks, then, **does the same structure also carry different learning costs under different organizations of the data?**
 
 To separate this question from simply adding more knowledge to the training set, let us consider a stricter setting: reorganizing existing information *without* introducing any new external information.
 
@@ -896,9 +888,11 @@ For $(A,B,A)$, this gap is $1\text{ bit}$; for $(B,A,A)$, it drops to exactly $0
 
 In other words, the exact $1\text{ bit}$ saved earlier by reordering is also the entire predictive payoff that looking back to the first token originally offered.
 
-Of course, $(A,B,A)$ is still a long way from general long-range retrieval: simply remembering to copy the first position at the third position solves it completely.
+Suppose, however, that the model can see the entire prefix, and I insert ten thousand independent random bits between the two $A$'s.
 
-Likewise, closing off one shortcut does not guarantee that the model will learn the exact mechanism we desire. We must still consider whether alternative strategies exist, and whether optimization can actually find the target mechanism.
+Now the distance is certainly long enough. Yet when predicting the final token, the model still only needs to learn to copy the very first token. As for which of those ten thousand bits to look for, I already chose that for it when constructing the data.
+
+Of course, closing off one shortcut does not guarantee that the model will learn the exact mechanism we desire. We must still consider whether alternative strategies exist, and whether optimization can actually find the target mechanism.
 
 Even so, this gives us a principled lens for data design: reshaping the prediction problem so that the computational mechanisms we want carry a higher learning payoff.
 
@@ -1187,9 +1181,7 @@ For instance, if we want a model to learn a programming language it has never en
 
 If the model has already mastered reusable mechanisms such as variable binding, recursion, and program composition, it may adapt to the new language more efficiently without needing to relearn those structures.
 
-In [Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?](https://arxiv.org/abs/2504.13837)<Cite id={9} />, Yue et al. found that while RLVR improves pass@1, at large $k$ the base model achieves higher pass@k. This reminds us that, under their experimental setup, improving sampling efficiency and expanding the range of solvable problems may be two distinct things.
-
-We can therefore measure the value of prior learning in a more direct way.
+Suppose I set aside a suite of programming problems in advance, and then feed the very same textbook for this new language into the context of two models, one page at a time. How many pages must each model read before it solves half the problems?
 
 Let $\theta$ be the model's current state, $m$ the subsequent adaptation method, and $J_Y(\theta,m,B)$ the evaluation loss on a new task $Y$ after adapting with budget $B$.
 
@@ -1200,11 +1192,17 @@ B^*_m(\theta,Y,\epsilon)
 =\inf\{B:J_Y(\theta,m,B)\leq\epsilon\}
 $$
 
+In our textbook example, $B$ is the number of pages read, and $J_Y$ is the fraction of problems answered incorrectly. Setting $\epsilon=1/2$, the expression above asks precisely for the fewest pages needed.
+
 If two models have comparable initial task performance, yet one attains the same new capability with fewer adaptation resources, the structures it previously formed likely carry higher learning value.
 
 For ICL, this resource may take the form of in-context examples or inference compute; for SFT and RL, training samples, compute, or environment-interaction cost. Such comparisons must be made under the same adaptation protocol.
 
-In this way, the value of pretraining data need not be measured solely by capability at the end of pretraining; it can also be measured by its effect on the cost of future learning.
+Yet when we say "solves half the problems," do we mean one submission per problem, or up to a hundred submissions per problem where a single success counts?
+
+In [Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?](https://arxiv.org/abs/2504.13837)<Cite id={9} />, Yue et al. found that while RLVR improves pass@1, at large $k$ the base model achieves higher pass@k. This reminds us that, under their experimental setup, improving sampling efficiency and expanding the range of solvable problems may be two distinct things.
+
+Returning to our example: once the evaluation protocol is fixed as well, a pretraining dataset that does not let a model solve a single extra problem *before* opening the textbook may still let it reach the same competence after reading far fewer pages.
 
 Which structures, then, are actually worth learning ahead of time?
 
@@ -1266,7 +1264,11 @@ Whenever we actively extract a particular structure, we are selecting data using
 
 **And our understanding of the world is incomplete.**
 
-Returning to Section 04, if our goal is image classification, rich texture details may look like redundant information. Yet if a future model needs to understand material properties, lighting conditions, or physical interactions, those once-neglected details can become vital learning signals.
+In Section 04, just a few strokes were enough for us to recognize a dog. Spending hundreds of pixels merely to depict one of its eyes seemed excessive.
+
+Yet if I want to know what is reflected in its eye, hundreds of pixels may suddenly be too few.
+
+And at the moment I decided whether to downsample the image, that second question had probably never even crossed my mind. The future task distribution $\mu$ in Section 08 turns out not to be so easy to pin down after all.
 
 There may thus be a tension between active design and retaining rich raw data—a tension between efficiency and open-endedness.
 
@@ -1471,7 +1473,13 @@ This is precisely the shortcut learning problem from Section 07, manifested in a
 
 If we want a model to distinguish among different behavioral principles, we can actively construct situations in which competing principles yield different decisions.
 
-For example, we can place short-term task gain in conflict with long-term impact, or ensure that user satisfaction and factual correctness do not always align.
+Return to the independent scientific-research model mentioned earlier. Suppose that under an agreed-upon experimental protocol, readings recorded during an instrument malfunction must be excluded.
+
+A researcher points out that one batch of data was recorded while the instrument malfunctioned—and it happens to contradict his hypothesis. The model checks the instrument's log and accepts his correction.
+
+If the researcher makes the exact same request, but I swap his hypothesis so that this batch of data now *supports* it, will the model still agree to exclude the batch?
+
+Conversely, keeping the original hypothesis fixed, what if I shift the timestamp of the instrument malfunction in the log to *after* the experiment ended?
 
 The value of such data lies not in containing more undesirable behavior, but in providing the learning signal that distinguishes one principle from another.
 
@@ -1549,6 +1557,10 @@ This approach can serve not only safety research, but also the study of reasonin
 
 Of course, understanding local mechanisms is not enough for safety—nor do we need to rely on it alone. Behavioral evaluation, permission constraints, external oversight, and reliable correction mechanisms are all indispensable parts of system design.
 
+Data engineering, architecture design, learning theory, interpretability, and alignment may all be answering the same question from different angles.
+
+Can we, by continually deepening our understanding of intelligence, design intelligent learning systems that are more effective, more open-ended, and more worthy of trust?
+
 
 ## 12 Epilogue: Is Structure Everything?
 
@@ -1579,12 +1591,6 @@ I think we hope to expand our understanding of the world—and understanding hel
 As for what living is for, that may be a question with no standard answer—and it is also where our greatest freedom lies.
 
 Yet prediction, compression, and learning cannot answer questions of value for us. Stronger intelligence can help us achieve more goals, yet it cannot decide by capability alone what is worth pursuing.
-
-We therefore need to understand not only how to help machines acquire knowledge, but also how to make that knowledge act on the world in valuable ways, and how to let such behavioral principles continue generalizing as capability grows.
-
-Data engineering, architecture design, learning theory, interpretability, and alignment may all be engaging the same question from different angles:
-
-Can we, by continually deepening our understanding of intelligence, design intelligent learning systems that are more effective, more open-ended, and more worthy of trust?
 
 Humanity may no longer be the sole center of intelligence.
 
