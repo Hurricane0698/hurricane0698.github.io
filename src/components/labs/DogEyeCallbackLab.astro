@@ -1,0 +1,356 @@
+---
+/**
+ * Multi-modal Callback (§9.4):
+ * Recalls the exact low-resolution dog chosen by the reader back in §4.1,
+ * then lets them glide into the 1:1 optical crop of the dog's eye—revealing
+ * the blue sky and silhouette reflected inside the pixels they discarded.
+ */
+import '../../styles/interactive.css';
+import { withBase } from '../../consts';
+
+interface Props {
+  number?: string | number;
+  lang?: 'zh-CN' | 'en';
+}
+
+const { number = 2, lang = 'zh-CN' } = Astro.props;
+const isEn = lang === 'en';
+const fullSrc = withBase('/media/dog/dog-full.webp');
+const eyeSrc = withBase('/media/dog/dog-eye-hd.webp');
+---
+
+<figure
+  class="lab-figure l-body-outset"
+  data-lab="dog-eye-callback"
+  data-lang={lang}
+  data-full-src={fullSrc}
+  data-eye-src={eyeSrc}
+>
+  <div class="lab-panel">
+    <div class="lab-bar-top">
+      <div class="lab-controls">
+        <span class="lab-meta" data-role="recalled-meta">
+          {isEn ? 'From §04: 32 × 24' : '沿用第 04 节保留的分辨率：32 × 24'}
+        </span>
+      </div>
+
+      <div class="lab-controls">
+        <label class="lab-control-group">
+          <span class="lab-control-label">
+            {isEn ? 'Zoom into eye' : '放大原图'}
+          </span>
+          <input
+            class="lab-range"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="0"
+            data-role="reveal-slider"
+            aria-label={isEn ? 'Zoom into the dog eye at original resolution' : '放大至原图查看狗的眼睛'}
+          />
+        </label>
+        <button type="button" class="lab-action-btn" data-role="reveal-btn">
+          {isEn ? 'Reveal original eye' : '放大看清眼睛'}
+        </button>
+      </div>
+    </div>
+
+    <div class="mm-stage mm-stage--photo">
+      <canvas
+        class="mm-photo-canvas"
+        width="1200"
+        height="900"
+        data-role="canvas"
+        aria-label={
+          isEn
+            ? 'Zoom comparison between the downsampled dog from Section 4 and the original high-resolution eye reflection'
+            : '第 04 节降采样狗像与原图眼睛倒影的放大对照'
+        }
+      ></canvas>
+      <img
+        class="mm-print-fallback"
+        src={eyeSrc}
+        alt={
+          isEn
+            ? 'High-resolution close-up of the Golden Retriever eye showing sky and silhouette reflection'
+            : '原图局部放大：金毛犬眼眸中映出的天空与人影轮廓'
+        }
+        loading="lazy"
+      />
+    </div>
+
+    <div class="mm-footer-bar">
+      <span class="mm-footer-note" data-role="caption-note">
+        {
+          isEn
+            ? 'Can you tell what is reflected in its eye at the resolution kept from Section 04?'
+            : '在第 04 节保留下来的分辨率里，还能看清它的眼睛里映着什么吗？'
+        }
+      </span>
+      <span class="lab-meta" data-role="stage-tag">
+        {isEn ? 'Downsampled view' : '已降采样'}
+      </span>
+    </div>
+  </div>
+  <figcaption>
+    {
+      isEn ? (
+        <>
+          <strong>Visual Callback {number}.</strong> The frame above starts from the low-resolution image chosen in Section 04 (defaulting to 32 × 24 if unchanged). Drag the slider or click to zoom smoothly into the original 14-megapixel eye detail.
+        </>
+      ) : (
+        <>
+          <strong>视觉回望 {number}.</strong> 初始画面直接取自你在第 04 节保留的分辨率（未改动时默认 32 × 24）。拖动滑块或点击按钮，放大原图回到那双眼睛里。
+        </>
+      )
+    }
+  </figcaption>
+</figure>
+
+<script>
+  const LEVELS = [
+    { w: 16, h: 12 },
+    { w: 24, h: 18 },
+    { w: 32, h: 24 },
+    { w: 48, h: 36 },
+    { w: 96, h: 72 },
+    { w: 256, h: 192 },
+    { w: 1600, h: 1200 },
+  ] as const;
+
+  const STORAGE_KEY = 'hlip_dog_res_level';
+  // Exact normalized crop box of dog-eye-hd.webp inside dog-full.webp
+  const EYE_BOX = { x: 0.4425, y: 0.2295, w: 0.165, h: 0.165 };
+
+  document.querySelectorAll<HTMLElement>('[data-lab="dog-eye-callback"]').forEach((root) => {
+    const isEn = root.dataset.lang === 'en';
+    const fullSrc = root.dataset.fullSrc || '';
+    const eyeSrc = root.dataset.eyeSrc || '';
+
+    const slider = root.querySelector<HTMLInputElement>('[data-role="reveal-slider"]');
+    const btn = root.querySelector<HTMLButtonElement>('[data-role="reveal-btn"]');
+    const recalledMeta = root.querySelector<HTMLElement>('[data-role="recalled-meta"]');
+    const noteEl = root.querySelector<HTMLElement>('[data-role="caption-note"]');
+    const tagEl = root.querySelector<HTMLElement>('[data-role="stage-tag"]');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-role="canvas"]');
+    const ctx = canvas?.getContext('2d');
+
+    const offLow = document.createElement('canvas');
+    const offLowCtx = offLow.getContext('2d');
+
+    const fullImg = new Image();
+    fullImg.crossOrigin = 'anonymous';
+    fullImg.decoding = 'async';
+
+    const eyeImg = new Image();
+    eyeImg.crossOrigin = 'anonymous';
+    eyeImg.decoding = 'async';
+
+    function readLevel(): number {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = Number(raw);
+          if (Number.isInteger(parsed) && parsed >= 0 && parsed < LEVELS.length) {
+            return parsed;
+          }
+        }
+      } catch {}
+      return 2; // Default to 32 x 24 (iGPT scale) if reader hasn't adjusted §4.1
+    }
+
+    let keptLevel = readLevel();
+    let progress = 0; // 0 = low-res full view with gentle eye frame, 1 = full HD eye zoom
+    let animRaf = 0;
+
+    function easeInOut(t: number): number {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function updateLabels() {
+      const { w, h } = LEVELS[keptLevel];
+      const isOrig = keptLevel === LEVELS.length - 1;
+      if (recalledMeta) {
+        recalledMeta.textContent = isOrig
+          ? isEn
+            ? 'Kept in §04: Original (4364 × 3273)'
+            : '第 04 节保留的分辨率：原图 (4364 × 3273)'
+          : isEn
+            ? `Kept in §04: ${w} × ${h}`
+            : `第 04 节保留的分辨率：${w} × ${h}`;
+      }
+      if (btn) {
+        btn.textContent =
+          progress > 0.85
+            ? isEn
+              ? 'Back to §04 view'
+              : '退回降采样画面'
+            : isEn
+              ? 'Reveal original eye'
+              : '放大看清眼睛';
+      }
+      if (tagEl) {
+        if (progress < 0.15) {
+          tagEl.textContent = isOrig
+            ? isEn
+              ? 'Full frame'
+              : '完整原图'
+            : isEn
+              ? `${w} × ${h} · kept from §04`
+              : `${w} × ${h} · 第 04 节留下的像素`;
+        } else if (progress < 0.85) {
+          tagEl.textContent = isEn ? 'Zooming into eye…' : '正在放大至眼部…';
+        } else {
+          tagEl.textContent = isEn ? '1:1 original sensor crop' : '原图 1:1 局部细节';
+        }
+      }
+      if (noteEl) {
+        if (progress > 0.85) {
+          noteEl.textContent = isEn
+            ? 'In the original pixels, a pale blue sky and a dark silhouette appear right inside the eye.'
+            : '回到原图，可以清楚看见眼眸里映出的淡蓝天空与暗色轮廓——那些像素刚刚被省掉了。';
+        } else {
+          noteEl.textContent = isEn
+            ? 'Can you tell what is reflected in its eye at the resolution kept from Section 04?'
+            : '在第 04 节保留下来的分辨率里，还能看清它的眼睛里映着什么吗？';
+        }
+      }
+    }
+
+    function render() {
+      updateLabels();
+      if (!canvas || !ctx || !fullImg.complete || fullImg.naturalWidth === 0) return;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const { w: lw, h: lh } = LEVELS[keptLevel];
+      const isOrig = keptLevel === LEVELS.length - 1;
+
+      const z = easeInOut(progress);
+      // Interpolated normalized viewport crop box from [0,0,1,1] -> EYE_BOX
+      const vx = EYE_BOX.x * z;
+      const vy = EYE_BOX.y * z;
+      const vw = 1 + (EYE_BOX.w - 1) * z;
+      const vh = 1 + (EYE_BOX.h - 1) * z;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Layer 1: Low-res representation from §04 zoomed to the current viewport
+      if (!isOrig && offLowCtx) {
+        offLow.width = lw;
+        offLow.height = lh;
+        offLowCtx.imageSmoothingEnabled = true;
+        offLowCtx.imageSmoothingQuality = 'high';
+        offLowCtx.clearRect(0, 0, lw, lh);
+        offLowCtx.drawImage(fullImg, 0, 0, lw, lh);
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(offLow, vx * lw, vy * lh, vw * lw, vh * lh, 0, 0, W, H);
+      } else {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(
+          fullImg,
+          vx * fullImg.naturalWidth,
+          vy * fullImg.naturalHeight,
+          vw * fullImg.naturalWidth,
+          vh * fullImg.naturalHeight,
+          0,
+          0,
+          W,
+          H,
+        );
+      }
+
+      // Layer 2: Smooth optical detail bloom as progress goes from 0.25 -> 1.0
+      if (progress > 0.2) {
+        const alpha = Math.min(1, (progress - 0.2) / 0.72);
+        ctx.save();
+        ctx.globalAlpha = easeInOut(alpha);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        // Draw high-res full frame zoomed cleanly
+        ctx.drawImage(
+          fullImg,
+          vx * fullImg.naturalWidth,
+          vy * fullImg.naturalHeight,
+          vw * fullImg.naturalWidth,
+          vh * fullImg.naturalHeight,
+          0,
+          0,
+          W,
+          H,
+        );
+
+        // And overlay the true 14MP sensor crop once zoomed close to the eye
+        if (eyeImg.complete && eyeImg.naturalWidth > 0 && progress > 0.55) {
+          const eyeAlpha = Math.min(1, (progress - 0.55) / 0.4);
+          ctx.globalAlpha = easeInOut(eyeAlpha);
+          // Compute where EYE_BOX lands inside the current viewport [vx, vy, vw, vh]
+          const dx = ((EYE_BOX.x - vx) / vw) * W;
+          const dy = ((EYE_BOX.y - vy) / vh) * H;
+          const dw = (EYE_BOX.w / vw) * W;
+          const dh = (EYE_BOX.h / vh) * H;
+          ctx.drawImage(eyeImg, dx, dy, dw, dh);
+        }
+        ctx.restore();
+      }
+
+      // Subtle hairline reticle around the eye when at overview (progress < 0.25)
+      if (progress < 0.25) {
+        const reticleAlpha = (1 - progress / 0.25) * 0.75;
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 252, 245, ${reticleAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        const rx = ((EYE_BOX.x - vx) / vw) * W;
+        const ry = ((EYE_BOX.y - vy) / vh) * H;
+        const rw = (EYE_BOX.w / vw) * W;
+        const rh = (EYE_BOX.h / vh) * H;
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.restore();
+      }
+    }
+
+    function animateTo(target: number) {
+      cancelAnimationFrame(animRaf);
+      const start = progress;
+      const startTime = performance.now();
+      const duration = 950;
+      function tick(now: number) {
+        const t = Math.min(1, (now - startTime) / duration);
+        progress = start + (target - start) * easeInOut(t);
+        if (slider) slider.value = String(Math.round(progress * 100));
+        render();
+        if (t < 1) animRaf = requestAnimationFrame(tick);
+      }
+      animRaf = requestAnimationFrame(tick);
+    }
+
+    fullImg.addEventListener('load', render);
+    eyeImg.addEventListener('load', render);
+    fullImg.src = fullSrc;
+    eyeImg.src = eyeSrc;
+
+    slider?.addEventListener('input', () => {
+      cancelAnimationFrame(animRaf);
+      progress = Number(slider.value) / 100;
+      render();
+    });
+
+    btn?.addEventListener('click', () => {
+      animateTo(progress > 0.85 ? 0 : 1);
+    });
+
+    window.addEventListener('hlip:dog-resolution', ((e: CustomEvent) => {
+      if (typeof e.detail?.level === 'number') {
+        keptLevel = e.detail.level;
+        render();
+      }
+    }) as EventListener);
+
+    render();
+  });
+</script>

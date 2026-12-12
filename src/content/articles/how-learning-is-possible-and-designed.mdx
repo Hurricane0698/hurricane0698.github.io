@@ -25,11 +25,12 @@ license: "CC BY 4.0"
 licenseUrl: "https://creativecommons.org/licenses/by/4.0/"
 licenseNote: "封面图片、引用论文原图（图 1–7）及其他第三方素材不属于本许可协议的授权范围，各自归属于原出处标注的作者与机构。"
 aiStatement: |
-  本文由作者与 ChatGPT 6.2 Sol、Gemini 4 Neon、Claude Opus 5.5 通过持续的研究、讨论、推导、批判与修改共同完成，具体贡献难以分割，但都不可或缺。
+  本文由作者与 ChatGPT 6.2 Sol、GPT 6.3 Astra、Gemini 4 Neon、Claude Opus 5.5 通过持续的研究、讨论、推导、批判与修改共同完成，具体贡献难以分割，但都不可或缺。
 
   AI 的参与不仅局限于语言润色，还包括概念框架的构建、思想实验、数学形式化、研究资料分析与论证结构的优化。作者负责研究方向的选择、核心观点的判断、最终文本的审定，并对发表内容承担责任。
 aiCollaborators:
   - "ChatGPT 6.2 Sol"
+  - "GPT 6.3 Astra"
   - "Gemini 4 Neon"
   - "Claude Opus 5.5"
 outline:
@@ -164,14 +165,29 @@ references:
     title: "Waiting for Gödel: Do Self-Improving Agents Improve at Improving?"
     year: 2026
     url: "https://arxiv.org/abs/2612.06167"
+  - id: 23
+    authors: "W. Jay Dowling"
+    title: "The Perception of Interleaved Melodies"
+    venue: "Cognitive Psychology"
+    year: 1973
+    url: "https://www.sciencedirect.com/science/article/pii/0010028573900406"
 ---
 
 import Cite from '../../components/Cite.astro';
 import StructuralCompetitionLab from '../../components/labs/StructuralCompetitionLab.astro';
 import SequenceOrderLab from '../../components/labs/SequenceOrderLab.astro';
 import PrincipleIdentifiabilityLab from '../../components/labs/PrincipleIdentifiabilityLab.astro';
+import DogResolutionLab from '../../components/labs/DogResolutionLab.astro';
+import DogEyeCallbackLab from '../../components/labs/DogEyeCallbackLab.astro';
+import InterleavedMelodyLab from '../../components/labs/InterleavedMelodyLab.astro';
+import VideoPlate from '../../components/VideoPlate.astro';
 
 > 为什么预测下一个 token 能产生智能？我们又该如何通过改变数据，让智能更高效地产生？
+
+<VideoPlate
+  src="/media/video/structure-of-all-things.mp4"
+  poster="/media/video/structure-of-all-things-poster.webp"
+/>
 
 ## 引言：我们真的理解什么是高质量数据吗？
 
@@ -581,6 +597,8 @@ $$
 人类为什么能够通过寥寥几笔认出一只狗？
 
 因为这些笔画保留了我们关心的结构，而忽略了大量暂时不重要的细节。
+
+<DogResolutionLab number={1} />
 
 因此，iGPT 的降采样启发了我一个猜想：
 
@@ -1143,6 +1161,16 @@ flowchart TD
 
 ### 9.2 如何判断模型真的成为了一个更好的学习者？
 
+在继续往下读之前，我想先请你听一段音乐<Cite id={23} />。至于为什么想让你听，等听完了再说。
+
+<InterleavedMelodyLab number={1} />
+
+第一遍和第三遍，其实是完全相同的音乐。
+
+如果你在第三遍的时候，突然发现自己能够比较清楚地听到其中一条旋律，那么有意思的事情就发生了：音乐没有发生任何变化，但似乎有些此前不那么容易被发现的结构，现在变得容易被发现了。
+
+不过，仔细想想，我刚刚做的事情，好像也可以理解为提前让你知道了其中一道题的答案。如果换一首曲子呢？
+
 同样是前面提到的 4-Dyck 序列，如果换一个下游任务呢？
 
 | 前置条件 | 检索准确率 | 排序准确率 |
@@ -1264,6 +1292,8 @@ EMNLP 2025 的 [Demystifying Synthetic Data in LLM Pre-training](https://aclanth
 第 04 节里，寥寥几笔就能让我们认出一只狗。光是描绘它的一只眼睛就用上几百个像素，似乎有些多了。
 
 但如果我想知道它的眼睛里映着什么，几百个像素可能又嫌少了。
+
+<DogEyeCallbackLab number={2} />
 
 而在决定要不要降低图像分辨率的时候，我很可能连后一个问题都还没有想到。第 08 节里那个用来表示未来任务分布的 $\mu$，似乎也就没有那么容易确定了。
 
@@ -1554,6 +1584,11 @@ Anthropic 在 2026 年的 [Teaching Claude Why](https://alignment.anthropic.com/
 
 写到这里，我想重新回到最初的问题。
 
+<VideoPlate
+  src="/media/video/structure-of-all-things.mp4"
+  poster="/media/video/structure-of-all-things-poster.webp"
+/>
+
 为什么预测下一个 token 能够产生智能？
 
 因为不同的现象与任务之间存在可以被发现和复用的共享结构，而学习这些结构，可能恰好是改善预测的一种有效途径。
@@ -1561,6 +1596,10 @@ Anthropic 在 2026 年的 [Teaching Claude Why](https://alignment.anthropic.com/
 但对于现实中的有限学习系统而言，并不是所有结构都能够被同等高效地学习，也不是所有能够带来预测收益的结构，都具有我们所期望的下游价值。
 
 因此，我们可以尝试通过改变数据的组织方式与学习信号，主动改善智能发现和利用结构的过程。
+
+**学习何以可能？万物之间存在可以被发现和复用的结构。**
+
+**学习又何以被设计？我们可以利用已有的理解，重新组织经验，使某些结构更容易被发现。**
 
 而一些具有特殊价值的结构，不仅能够降低未来计算的成本，还能够降低未来学习的成本，甚至帮助智能系统重新组织自身的学习过程。
 

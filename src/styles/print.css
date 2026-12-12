@@ -331,6 +331,32 @@
     opacity: 0.85;
   }
 
+  .mm-photo-canvas {
+    display: none !important;
+  }
+
+  .mm-print-fallback {
+    display: block !important;
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+
+  .video-plate__video,
+  .video-plate__veil {
+    display: none !important;
+  }
+
+  .video-plate__print-still {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+
   /* Sidenotes inline in print */
   .sidenote {
     float: none !important;

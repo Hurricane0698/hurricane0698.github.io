@@ -25,11 +25,12 @@ license: "CC BY 4.0"
 licenseUrl: "https://creativecommons.org/licenses/by/4.0/"
 licenseNote: "The cover artwork, cited paper figures (Figures 1–7), and other third-party materials are excluded from this CC BY 4.0 license and remain attributed to their respective original authors and publishers."
 aiStatement: |
-  This monograph was co-authored through sustained research, discussion, derivation, critique, and revision with ChatGPT 6.2 Sol, Gemini 4 Neon, and Claude Opus 5.5; individual contributions are difficult to disentangle, yet each was indispensable.
+  This monograph was co-authored through sustained research, discussion, derivation, critique, and revision with ChatGPT 6.2 Sol, GPT 6.3 Astra, Gemini 4 Neon, and Claude Opus 5.5; individual contributions are difficult to disentangle, yet each was indispensable.
 
   AI involvement extended well beyond copy-editing to include conceptual framing, thought experiments, mathematical formalization, literature synthesis, and structural refinement. The author made all decisions on research direction and core theses, reviewed and approved the final text (including this English edition), and bears full responsibility for the published work.
 aiCollaborators:
   - "ChatGPT 6.2 Sol"
+  - "GPT 6.3 Astra"
   - "Gemini 4 Neon"
   - "Claude Opus 5.5"
 outline:
@@ -164,14 +165,30 @@ references:
     title: "Waiting for Gödel: Do Self-Improving Agents Improve at Improving?"
     year: 2026
     url: "https://arxiv.org/abs/2612.06167"
+  - id: 23
+    authors: "W. Jay Dowling"
+    title: "The Perception of Interleaved Melodies"
+    venue: "Cognitive Psychology"
+    year: 1973
+    url: "https://www.sciencedirect.com/science/article/pii/0010028573900406"
 ---
 
 import Cite from '../../components/Cite.astro';
 import StructuralCompetitionLab from '../../components/labs/StructuralCompetitionLab.astro';
 import SequenceOrderLab from '../../components/labs/SequenceOrderLab.astro';
 import PrincipleIdentifiabilityLab from '../../components/labs/PrincipleIdentifiabilityLab.astro';
+import DogResolutionLab from '../../components/labs/DogResolutionLab.astro';
+import DogEyeCallbackLab from '../../components/labs/DogEyeCallbackLab.astro';
+import InterleavedMelodyLab from '../../components/labs/InterleavedMelodyLab.astro';
+import VideoPlate from '../../components/VideoPlate.astro';
 
 > Why does predicting the next token give rise to intelligence—and how can we reshape data so that intelligence emerges more efficiently?
+
+<VideoPlate
+  src="/media/video/structure-of-all-things.mp4"
+  poster="/media/video/structure-of-all-things-poster.webp"
+  lang="en"
+/>
 
 ## Introduction: Do We Really Understand What High-Quality Data Is?
 
@@ -581,6 +598,8 @@ It may take hundreds of neighboring pixels to depict a dog's eye—yet if what w
 Why can humans recognize a dog from just a few strokes of a pen?
 
 Because those strokes preserve the structure we care about while discarding vast amounts of momentarily irrelevant detail.
+
+<DogResolutionLab number={1} lang="en" />
 
 iGPT's downsampling therefore suggests a hypothesis:
 
@@ -1144,6 +1163,16 @@ Pursuing this line of thought raises three questions we must answer:
 
 ### 9.2 How Do We Tell Whether a Model Has Truly Become a Better Learner?
 
+Before reading further, I would like you to listen to a short piece of music<Cite id={23} />. As for why, let us wait until after you have heard it.
+
+<InterleavedMelodyLab number={1} lang="en" />
+
+The first pass and the third pass are actually the exact same recording.
+
+If on the third pass you suddenly find yourself hearing one of the melodies much more clearly, something interesting has just happened: nothing in the music changed, yet structure that was previously hard to notice has become easy to hear.
+
+Still, on second thought, what I just did could also be seen as giving you the answer to one particular problem in advance. What if we switch to a different piece of music?
+
 What happens if we take the exact same 4-Dyck sequences and switch to a different downstream task?
 
 | Pretraining condition | Retrieval accuracy | Sorting accuracy |
@@ -1267,6 +1296,8 @@ Whenever we actively extract a particular structure, we are selecting data using
 In Section 04, just a few strokes were enough for us to recognize a dog. Spending hundreds of pixels merely to depict one of its eyes seemed excessive.
 
 Yet if I want to know what is reflected in its eye, hundreds of pixels may suddenly be too few.
+
+<DogEyeCallbackLab number={2} lang="en" />
 
 And at the moment I decided whether to downsample the image, that second question had probably never even crossed my mind. The future task distribution $\mu$ in Section 08 turns out not to be so easy to pin down after all.
 
@@ -1566,6 +1597,12 @@ Can we, by continually deepening our understanding of intelligence, design intel
 
 Having come this far, I want to return to our original question.
 
+<VideoPlate
+  src="/media/video/structure-of-all-things.mp4"
+  poster="/media/video/structure-of-all-things-poster.webp"
+  lang="en"
+/>
+
 Why can predicting the next token give rise to intelligence?
 
 Because shared structure that can be discovered and reused exists across different phenomena and tasks—and learning that structure may happen to be an effective route to improving prediction.
@@ -1573,6 +1610,10 @@ Because shared structure that can be discovered and reused exists across differe
 For real, resource-bounded learning systems, however, not every structure can be learned with equal efficiency, nor does every structure that yields predictive gains carry the downstream value we hope for.
 
 We can therefore attempt to actively improve how intelligence discovers and uses structure by changing how data is organized and what learning signals it provides.
+
+**How is learning possible? Because there exist discoverable, reusable structures across all things.**
+
+**And how can learning be designed? Because we can use what we already understand to reorganize experience, making certain structures easier to discover.**
 
 And certain structures of special value not only lower the cost of future computation, but also lower the cost of future learning—and may even help an intelligent system reorganize its own learning process.
 

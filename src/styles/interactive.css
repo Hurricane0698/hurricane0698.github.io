@@ -546,3 +546,412 @@
   color: var(--ink-secondary);
   font-weight: 600;
 }
+
+/* ----------------------------------------------------------------------------
+ * Multi-modal Instruments (Dog Resolution / Eye Callback & Interleaved Piano)
+ * -------------------------------------------------------------------------- */
+.lab-range--wide {
+  width: 138px;
+}
+
+.lab-action-btn {
+  padding: 0.28rem 0.68rem;
+  border: 1px solid var(--lab-line-strong);
+  border-radius: 4px;
+  background: var(--lab-card);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.lab-action-btn:hover {
+  border-color: var(--lab-slate);
+  color: var(--lab-slate);
+}
+
+.lab-action-btn.is-active,
+.lab-action-btn--primary {
+  background: var(--lab-slate);
+  border-color: var(--lab-slate);
+  color: #faf9f5;
+}
+
+.lab-action-btn--primary:hover {
+  background: #223549;
+  border-color: #223549;
+  color: #faf9f5;
+}
+
+.mm-stage {
+  position: relative;
+  border: 1px solid var(--lab-line);
+  border-radius: var(--radius-xs);
+  background: var(--lab-card);
+  overflow: hidden;
+}
+
+.mm-stage--photo {
+  background: #1b1d20;
+  aspect-ratio: 4 / 3;
+}
+
+.mm-photo-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mm-print-fallback {
+  display: none !important;
+}
+
+.mm-stage--score {
+  background: var(--lab-card);
+  padding: 0.35rem 0.25rem;
+}
+
+/* Engraved Vector Score Plate (Zero Retina Blur) */
+.mm-score-plate {
+  border: 1px solid var(--lab-line);
+  border-radius: var(--radius-xs);
+  background: var(--lab-card);
+  padding: 0.72rem 0.9rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mm-score-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  min-height: 1.25rem;
+}
+
+.mm-score-state {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  letter-spacing: 0.005em;
+}
+
+.mm-score-plate[data-visual='soloA'] .mm-score-state,
+.mm-score-plate[data-visual='split'] .mm-score-state,
+.mm-score-plate[data-visual='timbre'] .mm-score-state {
+  color: var(--lab-slate);
+}
+
+.mm-score-legend {
+  display: none;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+.mm-score-plate[data-visual='timbre'] .mm-score-legend {
+  display: inline-flex;
+}
+
+.mm-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.mm-dot {
+  display: inline-block;
+  width: 11px;
+  height: 5.5px;
+  border-radius: 999px;
+}
+
+.mm-dot--piano {
+  background: var(--lab-slate);
+}
+
+.mm-dot--synth {
+  background: var(--lab-card);
+  border: 1.5px solid var(--lab-conflict);
+}
+
+.mm-score-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mm-staff-line {
+  stroke: #e4e0d5;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.mm-barline {
+  stroke: #dcd7c9;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.mm-staff-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  fill: #9b978d;
+  text-anchor: end;
+}
+
+.mm-playhead {
+  stroke: rgba(45, 67, 91, 0.42);
+  stroke-width: 1.25;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.mm-playhead.is-visible {
+  opacity: 1;
+}
+
+.mm-melody-arc {
+  fill: none;
+  stroke: rgba(45, 67, 91, 0.34);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.mm-score-plate[data-visual='soloA'] .mm-melody-arc,
+.mm-score-plate[data-visual='split'] .mm-melody-arc {
+  opacity: 1;
+}
+
+.mm-note-halo {
+  fill: rgba(45, 67, 91, 0.14);
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.12s ease, transform 0.14s ease;
+}
+
+.mm-note.is-active .mm-note-halo {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.mm-note-pill {
+  fill: #8d887d;
+  stroke: transparent;
+  stroke-width: 1.6;
+  transition: fill 0.22s ease, stroke 0.22s ease, opacity 0.22s ease, transform 0.12s ease;
+}
+
+.mm-note.is-past .mm-note-pill {
+  fill: #555149;
+}
+
+.mm-note.is-active .mm-note-pill {
+  fill: #141413;
+  transform: scale(1.16);
+}
+
+/* Pass 2: Solo Melody A */
+.mm-score-plate[data-visual='soloA'] .mm-note[data-voice='A'] .mm-note-pill {
+  fill: var(--lab-slate);
+}
+.mm-score-plate[data-visual='soloA'] .mm-note[data-voice='A'].is-active .mm-note-pill {
+  fill: #1b2f45;
+}
+.mm-score-plate[data-visual='soloA'] .mm-note[data-voice='B'] .mm-note-pill {
+  fill: #c8c3b7;
+  opacity: 0.22;
+}
+
+/* Pass 4: Visual split of both voices */
+.mm-score-plate[data-visual='split'] .mm-note[data-voice='A'] .mm-note-pill {
+  fill: var(--lab-slate);
+}
+.mm-score-plate[data-visual='split'] .mm-note[data-voice='A'].is-active .mm-note-pill {
+  fill: #1b2f45;
+}
+.mm-score-plate[data-visual='split'] .mm-note[data-voice='B'] .mm-note-pill {
+  fill: #bbb5a8;
+  opacity: 0.55;
+}
+.mm-score-plate[data-visual='split'] .mm-note[data-voice='B'].is-active .mm-note-pill {
+  fill: #7d776b;
+  opacity: 0.85;
+}
+
+/* Mode II: Timbre (Piano solid slate vs Synth hollow terracotta) */
+.mm-score-plate[data-visual='timbre'][data-orch-view='mixed'] .mm-note[data-mixed='piano'] .mm-note-pill,
+.mm-score-plate[data-visual='timbre'][data-orch-view='aligned'] .mm-note[data-aligned='piano'] .mm-note-pill {
+  fill: var(--lab-slate);
+  stroke: transparent;
+}
+
+.mm-score-plate[data-visual='timbre'][data-orch-view='mixed'] .mm-note[data-mixed='synth'] .mm-note-pill,
+.mm-score-plate[data-visual='timbre'][data-orch-view='aligned'] .mm-note[data-aligned='synth'] .mm-note-pill {
+  fill: var(--lab-card);
+  stroke: var(--lab-conflict);
+  stroke-width: 1.65;
+}
+
+.mm-score-plate[data-visual='timbre'][data-orch-view='mixed'] .mm-note[data-mixed='synth'].is-active .mm-note-halo,
+.mm-score-plate[data-visual='timbre'][data-orch-view='aligned'] .mm-note[data-aligned='synth'].is-active .mm-note-halo {
+  fill: rgba(154, 82, 60, 0.16);
+}
+
+.mm-mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mm-mode-panel.is-hidden {
+  display: none;
+}
+
+.mm-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.85rem;
+}
+
+.mm-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.mm-footer-note {
+  color: var(--ink-secondary);
+}
+
+.mm-footer-note.is-highlighted {
+  color: var(--lab-slate);
+  font-weight: 500;
+}
+
+.mm-credit-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--lab-line);
+}
+
+.mm-credit {
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.mm-credit a {
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--lab-line-strong);
+  text-underline-offset: 0.14em;
+}
+
+.mm-credit a:hover {
+  color: var(--lab-slate);
+}
+
+.mm-info-table td:not(:first-child),
+.mm-info-table th:not(:first-child) {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 600px) {
+  .mm-transport .lab-segmented {
+    flex-wrap: wrap;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * Quiet Cinema Plate (Opening & Epilogue Identical Film)
+ * -------------------------------------------------------------------------- */
+.video-plate {
+  margin: 2rem 0 2.4rem;
+}
+
+.video-plate__frame {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(20, 20, 19, 0.1);
+  background: #0c0d10;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 2px 14px rgba(20, 20, 19, 0.06);
+}
+
+.video-plate__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0c0d10;
+}
+
+.video-plate__veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: radial-gradient(circle at center, rgba(12, 13, 16, 0.12), rgba(12, 13, 16, 0.28));
+  cursor: pointer;
+  transition: opacity 0.28s ease, background-color 0.22s ease;
+}
+
+.video-plate__veil:hover {
+  background: radial-gradient(circle at center, rgba(12, 13, 16, 0.06), rgba(12, 13, 16, 0.22));
+}
+
+.video-plate__veil.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.video-plate__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(250, 249, 245, 0.42);
+  background: rgba(20, 20, 19, 0.46);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #faf9f5;
+  padding-left: 2px;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.video-plate__veil:hover .video-plate__play {
+  transform: scale(1.06);
+  background: rgba(20, 20, 19, 0.64);
+  border-color: rgba(250, 249, 245, 0.72);
+}
+
+.video-plate__print-still {
+  display: none !important;
+}

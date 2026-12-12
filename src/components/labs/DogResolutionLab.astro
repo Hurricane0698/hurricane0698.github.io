@@ -1,0 +1,265 @@
+---
+/**
+ * Multi-modal Experiment (§4.1):
+ * Real high-resolution dog portrait with interactive downsampling.
+ * Persists the reader's chosen resolution (via localStorage + custom event)
+ * so §9.4 can recall the exact pixels they chose to discard.
+ * Strictly spoiler-free in §4.1 (never mentions the eye reflection).
+ */
+import '../../styles/interactive.css';
+import { withBase } from '../../consts';
+
+interface Props {
+  number?: string | number;
+  lang?: 'zh-CN' | 'en';
+}
+
+const { number = 1, lang = 'zh-CN' } = Astro.props;
+const isEn = lang === 'en';
+const fullSrc = withBase('/media/dog/dog-full.webp');
+---
+
+<figure
+  class="lab-figure l-body-outset"
+  data-lab="dog-resolution"
+  data-lang={lang}
+  data-full-src={fullSrc}
+>
+  <div class="lab-panel">
+    <div class="lab-bar-top">
+      <label class="lab-control-group">
+        <span class="lab-control-label">
+          {isEn ? 'Resolution' : '图像分辨率'}
+        </span>
+        <input
+          class="lab-range lab-range--wide"
+          type="range"
+          min="0"
+          max="6"
+          step="1"
+          value="5"
+          data-role="res-slider"
+          aria-label={isEn ? 'Image resolution level' : '图像分辨率档位'}
+        />
+        <span class="lab-readout" data-role="res-label">256 × 192</span>
+      </label>
+
+      <div class="lab-controls">
+        <span class="lab-meta" data-role="pixel-meta">
+          {isEn ? '49,152 px · 99.7% discarded' : '49,152 像素 · 省去 99.7%'}
+        </span>
+        <button type="button" class="lab-action-btn" data-role="lock-btn">
+          {isEn ? 'Keep this resolution' : '够认出是狗了 · 保留'}
+        </button>
+      </div>
+    </div>
+
+    <div class="mm-stage mm-stage--photo">
+      <canvas
+        class="mm-photo-canvas"
+        width="1200"
+        height="900"
+        data-role="canvas"
+        aria-label={
+          isEn
+            ? 'Interactive downsampling view of a Golden Retriever portrait'
+            : '金毛犬肖像的交互式降采样视图'
+        }
+      ></canvas>
+      <img
+        class="mm-print-fallback"
+        src={fullSrc}
+        alt={
+          isEn
+            ? 'Golden Retriever portrait (Dietmar Rabich, CC BY-SA 4.0)'
+            : '金毛犬肖像（Dietmar Rabich，CC BY-SA 4.0）'
+        }
+        loading="lazy"
+      />
+    </div>
+
+    <div class="mm-footer-bar">
+      <span class="mm-footer-note" data-role="saved-status">
+        {
+          isEn
+            ? 'Drag the slider down until you can still tell at a glance that this is a dog.'
+            : '试着往左拉低分辨率，停在你觉得「依然一眼能认出这是一只狗」的位置。'
+        }
+      </span>
+      <span class="mm-credit">
+        {
+          isEn ? (
+            <>
+              Photo:{' '}
+              <a
+                href="https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Hausd%C3%BClmen,_Golden_Retriever_--_2022_--_5945.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Dietmar Rabich
+              </a>{' '}
+              (CC BY-SA 4.0)
+            </>
+          ) : (
+            <>
+              摄影：
+              <a
+                href="https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Hausd%C3%BClmen,_Golden_Retriever_--_2022_--_5945.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Dietmar Rabich
+              </a>{' '}
+              (CC BY-SA 4.0)
+            </>
+          )
+        }
+      </span>
+    </div>
+  </div>
+  <figcaption>
+    {
+      isEn ? (
+        <>
+          <strong>Visual Experiment {number}.</strong> Lower the resolution step by step (down to 16 × 12 or iGPT’s 32 × 24 scale) to see how few pixels suffice to preserve the outline of a dog.
+        </>
+      ) : (
+        <>
+          <strong>视觉实验 {number}.</strong> 逐步降低这张真实照片的分辨率（最低至 16 × 12，或类似 iGPT 的 32 × 24），感受认出一只狗究竟需要多少像素。
+        </>
+      )
+    }
+  </figcaption>
+</figure>
+
+<script>
+  const LEVELS = [
+    { w: 16, h: 12 },
+    { w: 24, h: 18 },
+    { w: 32, h: 24 },
+    { w: 48, h: 36 },
+    { w: 96, h: 72 },
+    { w: 256, h: 192 },
+    { w: 1600, h: 1200 },
+  ] as const;
+
+  const ORIG_PIXELS = 4364 * 3273;
+  const STORAGE_KEY = 'hlip_dog_res_level';
+
+  document.querySelectorAll<HTMLElement>('[data-lab="dog-resolution"]').forEach((root) => {
+    const isEn = root.dataset.lang === 'en';
+    const fullSrc = root.dataset.fullSrc || '';
+    const slider = root.querySelector<HTMLInputElement>('[data-role="res-slider"]');
+    const resLabel = root.querySelector<HTMLElement>('[data-role="res-label"]');
+    const pixelMeta = root.querySelector<HTMLElement>('[data-role="pixel-meta"]');
+    const lockBtn = root.querySelector<HTMLButtonElement>('[data-role="lock-btn"]');
+    const statusEl = root.querySelector<HTMLElement>('[data-role="saved-status"]');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-role="canvas"]');
+    const ctx = canvas?.getContext('2d');
+
+    const offscreen = document.createElement('canvas');
+    const offCtx = offscreen.getContext('2d');
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+
+    let savedLevel: number | null = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw !== null) {
+        const parsed = Number(raw);
+        if (Number.isInteger(parsed) && parsed >= 0 && parsed < LEVELS.length) {
+          savedLevel = parsed;
+        }
+      }
+    } catch {}
+
+    let level = savedLevel !== null ? savedLevel : 5;
+    if (slider) slider.value = String(level);
+
+    function formatPct(px: number): string {
+      const discarded = Math.max(0, (1 - px / ORIG_PIXELS) * 100);
+      if (discarded >= 99.95) return '99.99%';
+      if (discarded >= 99) return `${discarded.toFixed(2)}%`;
+      if (discarded <= 0.1) return '0%';
+      return `${discarded.toFixed(1)}%`;
+    }
+
+    function render() {
+      const { w, h } = LEVELS[level];
+      const px = w * h;
+      const isFull = level === LEVELS.length - 1;
+
+      if (resLabel) {
+        resLabel.textContent = isFull
+          ? isEn
+            ? 'Original (4364 × 3273)'
+            : '原图 (4364 × 3273)'
+          : `${w} × ${h}`;
+      }
+      if (pixelMeta) {
+        pixelMeta.textContent = isFull
+          ? isEn
+            ? '14.3M px · full detail'
+            : '1,428 万像素 · 完整细节'
+          : isEn
+            ? `${px.toLocaleString()} px · ${formatPct(px)} discarded`
+            : `${px.toLocaleString()} 像素 · 省去 ${formatPct(px)}`;
+      }
+
+      if (canvas && ctx && img.complete && img.naturalWidth > 0) {
+        if (isFull) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        } else if (offCtx) {
+          offscreen.width = w;
+          offscreen.height = h;
+          offCtx.imageSmoothingEnabled = true;
+          offCtx.imageSmoothingQuality = 'high';
+          offCtx.clearRect(0, 0, w, h);
+          offCtx.drawImage(img, 0, 0, w, h);
+
+          ctx.imageSmoothingEnabled = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(offscreen, 0, 0, w, h, 0, 0, canvas.width, canvas.height);
+        }
+      }
+    }
+
+    function persistChoice(explicit = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, String(level));
+      } catch {}
+      const { w, h } = LEVELS[level];
+      window.dispatchEvent(
+        new CustomEvent('hlip:dog-resolution', { detail: { level, w, h, explicit } }),
+      );
+      if (statusEl && explicit) {
+        statusEl.textContent = isEn
+          ? `Saved ${w} × ${h} as your chosen representation.`
+          : `已记录你的选择：${w} × ${h}。`;
+        statusEl.classList.add('is-highlighted');
+      }
+    }
+
+    img.addEventListener('load', render);
+    img.src = fullSrc;
+
+    slider?.addEventListener('input', () => {
+      level = Number(slider.value);
+      render();
+      persistChoice(false);
+    });
+
+    lockBtn?.addEventListener('click', () => {
+      persistChoice(true);
+      lockBtn.classList.add('is-active');
+      window.setTimeout(() => lockBtn.classList.remove('is-active'), 900);
+    });
+
+    render();
+  });
+</script>

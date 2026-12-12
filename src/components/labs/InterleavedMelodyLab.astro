@@ -1,0 +1,764 @@
+---
+/**
+ * Multi-modal Auditory Experiment (§9.2):
+ * Real acoustic Salamander Grand Piano samples (Yamaha C5, Alexander Holm, CC BY 3.0)
+ * rendered inside a crisp vector SVG chamber-music plate (zero Retina canvas blur).
+ *
+ *   I.  "Listen Again" (Dowling 1973 interleaved melodies): Passes 1, 3, and 4 play
+ *       bit-identical audio; hearing Voice A solo in Pass 2 transforms how Pass 3 is heard.
+ *   II. "Timbre & 1 Bit": Exact same 24 interleaved notes with 12 piano + 12 synth notes—
+ *       swapping 6 timbre pairs shifts I(V; T) from 0 bit to 1 bit while I(V; T | K) = 0.
+ */
+import '../../styles/interactive.css';
+import { withBase } from '../../consts';
+
+interface Props {
+  number?: string | number;
+  lang?: 'zh-CN' | 'en';
+}
+
+const { number = 1, lang = 'zh-CN' } = Astro.props;
+const isEn = lang === 'en';
+const sampleBase = withBase('/audio/salamander/');
+
+// Musical data mirrored for SSR crisp vector SVG rendering (so even static / print looks museum-grade)
+const VOICE_A = [64, 67, 69, 67, 64, 62, 60, 62, 64, 67, 64, 60];
+const VOICE_B = [69, 62, 64, 60, 67, 69, 67, 65, 60, 62, 69, 67];
+
+interface NoteItem {
+  step: number;
+  voice: 'A' | 'B';
+  midi: number;
+  x: number;
+  y: number;
+  mixedKind: 'piano' | 'synth';
+  alignedKind: 'piano' | 'synth';
+}
+
+const VB_W = 760;
+const VB_H = 188;
+const PAD_L = 46;
+const PAD_R = 26;
+const PAD_T = 26;
+const PAD_B = 28;
+const PLOT_W = VB_W - PAD_L - PAD_R;
+const PLOT_H = VB_H - PAD_T - PAD_B;
+
+const xFor = (step: number) => Number((PAD_L + ((step + 0.5) / 24) * PLOT_W).toFixed(2));
+const yFor = (midi: number) => Number((PAD_T + ((70 - midi) / 11) * PLOT_H).toFixed(2));
+
+const NOTES: NoteItem[] = [];
+for (let i = 0; i < 12; i++) {
+  const isEvenPair = i % 2 === 0;
+  NOTES.push({
+    step: i * 2,
+    voice: 'A',
+    midi: VOICE_A[i],
+    x: xFor(i * 2),
+    y: yFor(VOICE_A[i]),
+    mixedKind: isEvenPair ? 'piano' : 'synth',
+    alignedKind: 'piano',
+  });
+  NOTES.push({
+    step: i * 2 + 1,
+    voice: 'B',
+    midi: VOICE_B[i],
+    x: xFor(i * 2 + 1),
+    y: yFor(VOICE_B[i]),
+    mixedKind: isEvenPair ? 'synth' : 'piano',
+    alignedKind: 'synth',
+  });
+}
+
+// Smooth Catmull-Rom-like quadratic/cubic phrasing curve through Voice A notes
+const voiceANotes = NOTES.filter((n) => n.voice === 'A');
+const voiceAPath = voiceANotes
+  .map((pt, idx) => {
+    if (idx === 0) return `M ${pt.x} ${pt.y}`;
+    const prev = voiceANotes[idx - 1];
+    const cx = Number(((prev.x + pt.x) / 2).toFixed(2));
+    return `C ${cx} ${prev.y}, ${cx} ${pt.y}, ${pt.x} ${pt.y}`;
+  })
+  .join(' ');
+
+const STAFF_LINES = [
+  { midi: 69, label: 'A4' },
+  { midi: 67, label: 'G4' },
+  { midi: 64, label: 'E4' },
+  { midi: 60, label: 'C4' },
+];
+const MID_BAR_X = Number((PAD_L + PLOT_W * 0.5).toFixed(2));
+---
+
+<figure
+  class="lab-figure l-body-outset"
+  data-lab="melody"
+  data-lang={lang}
+  data-sample-base={sampleBase}
+>
+  <div class="lab-panel mm-melody-panel">
+    <!-- Quiet Header Bar -->
+    <div class="lab-bar-top">
+      <div class="lab-segmented" role="tablist" aria-label={isEn ? 'Audio experiments' : '听觉实验切换'}>
+        <button
+          type="button"
+          role="tab"
+          class="lab-seg-btn"
+          data-tab="listen"
+          aria-pressed="true"
+          aria-selected="true"
+        >
+          {isEn ? 'I · Listen Again' : '一 · 再听一遍'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="lab-seg-btn"
+          data-tab="timbre"
+          aria-pressed="false"
+          aria-selected="false"
+        >
+          {isEn ? 'II · Timbre & 1 Bit' : '二 · 音色与 1 bit'}
+        </button>
+      </div>
+
+      <span class="lab-meta" data-role="audio-status">
+        {isEn ? 'Acoustic Grand Piano · C4–A4' : '实录三角钢琴 · C4–A4'}
+      </span>
+    </div>
+
+    <!-- Crisp Vector Score Plate (Infinitely sharp on Retina & Print) -->
+    <div class="mm-score-plate" data-visual="mono" data-orch-view="mixed" data-role="score-plate">
+      <div class="mm-score-header">
+        <span class="mm-score-state" data-role="pass-heading">
+          {isEn ? 'Two interleaved voices in the same register' : '双声部同音域交织 · 待播放'}
+        </span>
+        <span class="mm-score-legend" data-role="score-legend">
+          <span class="mm-legend-item mm-legend-item--piano">
+            <span class="mm-dot mm-dot--piano"></span>
+            {isEn ? 'Piano' : '实录钢琴'}
+          </span>
+          <span class="mm-legend-item mm-legend-item--synth">
+            <span class="mm-dot mm-dot--synth"></span>
+            {isEn ? 'Synth' : '合成音'}
+          </span>
+        </span>
+      </div>
+
+      <svg
+        class="mm-score-svg"
+        viewBox={`0 0 ${VB_W} ${VB_H}`}
+        role="img"
+        aria-label={isEn ? 'Vector score of the two interleaved melodies' : '双声部交织旋律矢量乐谱'}
+      >
+        <!-- Pitch reference staff -->
+        <g class="mm-staff">
+          {
+            STAFF_LINES.map((line) => (
+              <g>
+                <line
+                  x1={PAD_L}
+                  y1={yFor(line.midi)}
+                  x2={VB_W - PAD_R}
+                  y2={yFor(line.midi)}
+                  class="mm-staff-line"
+                />
+                <text x={PAD_L - 10} y={yFor(line.midi) + 3.5} class="mm-staff-label">
+                  {line.label}
+                </text>
+              </g>
+            ))
+          }
+          <!-- Gentle midpoint phrase barline -->
+          <line
+            x1={MID_BAR_X}
+            y1={PAD_T - 4}
+            x2={MID_BAR_X}
+            y2={VB_H - PAD_B + 4}
+            class="mm-barline"
+          />
+        </g>
+
+        <!-- Delicate phrasing curve connecting Voice A (shown in Pass 2 & Pass 4) -->
+        <path d={voiceAPath} class="mm-melody-arc" data-role="melody-arc" />
+
+        <!-- Live smooth playhead hairline -->
+        <line
+          x1={PAD_L}
+          y1={PAD_T - 6}
+          x2={PAD_L}
+          y2={VB_H - PAD_B + 6}
+          class="mm-playhead"
+          data-role="playhead"
+        />
+
+        <!-- Engraved Noteheads -->
+        <g class="mm-notes">
+          {
+            NOTES.map((n) => (
+              <g
+                class="mm-note"
+                data-note-step={n.step}
+                data-voice={n.voice}
+                data-mixed={n.mixedKind}
+                data-aligned={n.alignedKind}
+                transform={`translate(${n.x}, ${n.y})`}
+              >
+                <circle r="11" class="mm-note-halo" />
+                <rect x="-8.5" y="-3.6" width="17" height="7.2" rx="3.6" class="mm-note-pill" />
+              </g>
+            ))
+          }
+        </g>
+      </svg>
+    </div>
+
+    <!-- Mode I: Listen Again -->
+    <div class="mm-mode-panel" data-panel="listen">
+      <div class="mm-transport">
+        <button type="button" class="lab-action-btn lab-action-btn--primary" data-role="play-sequence">
+          {isEn ? '▶ Play all 4 passes' : '▶ 完整听完四遍'}
+        </button>
+
+        <div class="lab-segmented mm-pass-group" role="group" aria-label={isEn ? 'Select individual pass' : '单遍试听'}>
+          <button type="button" class="lab-seg-btn" data-pass="1" aria-pressed="false">
+            {isEn ? '1 Interleaved' : '1 交织'}
+          </button>
+          <button type="button" class="lab-seg-btn" data-pass="2" aria-pressed="false">
+            {isEn ? '2 Melody A' : '2 单声部'}
+          </button>
+          <button type="button" class="lab-seg-btn" data-pass="3" aria-pressed="false">
+            {isEn ? '3 Replay 1' : '3 再听'}
+          </button>
+          <button type="button" class="lab-seg-btn" data-pass="4" aria-pressed="false">
+            {isEn ? '4 Split' : '4 视觉分离'}
+          </button>
+        </div>
+      </div>
+
+      <div class="mm-footer-bar">
+        <span class="mm-footer-note" data-role="listen-note">
+          {
+            isEn
+              ? 'Listen straight through (~32s). Passes 1, 3, and 4 play the exact same audio.'
+              : '建议戴上耳机直接点「完整听完四遍」（约 32 秒）。第一、三、四遍音频完全相同。'
+          }
+        </span>
+        <span class="mm-credit">
+          <a
+            href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Salamander Grand Piano
+          </a>{' '}
+          (CC BY 3.0)
+        </span>
+      </div>
+    </div>
+
+    <!-- Mode II: Timbre & 1-Bit Mutual Information -->
+    <div class="mm-mode-panel is-hidden" data-panel="timbre">
+      <div class="mm-transport">
+        <button type="button" class="lab-action-btn lab-action-btn--primary" data-role="play-timbre">
+          {isEn ? '▶ Play orchestration' : '▶ 试听当前配器'}
+        </button>
+
+        <div class="lab-segmented" role="group" aria-label={isEn ? 'Choose timbre assignment' : '选择音色配器'}>
+          <button type="button" class="lab-seg-btn" data-orch="mixed" aria-pressed="true">
+            {isEn ? '1 · Mixed (I = 0 bit)' : '配器一 · 交错 (I = 0 bit)'}
+          </button>
+          <button type="button" class="lab-seg-btn" data-orch="aligned" aria-pressed="false">
+            {isEn ? '2 · By voice (I = 1 bit)' : '配器二 · 按声部 (I = 1 bit)'}
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll" style="margin:0;">
+        <table class="comp-table mm-info-table">
+          <thead>
+            <tr>
+              <th>{isEn ? 'Orchestration' : '配器方式'}</th>
+              <th>{isEn ? 'Piano / Synth' : '钢琴 / 合成音'}</th>
+              <th>H(T)</th>
+              <th>H(V | T)</th>
+              <th>I(V; T)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-orch-row="mixed">
+              <td class="comp-rep">{isEn ? '1 · Alternating' : '配器一 · 交错分配'}</td>
+              <td>12 / 12</td>
+              <td>1 bit</td>
+              <td>1 bit</td>
+              <td class="comp-val">0 bit</td>
+            </tr>
+            <tr data-orch-row="aligned" class="is-dim">
+              <td class="comp-rep">{isEn ? '2 · By voice' : '配器二 · 按声部分配'}</td>
+              <td>12 / 12</td>
+              <td>1 bit</td>
+              <td>0 bit</td>
+              <td class="comp-val">1 bit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mm-footer-bar">
+        <span class="mm-footer-note">
+          {
+            isEn
+              ? 'Exact same 24 notes (12 piano + 12 synth), only 6 timbre pairs swapped. Even when voices strictly alternate (I(V; T | K) = 0), one version is much easier to hear.'
+              : '同样 24 个音（12 钢琴 + 12 合成音），仅交换 6 对音色。即便已知声部严格交替（I(V; T | K) = 0），其中一个版本依然明显更易听见。'
+          }
+        </span>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    {
+      isEn ? (
+        <>
+          <strong>Auditory Experiment {number}.</strong> Inspired by Dowling (1973) on interleaved melodies. Both voices occupy the exact same register (C4–A4), letting you experience perceptual learning—and timbre accessibility—directly by ear.
+        </>
+      ) : (
+        <>
+          <strong>听觉实验 {number}.</strong> 受 Dowling (1973) 交织旋律实验启发：两条旋律落在完全重叠的音域（C4–A4），让你在聆听中亲身经历一次「从听不见结构到突然听见结构」的变化。
+        </>
+      )
+    }
+  </figcaption>
+</figure>
+
+<script>
+  const VOICE_A = [64, 67, 69, 67, 64, 62, 60, 62, 64, 67, 64, 60];
+  const VOICE_B = [69, 62, 64, 60, 67, 69, 67, 65, 60, 62, 69, 67];
+
+  interface NoteEvent {
+    voice: 'A' | 'B';
+    midi: number;
+    step: number;
+  }
+
+  const INTERLEAVED: NoteEvent[] = [];
+  for (let i = 0; i < 12; i++) {
+    INTERLEAVED.push({ voice: 'A', midi: VOICE_A[i], step: i * 2 });
+    INTERLEAVED.push({ voice: 'B', midi: VOICE_B[i], step: i * 2 + 1 });
+  }
+
+  const SAMPLE_MAP: Array<{ name: string; midi: number }> = [
+    { name: 'C3', midi: 48 },
+    { name: 'Ds3', midi: 51 },
+    { name: 'Fs3', midi: 54 },
+    { name: 'A3', midi: 57 },
+    { name: 'C4', midi: 60 },
+    { name: 'Ds4', midi: 63 },
+    { name: 'Fs4', midi: 66 },
+    { name: 'A4', midi: 69 },
+    { name: 'C5', midi: 72 },
+  ];
+
+  const STEP_SEC = 0.27;
+  const PASS_GAP_SEC = 1.45;
+  const PASS_TOTAL_SEC = INTERLEAVED.length * STEP_SEC + PASS_GAP_SEC;
+  const PAD_L = 46;
+  const PLOT_W = 760 - 46 - 26;
+
+  function midiToFreq(midi: number): number {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function nearestSample(midi: number) {
+    let best = SAMPLE_MAP[0];
+    let bestDist = Infinity;
+    for (const s of SAMPLE_MAP) {
+      const d = Math.abs(midi - s.midi);
+      if (d < bestDist) {
+        bestDist = d;
+        best = s;
+      }
+    }
+    return best;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-lab="melody"]').forEach((root) => {
+    const isEn = root.dataset.lang === 'en';
+    const sampleBase = root.dataset.sampleBase || '/audio/salamander/';
+
+    const tabBtns = root.querySelectorAll<HTMLButtonElement>('[data-tab]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-panel]');
+    const statusEl = root.querySelector<HTMLElement>('[data-role="audio-status"]');
+    const plate = root.querySelector<HTMLElement>('[data-role="score-plate"]');
+    const headingEl = root.querySelector<HTMLElement>('[data-role="pass-heading"]');
+    const playhead = root.querySelector<SVGLineElement>('[data-role="playhead"]');
+    const noteEls = Array.from(root.querySelectorAll<SVGGElement>('[data-note-step]'));
+
+    const playSeqBtn = root.querySelector<HTMLButtonElement>('[data-role="play-sequence"]');
+    const passBtns = root.querySelectorAll<HTMLButtonElement>('[data-pass]');
+
+    const playTimbreBtn = root.querySelector<HTMLButtonElement>('[data-role="play-timbre"]');
+    const orchBtns = root.querySelectorAll<HTMLButtonElement>('[data-orch]');
+    const orchRows = root.querySelectorAll<HTMLTableRowElement>('[data-orch-row]');
+
+    let audioCtx: AudioContext | null = null;
+    const buffers = new Map<string, AudioBuffer>();
+    let loadPromise: Promise<void> | null = null;
+
+    let activeTab: 'listen' | 'timbre' = 'listen';
+    let activeOrch: 'mixed' | 'aligned' = 'mixed';
+    let isPlaying = false;
+    let activeNodes: AudioNode[] = [];
+    let timers: number[] = [];
+    let animRaf = 0;
+    let playStartTime = 0;
+
+    function ensureAudio(): Promise<void> {
+      if (!audioCtx) {
+        const AC =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!loadPromise) {
+        if (statusEl) statusEl.textContent = isEn ? 'Loading grand piano…' : '正在加载三角钢琴采样…';
+        const needed = SAMPLE_MAP.filter((s) => s.midi >= 57 && s.midi <= 72);
+        loadPromise = Promise.all(
+          needed.map(async (s) => {
+            const resp = await fetch(`${sampleBase}${s.name}.mp3`);
+            const arr = await resp.arrayBuffer();
+            if (audioCtx) {
+              const decoded = await audioCtx.decodeAudioData(arr);
+              buffers.set(s.name, decoded);
+            }
+          }),
+        )
+          .then(() => {
+            if (statusEl) {
+              statusEl.textContent = isEn
+                ? 'Salamander Grand Piano ready'
+                : '三角钢琴实录采样已就绪';
+            }
+          })
+          .catch(() => {
+            if (statusEl) {
+              statusEl.textContent = isEn ? 'Audio load failed' : '音频加载失败';
+            }
+          });
+      }
+      return loadPromise;
+    }
+
+    function clearPlaybackVisuals() {
+      noteEls.forEach((el) => {
+        el.classList.remove('is-active', 'is-past');
+      });
+      playhead?.classList.remove('is-visible');
+    }
+
+    function stopAll() {
+      isPlaying = false;
+      timers.forEach((id) => window.clearTimeout(id));
+      timers = [];
+      cancelAnimationFrame(animRaf);
+      activeNodes.forEach((n) => {
+        try {
+          if ('stop' in n && typeof (n as AudioScheduledSourceNode).stop === 'function') {
+            (n as AudioScheduledSourceNode).stop();
+          }
+          n.disconnect();
+        } catch {}
+      });
+      activeNodes = [];
+      clearPlaybackVisuals();
+      passBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      if (playSeqBtn) {
+        playSeqBtn.textContent = isEn ? '▶ Play all 4 passes' : '▶ 完整听完四遍';
+      }
+      if (playTimbreBtn) {
+        playTimbreBtn.textContent = isEn ? '▶ Play orchestration' : '▶ 试听当前配器';
+      }
+    }
+
+    function setVisual(mode: 'mono' | 'soloA' | 'split' | 'timbre', heading: string) {
+      if (plate) {
+        plate.dataset.visual = mode;
+        plate.dataset.orchView = activeOrch;
+      }
+      if (headingEl) headingEl.textContent = heading;
+    }
+
+    function triggerPiano(midi: number, when: number, duration: number, gainLevel = 0.56) {
+      if (!audioCtx) return;
+      const sample = nearestSample(midi);
+      const buf = buffers.get(sample.name);
+      if (!buf) return;
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = Math.pow(2, (midi - sample.midi) / 12);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.linearRampToValueAtTime(gainLevel, when + 0.008);
+      gain.gain.setValueAtTime(gainLevel, when + Math.max(0.05, duration - 0.12));
+      gain.gain.exponentialRampToValueAtTime(0.0008, when + duration + 0.55);
+
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(when);
+      src.stop(when + duration + 0.6);
+      activeNodes.push(src, gain);
+    }
+
+    function triggerSynth(midi: number, when: number, duration: number, gainLevel = 0.24) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(midiToFreq(midi), when);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1650, when);
+      filter.frequency.exponentialRampToValueAtTime(520, when + duration);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.linearRampToValueAtTime(gainLevel, when + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, when + duration + 0.08);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(when);
+      osc.stop(when + duration + 0.12);
+      activeNodes.push(osc, filter, gain);
+    }
+
+    function timbreFor(ev: NoteEvent, orch: 'mixed' | 'aligned'): 'piano' | 'synth' {
+      if (orch === 'aligned') return ev.voice === 'A' ? 'piano' : 'synth';
+      const pairIdx = Math.floor(ev.step / 2);
+      const isEvenPair = pairIdx % 2 === 0;
+      if (ev.voice === 'A') return isEvenPair ? 'piano' : 'synth';
+      return isEvenPair ? 'synth' : 'piano';
+    }
+
+    function schedulePass(passNum: 1 | 2 | 3 | 4, startTime: number) {
+      const soloA = passNum === 2;
+      INTERLEAVED.forEach((ev) => {
+        if (soloA && ev.voice !== 'A') return;
+        const t = startTime + ev.step * STEP_SEC;
+        const dur = soloA ? STEP_SEC * 2.1 : STEP_SEC * 1.65;
+        triggerPiano(ev.midi, t, dur, 0.56);
+      });
+    }
+
+    function scheduleTimbrePass(orch: 'mixed' | 'aligned', startTime: number) {
+      INTERLEAVED.forEach((ev) => {
+        const t = startTime + ev.step * STEP_SEC;
+        const kind = timbreFor(ev, orch);
+        if (kind === 'piano') {
+          triggerPiano(ev.midi, t, STEP_SEC * 1.55, 0.54);
+        } else {
+          triggerSynth(ev.midi, t, STEP_SEC * 1.05, 0.23);
+        }
+      });
+    }
+
+    function startVisualLoop(soloA: boolean) {
+      cancelAnimationFrame(animRaf);
+      const musicDur = INTERLEAVED.length * STEP_SEC;
+
+      function tick() {
+        if (!isPlaying || !audioCtx) return;
+        const elapsed = audioCtx.currentTime - playStartTime;
+        if (elapsed >= 0 && elapsed <= musicDur) {
+          const frac = elapsed / musicDur;
+          const x = PAD_L + frac * PLOT_W;
+          if (playhead) {
+            playhead.setAttribute('x1', x.toFixed(1));
+            playhead.setAttribute('x2', x.toFixed(1));
+            playhead.classList.add('is-visible');
+          }
+          const step = Math.floor(elapsed / STEP_SEC);
+          noteEls.forEach((el) => {
+            const s = Number(el.dataset.noteStep);
+            const isB = el.dataset.voice === 'B';
+            const isNow = s === step && !(soloA && isB);
+            el.classList.toggle('is-active', isNow);
+            el.classList.toggle('is-past', s < step);
+          });
+        } else {
+          clearPlaybackVisuals();
+        }
+        if (elapsed < PASS_TOTAL_SEC + 0.2) {
+          animRaf = requestAnimationFrame(tick);
+        }
+      }
+      animRaf = requestAnimationFrame(tick);
+    }
+
+    function passHeading(passNum: 1 | 2 | 3 | 4): string {
+      if (isEn) {
+        return {
+          1: 'Pass 1 · Two voices interleaved in C4–A4',
+          2: 'Pass 2 · Melody A alone',
+          3: 'Pass 3 · Exact same audio as Pass 1',
+          4: 'Pass 4 · Same audio, voices separated visually',
+        }[passNum];
+      }
+      return {
+        1: '第一遍 · 两个声部在重叠音域交织演奏',
+        2: '第二遍 · 单独听其中一条旋律',
+        3: '第三遍 · 与第一遍完全相同的音乐',
+        4: '第四遍 · 音频不变，视觉上分离两个声部',
+      }[passNum];
+    }
+
+    async function runSinglePass(passNum: 1 | 2 | 3 | 4) {
+      stopAll();
+      await ensureAudio();
+      if (!audioCtx) return;
+
+      isPlaying = true;
+      const mode = passNum === 2 ? 'soloA' : passNum === 4 ? 'split' : 'mono';
+      const title = passHeading(passNum);
+      setVisual(mode, title);
+      passBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pass) === passNum)));
+
+      const t0 = audioCtx.currentTime + 0.06;
+      playStartTime = t0;
+      schedulePass(passNum, t0);
+      startVisualLoop(passNum === 2);
+
+      timers.push(window.setTimeout(() => stopAll(), (PASS_TOTAL_SEC + 0.15) * 1000));
+    }
+
+    async function runFullSequence() {
+      if (isPlaying) {
+        stopAll();
+        return;
+      }
+      await ensureAudio();
+      if (!audioCtx) return;
+
+      isPlaying = true;
+      if (playSeqBtn) playSeqBtn.textContent = isEn ? '■ Stop' : '■ 停止';
+
+      const tBase = audioCtx.currentTime + 0.08;
+      const passes: Array<1 | 2 | 3 | 4> = [1, 2, 3, 4];
+
+      passes.forEach((p, idx) => {
+        const startT = tBase + idx * PASS_TOTAL_SEC;
+        schedulePass(p, startT);
+
+        const delayMs = Math.max(0, (startT - audioCtx!.currentTime) * 1000);
+        timers.push(
+          window.setTimeout(() => {
+            if (!isPlaying) return;
+            const mode = p === 2 ? 'soloA' : p === 4 ? 'split' : 'mono';
+            const title = passHeading(p);
+            setVisual(mode, title);
+            passBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pass) === p)));
+            playStartTime = startT;
+            startVisualLoop(p === 2);
+          }, delayMs),
+        );
+      });
+
+      timers.push(window.setTimeout(() => stopAll(), (passes.length * PASS_TOTAL_SEC + 0.2) * 1000));
+    }
+
+    async function runTimbrePlayback() {
+      if (isPlaying) {
+        stopAll();
+        return;
+      }
+      await ensureAudio();
+      if (!audioCtx) return;
+
+      isPlaying = true;
+      const heading =
+        activeOrch === 'mixed'
+          ? isEn
+            ? 'Mixed orchestration · I(V; T) = 0 bit'
+            : '配器一 · 交错音色 · I(V; T) = 0 bit'
+          : isEn
+            ? 'By-voice orchestration · I(V; T) = 1 bit'
+            : '配器二 · 按声部分配 · I(V; T) = 1 bit';
+      setVisual('timbre', heading);
+
+      if (playTimbreBtn) playTimbreBtn.textContent = isEn ? '■ Stop' : '■ 停止';
+
+      const t0 = audioCtx.currentTime + 0.06;
+      playStartTime = t0;
+      scheduleTimbrePass(activeOrch, t0);
+      startVisualLoop(false);
+
+      timers.push(window.setTimeout(() => stopAll(), (PASS_TOTAL_SEC + 0.1) * 1000));
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.tab === 'timbre' ? 'timbre' : 'listen';
+        if (next === activeTab) return;
+        stopAll();
+        activeTab = next;
+        tabBtns.forEach((b) => {
+          const active = b.dataset.tab === activeTab;
+          b.setAttribute('aria-pressed', String(active));
+          b.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('is-hidden', p.dataset.panel !== activeTab);
+        });
+        if (activeTab === 'timbre') {
+          setVisual(
+            'timbre',
+            activeOrch === 'mixed'
+              ? isEn
+                ? 'Mixed orchestration · I(V; T) = 0 bit'
+                : '配器一 · 交错音色 · I(V; T) = 0 bit'
+              : isEn
+                ? 'By-voice orchestration · I(V; T) = 1 bit'
+                : '配器二 · 按声部分配 · I(V; T) = 1 bit',
+          );
+        } else {
+          setVisual(
+            'mono',
+            isEn ? 'Two interleaved voices in the same register' : '双声部同音域交织 · 待播放',
+          );
+        }
+      });
+    });
+
+    playSeqBtn?.addEventListener('click', runFullSequence);
+    passBtns.forEach((btn) => {
+      btn.addEventListener('click', () => runSinglePass(Number(btn.dataset.pass) as 1 | 2 | 3 | 4));
+    });
+    playTimbreBtn?.addEventListener('click', runTimbrePlayback);
+    orchBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeOrch = btn.dataset.orch === 'aligned' ? 'aligned' : 'mixed';
+        orchBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.orch === activeOrch)));
+        orchRows.forEach((r) => r.classList.toggle('is-dim', r.dataset.orchRow !== activeOrch));
+        setVisual(
+          'timbre',
+          activeOrch === 'mixed'
+            ? isEn
+              ? 'Mixed orchestration · I(V; T) = 0 bit'
+              : '配器一 · 交错音色 · I(V; T) = 0 bit'
+            : isEn
+              ? 'By-voice orchestration · I(V; T) = 1 bit'
+              : '配器二 · 按声部分配 · I(V; T) = 1 bit',
+        );
+        if (isPlaying) {
+          stopAll();
+          runTimbrePlayback();
+        }
+      });
+    });
+  });
+</script>

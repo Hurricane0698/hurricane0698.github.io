@@ -1,0 +1,101 @@
+---
+/**
+ * Quiet Cinema Plate:
+ * Embeds a short film inside the monograph with zero clutter or caption.
+ * Features a subtle translucent centered play veil over the poster frame;
+ * clicking plays with sound and reveals minimal native controls, then returns
+ * gracefully to a replay veil when finished.
+ */
+import '../styles/interactive.css';
+import { withBase } from '../consts';
+
+interface Props {
+  src: string;
+  poster?: string;
+  ariaLabel?: string;
+  lang?: 'zh-CN' | 'en';
+}
+
+const {
+  src,
+  poster,
+  ariaLabel,
+  lang = 'zh-CN',
+} = Astro.props;
+
+const isEn = lang === 'en';
+const resolvedSrc = withBase(src);
+const resolvedPoster = poster ? withBase(poster) : undefined;
+const label = ariaLabel ?? (isEn ? 'Short film' : '短片');
+---
+
+<figure class="video-plate l-body-outset" data-video-plate data-lang={lang}>
+  <div class="video-plate__frame">
+    <video
+      class="video-plate__video"
+      src={resolvedSrc}
+      poster={resolvedPoster}
+      preload="metadata"
+      playsinline
+      aria-label={label}
+      data-role="video"
+    ></video>
+
+    <button
+      type="button"
+      class="video-plate__veil"
+      data-role="veil"
+      aria-label={isEn ? 'Play short film with sound' : '有声播放短片'}
+    >
+      <span class="video-plate__play" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+          <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+        </svg>
+      </span>
+    </button>
+
+    {
+      resolvedPoster && (
+        <img
+          class="video-plate__print-still"
+          src={resolvedPoster}
+          alt={label}
+          loading="lazy"
+        />
+      )
+    }
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video-plate]').forEach((root) => {
+    const video = root.querySelector<HTMLVideoElement>('[data-role="video"]');
+    const veil = root.querySelector<HTMLButtonElement>('[data-role="veil"]');
+    if (!video || !veil) return;
+
+    function startPlayback() {
+      if (!video || !veil) return;
+      video.controls = true;
+      veil.classList.add('is-hidden');
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          veil.classList.remove('is-hidden');
+        });
+      }
+    }
+
+    veil.addEventListener('click', startPlayback);
+
+    video.addEventListener('play', () => {
+      veil.classList.add('is-hidden');
+      video.controls = true;
+    });
+
+    video.addEventListener('ended', () => {
+      video.currentTime = 0;
+      video.controls = false;
+      veil.classList.remove('is-hidden');
+    });
+  });
+</script>
