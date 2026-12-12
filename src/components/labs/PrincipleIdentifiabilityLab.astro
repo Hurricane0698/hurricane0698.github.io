@@ -108,11 +108,11 @@ const noAct = isEn ? 'Refrain' : '不执行';
     {
       isEn ? (
         <>
-          <strong>Interactive Figure {number}.</strong> Click the left column to toggle which scenarios appear in training. Try adding just one conflict row first—how many candidate rules still agree completely with training?
+          <strong>Interactive Figure {number}.</strong> Toggle which scenarios appear in training, adding conflict rows (0, 1) and (1, 0) one by one to see how the set of consistent candidate rules narrows.
         </>
       ) : (
         <>
-          <strong>交互图 {number}.</strong> 点击左侧切换哪些情境出现在训练集中。先试着只加入一行冲突情境，看看还剩几条候选规则与训练完全一致。
+          <strong>交互图 {number}.</strong> 点击左侧切换各情境是否出现在训练集中，依次加入 (0, 1) 与 (1, 0) 两行冲突情境，观察与训练一致的候选规则如何逐步缩小。
         </>
       )
     }

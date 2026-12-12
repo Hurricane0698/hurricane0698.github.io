@@ -73,11 +73,11 @@ const isEn = lang === 'en';
     {
       isEn ? (
         <>
-          <strong>Interactive Figure {number}.</strong> Fix the window at k = 1 and switch between (A, B, A) and (B, A, A) to compare total code length; then invert the question—what is the smallest window k each sequence needs to reach 2 bits?
+          <strong>Interactive Figure {number}.</strong> Switch between (A, B, A) and (B, A, A) and toggle k = 1, 2 to inspect total code length under each window—and the smallest window each sequence needs to reach 2 bits.
         </>
       ) : (
         <>
-          <strong>交互图 {number}.</strong> 先固定可见前项 k = 1，切换 (A, B, A) 与 (B, A, A) 看总编码长度如何变化；再反过来，试试看要让两条序列都达到 2 bits，各自最少需要多大的窗口 k。
+          <strong>交互图 {number}.</strong> 切换 (A, B, A) 与 (B, A, A) 以及可见前项 k = 1, 2，观察不同窗口下的总编码长度，以及达到 2 bits 各自所需的最小窗口。
         </>
       )
     }
