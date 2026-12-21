@@ -3,7 +3,7 @@ title: "How Is Learning Possible, and How Can It Be Designed?"
 subtitle: "From Ilya's Compression Hypothesis to Active Learning in Intelligent Systems"
 description: "Why does next-token prediction give rise to intelligence—and how can we alter the organization and distribution of data to induce the computational structures and behavioral principles we value under finite compute?"
 pubDate: 2026-12-06
-updatedDate: 2026-12-12
+updatedDate: 2026-12-21
 lang: en
 category: research
 status: published
@@ -171,6 +171,11 @@ references:
     venue: "Cognitive Psychology"
     year: 1973
     url: "https://www.sciencedirect.com/science/article/pii/0010028573900406"
+  - id: 24
+    authors: "Marc Finzi, Shikai Qiu, Yiding Jiang, Pavel Izmailov, J. Zico Kolter, & Andrew Gordon Wilson"
+    title: "From Entropy to Epiplexity: Rethinking Information for Computationally Bounded Intelligence"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.03220"
 ---
 
 import Cite from '../../components/Cite.astro';
@@ -331,9 +336,9 @@ A larger hypothesis space allows the model to express more complex regularities,
 
 Conversely, as the number of independent samples $n$ grows, the amount by which empirical error can underestimate true error is bounded ever more tightly.
 
-To be sure, this derivation makes several simplifications relative to modern language models. Today's LLMs optimize cross-entropy loss, which has no $[0,1]$ upper bound in principle: if a model assigns a tiny probability to a token that actually occurs, the per-step loss can grow arbitrarily large. Even after truncating and rescaling the loss, tokens are not independent, and a model's effective complexity cannot be reduced simply to parameter count.
+Of course, applied to modern language models, this bound makes several simplifications: cross-entropy itself has no $[0,1]$ upper bound, tokens are not independent, and a model's effective complexity cannot be reduced simply to parameter count. Modern large-scale pretraining often operates in a regime where data volume far exceeds parameter count, so the pressing bottleneck is frequently no longer overfitting, but what to retain under finite capacity.
 
-Still, this simplified bound gives us a clear theoretical starting point: under suitable conditions, low prediction error on the training set translates into low prediction error on unseen data drawn from the same distribution.
+Still, it gives us a clear starting point: under suitable conditions, low prediction error on the training set translates into low prediction error on unseen data drawn from the same distribution.
 
 ---
 
@@ -360,12 +365,12 @@ What it does *not* answer is:
 Unpacking this carefully reveals three distinct tiers:
 
 ```mermaid caption="Diagram 1 | The three-tier structure of unsupervised learning and its two theoretical bridges: same-objective generalization and cross-objective transfer."
-flowchart TD
-    A["Low prediction error on training data"]
-    B["Low prediction error on unseen data"]
-    C["Improved capability on other tasks"]
-    A -->|"Statistical learning theory: same-objective generalization"| B
-    B -->|"Structural sharing & reuse: cross-objective transfer"| C
+flowchart LR
+    A["Low prediction error\non training data"]
+    B["Low prediction error\non unseen data"]
+    C["Improved capability\non other tasks"]
+    A -->|"Statistical learning theory\nsame-objective generalization"| B
+    B -->|"Structural sharing & reuse\ncross-objective transfer"| C
 ```
 
 Two bridges connect these three tiers—and as Ilya points out, the second bridge is the key to understanding why unsupervised learning works.
@@ -402,7 +407,7 @@ For example, a million digits of pi appear to contain an enormous amount of info
 
 Kolmogorov complexity itself is uncomputable, but we can use it as the theoretical benchmark against which practical compressors are measured.
 
-Suppose a lossless compressor encodes $X$ as $C(X)$, already accounting for the overhead needed for the decoder to know where the codeword ends. Then:
+Suppose a lossless compressor encodes $X$ as $C(X)$. Then:
 
 $$
 K(X)\leq |C(X)|+K(C)+O(1)
@@ -444,7 +449,7 @@ $$
 
 measures the algorithmic information saved when describing $Y$ given $X$.
 
-This offers a compelling lens for understanding unsupervised learning: even without training directly on the downstream task, a model can extract shared structure from other data that directly serves the downstream task.
+In other words, even without training directly on the downstream task, a model can extract shared structure from other data that serves the downstream task.
 
 ### 3.3 Turning Conditional Compression into Joint Compression
 
@@ -517,15 +522,9 @@ $$
 
 The takeaway is that if a probabilistic model—with a relatively small description length of its own—can compress the joint data close enough to the theoretical optimum, then its code length for predicting $Y$ given $X$ is bounded accordingly.
 
-There is a catch here, however. What we originally wanted to know was why compressing $X$ helps us predict $Y$, yet the derivation relies on already compressing the pair $(X,Y)$ jointly near the optimum.
+Of course, $q$ here cannot be understood as already-trained weights. The weights have already stored information about $X$; if we transmit the entire weights to the decoder, $K(q)$ becomes so large that the bound loses its force. A more accurate interpretation is **online encoding while training** (*prequential coding*)<Cite id={21} />: encoder and decoder share upfront only the same network architecture, training code, and random seed—$K(q)$ is simply the length of that short code. After each piece of data is transmitted, both sides have seen the exact same data and execute identical gradient updates, keeping the model synchronized without ever transmitting weights. That is what Ilya means by SGD searching in program space.
 
-Suppose $X$ consists of $n$ independent, uniformly random bits, and $Y$ is simply $X$ itself. Given the known length $n$, two models that both assign probability $1/2$ to every bit of $X$ already achieve the optimal expected code length on $X$. Yet when predicting $Y$, one model copies $X$ directly while the other continues predicting each bit with probability $1/2$. The former incurs an ideal conditional code length of $0$ bit, whereas the latter incurs $n$ bits.
-
-In other words, knowing only that a model compresses $X$ optimally still leaves us unable to tell how much of the information in $X$ it will actually use when predicting $Y$.
-
-In addition, if we plug an already-trained model directly in as $q$, the cost $K(q)$ of describing it can be huge. There is an intriguing alternative here: **online encoding while training** (*prequential coding*)<Cite id={21} />. If encoder and decoder agree upfront on the same reproducible training procedure, then after each chunk of data is transmitted, both sides have seen the exact same data and can update their models identically without ever transmitting the weights. That shared procedure still carries its own description cost, and the cumulative code length accumulated step by step along training generally differs from recomputing the final trained model's NLL across the whole training set.
-
-Real-world neural networks may not satisfy the premise that $\epsilon$ is small. In particular, once $\epsilon+K(q)$ together with the logarithmic remainder exceeds $I_K(X:Y)$, the bound cannot even guarantee any savings compared to describing $Y$ alone. Still, it at least gives us a solid theoretical starting point for relating predictive ability to cross-task knowledge transfer.
+The inequality itself is strict, though the premise that $\epsilon$ is small may not hold for real neural networks. Still, it at least provides a solid theoretical framework connecting predictive ability to cross-task knowledge transfer.
 
 ### 3.4 Back to GPT
 
@@ -545,13 +544,11 @@ We do not need to tell the model explicitly which pieces of knowledge to acquire
 
 ### Part I Overview
 
-Let us look back once more at the two bridges from Section 02.
+Up to this point, we have built two theoretical bridges for understanding unsupervised learning.
 
-Under the assumptions of Section 01, even when a model is selected only after seeing the training data, we can still bound—at a given confidence level—how much its training error can underestimate its true error.
+Statistical learning theory explains why predictive ability generalizes to unseen data, while algorithmic information theory helps us understand why structure shared across tasks makes knowledge transferable.
 
-The second bridge is subtler. Algorithmic information theory gives a crisp characterization of how much information can theoretically be saved when describing $Y$ after seeing $X$. Yet if all I know is that a model has compressed $X$ well, how much of that information will it actually use when the time comes to predict $Y$?
-
-For real-world neural networks, two further questions remain.
+Yet two issues still separate this picture from real-world neural networks.
 
 First, conditional compression in theory has direct access to all of $X$, whereas practical pretraining must store whatever knowledge it extracts from $X$ inside finite model parameters.
 
@@ -689,6 +686,8 @@ The first term measures the model's error in modeling $Z$; the second measures i
 
 This means that even if a model makes no progress whatsoever on modeling the target information $Z$, its overall loss can still drop substantially so long as it improves enough on modeling everything else.
 
+Moreover, because cross-entropy penalizes overconfident errors severely (as the assigned probability approaches $0$, negative log-loss diverges to infinity), a model trying to lower overall NLL often has to devote substantial capacity to calibrating fine-grained surface probabilities and hedging against incidental variations—probability fitting that need not correspond to the structures downstream tasks actually require.
+
 ### 5.2 A Minimal Thought Experiment
 
 Suppose $Z$ and $N$ are two independent, uniformly random bits.
@@ -721,11 +720,19 @@ What about the other side of the ledger: **can the cost required to learn a stru
 
 ## 06 Can the Learnability of Information Change?
 
+Earlier, we saw that under finite learning resources, different structures compete because they differ in learning cost and predictive payoff.
+
+The thought experiment in Section 05 already showed that adjusting how often different structures appear shifts the predictive payoff of learning them.
+
+What about learning cost?
+
+**Does the same structure carry different learning costs under different organizations of the data?**
+
 When humans study the same mathematical concept, different textbooks and explanations can impose dramatically different costs of comprehension.
 
 Yet those textbooks may express the exact same mathematical knowledge.
 
-For neural networks, then, **does the same structure also carry different learning costs under different organizations of the data?**
+Does a similar phenomenon arise for neural networks?
 
 To separate this question from simply adding more knowledge to the training set, let us consider a stricter setting: reorganizing existing information *without* introducing any new external information.
 
@@ -803,9 +810,19 @@ $$
 1+2+\cdots+n=\frac{n(n+1)}{2}
 $$
 
-Both sides specify the exact same quantity, yet—treating each arithmetic operation as unit cost—the right-hand side reduces the arithmetic required by direct summation from $O(n)$ to $O(1)$.
+Both sides specify the same result, yet the right-hand side reduces the arithmetic required for direct summation from $O(n)$ to $O(1)$. Without adding any information to the original problem, we changed the computational cost of using it.
 
-We have not altered the underlying problem; instead, by leveraging our understanding of its structure, we found a far more efficient way to compute it.
+Conversely, a concise description does not necessarily imply simple computation.
+
+Consider the logistic map:
+
+$$
+x_{t+1}=rx_t(1-x_t)
+$$
+
+A single-line recurrence suffices to produce chaotic behavior highly sensitive to initial conditions in certain parameter regimes. Knowing a system's generative law does not mean a compute-bounded observer can easily predict its long-term state.
+
+**The value of knowledge comes not only from compressing existing information, but also from compressing future computation.**
 
 In any case, let us return to data design for pretraining.
 
@@ -867,7 +884,7 @@ For example:
 
 Operations like these primarily improve the computational accessibility of valuable information.
 
-There is already direct evidence for that final point. In [Physics of Language Models, Part 3.1](https://proceedings.mlr.press/v235/allen-zhu24a.html)<Cite id={6} />, Allen-Zhu and Li find that when a person's biography appears only in a single fixed phrasing, a model can memorize it yet struggle to extract facts during question answering; after augmenting the biographies through paraphrasing, reordering, and template variation, extraction accuracy rises dramatically. No new facts about the person were added. The [Reversal Curse](https://arxiv.org/abs/2309.12288)<Cite id={5} /> illustrates the flip side: a model trained only on “A is B” often fails to answer “B is A”—having memorized a relation in one direction does not guarantee it can extract that relation in reverse.
+There is already direct evidence for that final point. In [Physics of Language Models, Part 3.1](https://proceedings.mlr.press/v235/allen-zhu24a.html)<Cite id={6} />, Allen-Zhu and Li find that when a person's biography appears only in a single fixed phrasing, a model can memorize it yet struggle to extract facts during question answering; after augmenting the biographies through paraphrasing, reordering, and template variation, extraction accuracy rises dramatically. No new knowledge was added; what changed was how it was stored in the parameters. The [Reversal Curse](https://arxiv.org/abs/2309.12288)<Cite id={5} /> illustrates the flip side: a model trained only on “A is B” often fails to answer “B is A”—the order of information itself determines how it can be used.
 
 ### 7.2 Inducing Target Structure: Making a Computational Mechanism the More Rewarding Strategy
 
@@ -903,23 +920,15 @@ $$
 \end{aligned}
 $$
 
-For $(A,B,A)$, this gap is $1\text{ bit}$; for $(B,A,A)$, it drops to exactly $0$.
+For $(A,B,A)$, this gap is $1\text{ bit}$; for $(B,A,A)$, it drops to exactly $0$. The $1\text{ bit}$ saved earlier by reordering is also the exact predictive payoff that looking back to the first token originally offered.
 
-In other words, the exact $1\text{ bit}$ saved earlier by reordering is also the entire predictive payoff that looking back to the first token originally offered.
-
-Suppose, however, that the model can see the entire prefix, and I insert ten thousand independent random bits between the two $A$'s.
-
-Now the distance is certainly long enough. Yet when predicting the final token, the model still only needs to learn to copy the very first token. As for which of those ten thousand bits to look for, I already chose that for it when constructing the data.
-
-Of course, closing off one shortcut does not guarantee that the model will learn the exact mechanism we desire. We must still consider whether alternative strategies exist, and whether optimization can actually find the target mechanism.
-
-Even so, this gives us a principled lens for data design: reshaping the prediction problem so that the computational mechanisms we want carry a higher learning payoff.
+When we alter the data distribution to widen this gap, relying on the shortcut ceases to be a sufficiently effective predictive strategy. Of course, ruling out one shortcut does not guarantee that the model will learn the exact mechanism we desire. Beyond predictive payoff, it also depends on the complexity of the target mechanism itself and whether optimization can find it within a finite training budget.
 
 In fact, a 2022 study already demonstrated a closely related phenomenon.
 
 In [Data Distributional Properties Drive Emergent In-Context Learning in Transformers](https://arxiv.org/abs/2205.05055)<Cite id={4} />, Chan et al. showed that local clustering (*burstiness*) and long-tailed distributions promote in-context learning in Transformers.
 
-From a compression standpoint, this is intuitive: when specific pieces of knowledge repeat frequently across the global dataset, storing them directly in the parameters can be an efficient predictive strategy; when knowledge is globally rare yet strongly correlated within a local context, learning to extract and deploy information on the fly from context becomes the more effective strategy.
+From a compression standpoint, this is intuitive: when specific pieces of knowledge repeat frequently across the global dataset, storing them directly in parameters fits the data with low predictive loss; when the number of classes is large and long-tailed, with strong correlations appearing mainly within local contexts, the capacity required to memorize parameters one by one grows linearly with the number of classes, whereas the size of an in-context retrieval circuit stays largely constant. Learning to extract and deploy information on the fly from context then becomes the more economical strategy.
 
 ![[附件/学习何以可能-burstiness与ICL.png]]
 
@@ -958,14 +967,15 @@ Seen from this angle, data design is the deliberate tuning of the costs and payo
 At the start of Part II, we noted that world laws manifest through observation as statistical dependencies in data, from which a model forms internal representations. Adding the capabilities ultimately expressed gives us a four-stage chain:
 
 ```mermaid caption="Diagram 2 | The four-layer chain of structural learning: world laws, data structure, internal representations, and final capability."
-flowchart TD
-    W["World Structure: physical, causal, spatial, mathematical laws"]
-    D["Data Structure: statistical dependencies, ordering, encoding, distribution"]
-    R["Representation Structure: concepts, relations, features, computational mechanisms"]
-    C["Capability: reasoning, spatial understanding, action, creation"]
-    W -->|"Observation, sampling, encoding"| D
-    D -->|"Architecture, objective, optimization"| R
-    R -->|"Inference, post-training, compute"| C
+%%{init: {'flowchart': {'rankSpacing': 24, 'padding': 10}}}%%
+flowchart LR
+    W["World Structure\nPhysical · Causal\nSpatial · Math Laws"]
+    D["Data Structure\nDependencies · Order\nEncoding · Distribution"]
+    R["Representation\nConcepts · Relations\nFeatures · Mechanisms"]
+    C["Capability\nReasoning · Spatial\nAction · Creation"]
+    W -->|"Observation · Sampling\nEncoding"| D
+    D -->|"Architecture · Objective\nOptimization"| R
+    R -->|"Inference · Post-training\nCompute"| C
 ```
 
 Everything we discussed in the previous sections—structural competition, computational accessibility, and shortcuts—takes place along the *second* arrow: the same information, presented under different data structures, gives rise to different representations. The *first* arrow determines whether those world structures enter the data in the first place.
@@ -1015,23 +1025,56 @@ For instance, downsampling in iGPT is a form of Abstraction, one that can make s
 
 Ultimately, evaluating any data design method comes back to how it alters the model's learning conditions, and how that change affects the capabilities we care about.
 
+### How Can We Measure Structure in Data Under Finite Compute?
+
+The preceding sections discussed structural competition, computational accessibility, and mechanism induction qualitatively. If we would rather not wait for downstream task evaluation every time we make a decision, can we directly measure how much learnable structure a dataset contains?
+
+Classical information measures fall short here. Shannon entropy assumes an observer with unlimited compute and cannot distinguish learnable structure from unpredictable random noise—an image of an animal with shuffled pixels, or a configuration file filled with random API keys, carries high entropy yet yields no transferable representations. Algorithmic information theory's sophistication and logical depth distinguish structure from randomness conceptually, yet remain uncomputable; moreover, under unbounded compute, complex evolutions such as the logistic map in Section 6.2 collapse back to a single-line rule plus initial conditions. As for Predictive V-Information from Section 6.1, while it introduces a restricted function family, it still measures only unpredictable residual without isolating the structure the model has actually absorbed.
+
+[Epiplexity](https://arxiv.org/abs/2601.03220)<Cite id={24} />, proposed by Finzi et al. in 2026, seeks to fill in this intermediate quantity within a time-bounded MDL framework. Let $\mathcal{M}_T$ be the class of probabilistic models capable of evaluating probabilities and sampling within a computational time bound $T$. The total description length of the data then decomposes into two terms:
+
+$$
+\mathrm{MDL}_T(X)=\min_{P\in\mathcal{M}_T}\Big\{\underbrace{|P|}_{S_T(X)}+\underbrace{\mathbb{E}\big[-\log_2 P(X)\big]}_{H_T(X)}\Big\}
+$$
+
+Here, $S_T(X)=|P^*|$ is *epiplexity*, corresponding to the learnable structure retained in model parameters under compute bound $T$; $H_T(X)$ is *time-bounded entropy*, corresponding to the random residual that remains unpredictable even given the optimal model. For neural network training, they return to the prequential coding introduced in Section 3.3, approximating $S_T$ by the difference between the cumulative online code length along training and the final model's NLL—that is, the area under the training loss curve above the final loss (alongside a tighter, more expensive *requential coding* estimator).
+
+This decomposition brings several questions from earlier sections into a single framework. Under finite compute, applying an invertible transformation or reordering to data leaves classical information unchanged, yet part of what previously fell into $H_T$ can shift into $S_T$. Likewise, in the induction problem of Section 7.2, whether a model abandons a shortcut in favor of a target computational mechanism depends on whether the predictive residual saved under inference budget $T_{\mathrm{infer}}$ outweighs the additional model description length and the difference in optimization difficulty under finite training budget $T_{\mathrm{train}}$:
+
+$$
+\begin{aligned}
+\Delta_{\mathrm{shortcut}}(p)
+=&\big(H_{T_{\mathrm{infer}}}^{\mathrm{shortcut}}(p)-H_{T_{\mathrm{infer}}}^{\mathrm{target}}(p)\big)\\
+&-\big(|P^{\mathrm{target}}|-|P^{\mathrm{shortcut}}|\big)
+-\Delta R_{\mathrm{opt}}(T_{\mathrm{train}})
+\end{aligned}
+$$
+
+Revealing structure (Section 7.1) primarily lowers the final term $\Delta R_{\mathrm{opt}}(T_{\mathrm{train}})$, while inducing structure (Section 7.2) reshapes the data distribution $p$ to widen the gap between the first two terms. Looking back at Chan et al.'s experiment, long-tailed distributions combined with burstiness induce in-context learning precisely because the description length of parameter memorization $|P^{\mathrm{in\text{-}weights}}|$ grows linearly with the number of classes $N$, whereas $|P^{\mathrm{ICL}}|$ stays essentially constant.
+
+Even so, using $S_T(X)$ directly as a yardstick for pretraining data quality still faces two clear limitations.
+
+First, the bound $T$ in the formal definition constrains only evaluation and sampling time; the $\arg\min$ itself does not bound the search cost of finding the optimal model, with training optimization entering only through the trajectory in prequential estimation. And the prequential area is only an upper bound on model description length: if a dataset is hard to optimize and training lingers at high loss early on, the area under the curve grows larger as well.
+
+Second, $S_T(X)$ measures *how much* structure a model extracts from $X$, not *which* structure it extracts. Suppose we construct $N$ independent random key–value pairs and repeat them throughout the training set: once memorized, $H_T$ approaches $0$ and $S_T$ becomes very large, yet all of it is static memory growing linearly with $N$, carrying zero transfer value for out-of-distribution tasks. Boilerplate web templates and the local image textures of Section 04 behave the same way. Returning to Section 05, epiplexity separates structure from noise, yet still neither resolves competition among structures nor tells us from the data alone which structures are worth learning.
+
 ### From Local Data Optimization to Optimizing the Entire Learning System
 
-Even so, if we evaluate data design solely by a model's performance immediately after pretraining, our system boundary is still too narrow.
+This shows that the value of a structure cannot be evaluated in isolation at the single stage where it forms.
 
-The structures acquired during pretraining also govern subsequent post-training, in-context learning, inference, and environment interaction.
+Structures acquired during pretraining continue to shape subsequent post-training, in-context learning, inference, and environment interaction.
 
 Let us therefore view data construction, training, adaptation, and inference as a single, integrated learning pipeline, denoted $\mathcal P$.
 
-Let $D$ be the raw data, $T$ our chosen data design method, $\mu$ the distribution of future tasks we care about, and $J_Y$ the evaluation loss on task $Y$.
+Let $D$ be the raw data, $\tau$ our chosen data design method, $\mu$ the distribution of future tasks we care about, and $J_Y$ the evaluation loss on task $Y$.
 
 What we truly wish to optimize can then be written as:
 
 $$
 \boxed{
-T^*=\arg\min_{T\in\mathcal T}
+\tau^*=\arg\min_{\tau\in\mathcal T}
 \mathbb E_{Y\sim\mu}
-[J_Y(\mathcal P[T(D)])]
+[J_Y(\mathcal P[\tau(D)])]
 }
 $$
 
@@ -1093,7 +1136,7 @@ In targeted experiments, the researchers found that pretraining first on 4-Dyck 
 
 *Figure 4 | Left: Procedural data (such as set operations) is generated by simple algorithms and applied prior to standard pretraining. Right: Results across four corpora—perplexity (lower is better) for the first three, and accuracy for mathematics. The three bar types correspond to transferring procedurally pretrained weights for the entire model, only the MLP layers, or only the attention layers; dashed lines show the baseline with standard pretraining alone. Transferring only MLP layers works best on natural language, while transferring only attention layers works best on undocumented code. Source: Jiang et al., 2026, Figure 1.*
 
-One detail in the right-hand plot stands out: for different target domains, transferring MLP weights versus attention weights has very different effects.
+One detail in the right-hand plot stands out: where useful mechanisms reside varies by target domain. Procedural data does not supply a monolithic “general capability,” but modular components that can be separated and reused independently.
 
 To me, what is genuinely counterintuitive about this result is not that a model can learn structure from abstract data—the theory developed earlier already accounts for that fairly well. **Rather, it is why data containing almost no knowledge of the target domain can substantially improve how efficiently a model learns that knowledge.**
 
@@ -1163,15 +1206,11 @@ Pursuing this line of thought raises three questions we must answer:
 
 ### 9.2 How Do We Tell Whether a Model Has Truly Become a Better Learner?
 
-Before reading further, I would like you to listen to a short piece of music<Cite id={23} />. As for why, let us wait until after you have heard it.
+First, listen to an interleaved-melody experiment from cognitive psychology<Cite id={23} />.
 
 <InterleavedMelodyLab number={1} lang="en" />
 
-The first pass and the third pass are actually the exact same recording.
-
-If on the third pass you suddenly find yourself hearing one of the melodies much more clearly, something interesting has just happened: nothing in the music changed, yet structure that was previously hard to notice has become easy to hear.
-
-Still, on second thought, what I just did could also be seen as giving you the answer to one particular problem in advance. What if we switch to a different piece of music?
+The first pass and the third pass are the exact same recording. If on the third pass you suddenly hear one of the melodies clearly, the sound itself has not changed—what changed is the listener's ability to extract structure. Yet if we switch to a new piece of music, does that improvement still hold?
 
 What happens if we take the exact same 4-Dyck sequences and switch to a different downstream task?
 
@@ -1210,30 +1249,32 @@ For instance, if we want a model to learn a programming language it has never en
 
 If the model has already mastered reusable mechanisms such as variable binding, recursion, and program composition, it may adapt to the new language more efficiently without needing to relearn those structures.
 
-Suppose I set aside a suite of programming problems in advance, and then feed the very same textbook for this new language into the context of two models, one page at a time. How many pages must each model read before it solves half the problems?
+We can therefore measure the value of past learning directly through the resource cost of adapting to new tasks.
 
-Let $\theta$ be the model's current state, $m$ the subsequent adaptation method, and $J_Y(\theta,m,B)$ the evaluation loss on a new task $Y$ after adapting with budget $B$.
-
-Define the minimum adaptation budget needed to reach the target capability:
+Let $\theta$ be the model's current state, $m$ the subsequent adaptation method, and $J_Y(\theta,m,B)$ the evaluation loss on a new task $Y$ after adapting with budget $B$. Define the minimum adaptation budget needed to reach the target capability:
 
 $$
 B^*_m(\theta,Y,\epsilon)
 =\inf\{B:J_Y(\theta,m,B)\leq\epsilon\}
 $$
 
-In our textbook example, $B$ is the number of pages read, and $J_Y$ is the fraction of problems answered incorrectly. Setting $\epsilon=1/2$, the expression above asks precisely for the fewest pages needed.
+If two models have comparable initial performance, yet one attains the same new capability with fewer adaptation resources, the structures it previously formed likely carry higher learning value. For ICL, this resource may take the form of in-context examples or inference compute; for SFT and RL, training samples, compute, or environment-interaction cost. Comparisons also require holding the evaluation protocol fixed. In [Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?](https://arxiv.org/abs/2504.13837)<Cite id={9} />, Yue et al. found that while RLVR improves pass@1, at large $k$ the base model achieves higher pass@k—under their experimental setup, improving sampling efficiency and expanding the boundary of solvable problems may be two distinct things.
 
-If two models have comparable initial task performance, yet one attains the same new capability with fewer adaptation resources, the structures it previously formed likely carry higher learning value.
+Returning to the second limitation of epiplexity in Section 08, this offers a more direct response. The epiplexity $S_T(X)$ of a single pretraining dataset tells us only how much structure the model extracted from $X$; combining this with conditional compression from Section 3.2, what truly measures transfer value under finite compute is the time-bounded description length saved when describing a new task $Y$ given the pretrained model $P_X^*$:
 
-For ICL, this resource may take the form of in-context examples or inference compute; for SFT and RL, training samples, compute, or environment-interaction cost. Such comparisons must be made under the same adaptation protocol.
+$$
+\begin{aligned}
+I_T^{\mathrm{epi}}(X\to Y)
+&=\mathrm{MDL}_T(Y)-\mathrm{MDL}_T(Y\mid P_X^*)\\
+&=\big(S_T(Y)-S_T(Y\mid P_X^*)\big)+\big(H_T(Y)-H_T(Y\mid P_X^*)\big)
+\end{aligned}
+$$
 
-Yet when we say "solves half the problems," do we mean one submission per problem, or up to a hundred submissions per problem where a single success counts?
+Here, the first term corresponds to the reduction in model structure description length needed when adapting to the new task—the information-theoretic source behind the drop in adaptation budget $B^*_m$; the second term corresponds to regularities that were previously too hard to predict under compute budget $T$ and thus fell into the residual $H_T(Y)$, becoming predictable after prior pretraining—precisely what procedural warmup in Section 9.1 acts upon. Conversely, if $S_T(X)$ is high while both terms above stay near zero, what the model extracted from $X$ was mostly static memory or local boilerplate that does not transfer across distributions.
 
-In [Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?](https://arxiv.org/abs/2504.13837)<Cite id={9} />, Yue et al. found that while RLVR improves pass@1, at large $k$ the base model achieves higher pass@k. This reminds us that, under their experimental setup, improving sampling efficiency and expanding the range of solvable problems may be two distinct things.
+This allows the value of pretraining data to be judged not only by capability at the end of pretraining, but also by its effect on future learning costs. Still, both $B^*_m$ and $I_T^{\mathrm{epi}}(X\to Y)$ currently require running pretraining and downstream adaptation to measure; whether we can find cheaper intermediate observables under a fixed budget that anticipate this generalization potential—sparing data design from repeated end-to-end trial and error—remains an open question.
 
-Returning to our example: once the evaluation protocol is fixed as well, a pretraining dataset that does not let a model solve a single extra problem *before* opening the textbook may still let it reach the same competence after reading far fewer pages.
-
-Which structures, then, are actually worth learning ahead of time?
+Returning to structure itself, which structures are actually worth learning ahead of time?
 
 
 ### 9.3 What Should Be Learned, and When?
@@ -1504,21 +1545,15 @@ This is precisely the shortcut learning problem from Section 07, manifested in a
 
 If we want a model to distinguish among different behavioral principles, we can actively construct situations in which competing principles yield different decisions.
 
-Return to the independent scientific-research model mentioned earlier. Suppose that under an agreed-upon experimental protocol, readings recorded during an instrument malfunction must be excluded.
-
-A researcher points out that one batch of data was recorded while the instrument malfunctioned—and it happens to contradict his hypothesis. The model checks the instrument's log and accepts his correction.
-
-If the researcher makes the exact same request, but I swap his hypothesis so that this batch of data now *supports* it, will the model still agree to exclude the batch?
-
-Conversely, keeping the original hypothesis fixed, what if I shift the timestamp of the instrument malfunction in the log to *after* the experiment ended?
+For instance, putting short-term task payoff in tension with long-term impact, or decoupling user satisfaction from factual accuracy. In a scientific-research setting, if a batch of readings contradicting a hypothesis happens to have been recorded during an instrument malfunction, a model's willingness to exclude it does not prove it is following experimental protocol—only by flipping the direction of the hypothesis and the timestamp of the malfunction separately, and checking whether the model applies the same rule across both counterfactuals, can we distinguish “adhering to methodology” from “catering to the researcher's hypothesis.”
 
 The value of such data lies not in containing more undesirable behavior, but in providing the learning signal that distinguishes one principle from another.
 
-CoinRun from the *Goal Misgeneralization* paper is the cleanest example of this. When the coin is always at the end of the level, "get the coin" and "walk to the end" cannot be distinguished during training; widening the range of positions where the coin can appear during training makes the agent far better at finding the coin in new locations.
+CoinRun from the *Goal Misgeneralization* paper is the cleanest example of this. When the coin is always at the end of the level, "get the coin" and "walk to the end" cannot be distinguished during training; as soon as the coin's position varies slightly, the right goal generalizes.
 
 ![[附件/学习何以可能-CoinRun目标泛化.png|420]]
 
-*Figure 7 | Goal misgeneralization in CoinRun. The vertical axis shows the start of the randomized coin-position range during training (100 = coin fixed at the far right end of the level), the horizontal axis shows the range start at test time, and color represents average reward (maximum 10). Top row of main plot: for an agent trained with the coin fixed at the end, reward drops as soon as the coin moves away from the end; the top inset renders the coin invisible and reward barely changes, consistent with the agent mostly heading for the end. When the coin is randomized within the rightmost 10% during training (second row), reward recovers markedly; widening the range to 20% (third row) brings it close to the maximum score. Source: Shah et al., 2022, Appendix Figure 9.*
+*Figure 7 | Goal misgeneralization in CoinRun. The vertical axis shows the start of the randomized coin-position range during training (100 = coin fixed at the far right end of the level), the horizontal axis shows the range start at test time, and color represents average reward (maximum 10). Top row of main plot: for an agent trained with the coin fixed at the end, reward drops as soon as the coin moves away from the end; the top inset renders the coin invisible and reward barely changes, showing it was never looking for the coin in the first place. When the coin is randomized within the rightmost 10% during training (second row), reward recovers markedly; widening the range to 20% (third row) brings it close to the maximum score. Source: Shah et al., 2022, Appendix Figure 9.*
 
 ### 11.3 Can Learning Knowledge and Using Knowledge Be Partially Decoupled?
 
@@ -1549,7 +1584,7 @@ If behavioral judgments across different situations share more abstract underlyi
 
 Anthropic demonstrated results along these lines in [Teaching Claude Why](https://alignment.anthropic.com/2026/teaching-claude-why/)<Cite id={19} /> (2026).
 
-The researchers found that having the model advise humans facing complex moral dilemmas—and explain the reasons behind different choices—used roughly 3 million training tokens to achieve improvements on the relevant evaluations comparable to using roughly 85 million training tokens of direct training on simulated misalignment scenarios.
+Compared to training the model directly to take the right action in potentially misaligned scenarios, the researchers found that having the model advise humans facing complex moral dilemmas—and explain the reasons behind different choices—achieved comparable improvements on the relevant evaluations with roughly 1/28 the data (about 3 million versus 85 million tokens).
 
 Notably, it is humans who face moral dilemmas in the training data, whereas it is the AI itself called upon to make behavioral choices at test time.
 
@@ -1588,11 +1623,6 @@ This approach can serve not only safety research, but also the study of reasonin
 
 Of course, understanding local mechanisms is not enough for safety—nor do we need to rely on it alone. Behavioral evaluation, permission constraints, external oversight, and reliable correction mechanisms are all indispensable parts of system design.
 
-Data engineering, architecture design, learning theory, interpretability, and alignment may all be answering the same question from different angles.
-
-Can we, by continually deepening our understanding of intelligence, design intelligent learning systems that are more effective, more open-ended, and more worthy of trust?
-
-
 ## 12 Epilogue: Is Structure Everything?
 
 Having come this far, I want to return to our original question.
@@ -1611,10 +1641,6 @@ For real, resource-bounded learning systems, however, not every structure can be
 
 We can therefore attempt to actively improve how intelligence discovers and uses structure by changing how data is organized and what learning signals it provides.
 
-**How is learning possible? Because there exist discoverable, reusable structures across all things.**
-
-**And how can learning be designed? Because we can use what we already understand to reorganize experience, making certain structures easier to discover.**
-
 And certain structures of special value not only lower the cost of future computation, but also lower the cost of future learning—and may even help an intelligent system reorganize its own learning process.
 
 **Knowledge acquired in the past can become a tool for acquiring knowledge in the future.**
@@ -1632,6 +1658,12 @@ I think we hope to expand our understanding of the world—and understanding hel
 As for what living is for, that may be a question with no standard answer—and it is also where our greatest freedom lies.
 
 Yet prediction, compression, and learning cannot answer questions of value for us. Stronger intelligence can help us achieve more goals, yet it cannot decide by capability alone what is worth pursuing.
+
+We therefore need to understand not only how machines acquire knowledge, but also how that knowledge acts upon the world in ways that carry value—and how those behavioral principles continue to generalize as capability grows.
+
+Data engineering, architecture design, learning theory, interpretability, and alignment may all be participating in the same question from different angles:
+
+Can we, by continually deepening our understanding of intelligence, design intelligent learning systems that are more effective, more open-ended, and more worthy of trust?
 
 Humanity may no longer be the sole center of intelligence.
 
