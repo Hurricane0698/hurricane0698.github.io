@@ -202,8 +202,8 @@
  * -------------------------------------------------------------------------- */
 .article-prose {
   font-family: var(--font-serif);
-  font-size: 1.03125rem; /* 16.5px — crisp long-form reading */
-  line-height: 1.72;     /* calibrated for cohesive Chinese prose + math */
+  font-size: 1rem;       /* 16px — crisp long-form reading */
+  line-height: 1.64;     /* ~26.2px rhythm; tighter Chinese prose + safe buffer for inline math */
   letter-spacing: 0.005em;
   color: var(--ink-body);
   overflow-wrap: break-word;
@@ -211,19 +211,19 @@
 }
 
 .article-prose:lang(en) {
-  line-height: 1.58;
+  line-height: 1.56;
   letter-spacing: 0;
   hyphens: auto;
 }
 
 @media (max-width: 640px) {
   .article-prose {
-    font-size: 1rem; /* 16px on mobile */
-    line-height: 1.7;
+    font-size: 0.96875rem; /* 15.5px on mobile */
+    line-height: 1.64;
   }
 
   .article-prose:lang(en) {
-    line-height: 1.56;
+    line-height: 1.54;
   }
 }
 
@@ -232,11 +232,11 @@
 }
 
 .article-prose p {
-  margin: 0 0 1em;
+  margin: 0 0 0.8em;
 }
 
 .article-prose:lang(en) p {
-  margin-bottom: 0.95em;
+  margin-bottom: 0.8em;
 }
 
 .article-prose strong {
@@ -393,7 +393,7 @@
 /* Lists */
 .article-prose ul,
 .article-prose ol {
-  margin: 0 0 1.1em;
+  margin: 0 0 0.9em;
   padding-left: 1.55em;
 }
 
@@ -645,9 +645,16 @@
   color: var(--ink);
 }
 
+/* Inline math: tighter vertical box without collapsing to 0 (prevents jitter & overlap) */
+.article-prose :not(.katex-display) > .katex {
+  font-size: 0.98em;
+  line-height: 1;
+}
+
 .article-prose .katex-display {
-  margin: 1.1rem 0 1rem;
-  padding: 0.2rem 0;
+  margin: 0.9rem 0 0.85rem;
+  padding: 0.3rem 0;
+  line-height: 1.2;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -655,6 +662,7 @@
 
 .article-prose .katex-display > .katex {
   font-size: 1.04em;
+  line-height: 1.2;
 }
 
 /* Harmonize `\boxed{...}` key theorem equations with warm paper aesthetic */
@@ -763,8 +771,8 @@
 }
 
 .mermaid-figure {
-  margin: 2.25rem 0;
-  padding: 1.5rem 1.25rem;
+  margin: 1.75rem 0;
+  padding: 1.2rem 1.15rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--paper-subtle);

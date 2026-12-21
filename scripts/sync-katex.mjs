@@ -6,12 +6,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const srcDir = path.join(root, 'node_modules', 'katex', 'dist');
+const candidates = [
+  path.join(root, 'node_modules', 'rehype-katex', 'node_modules', 'katex', 'dist'),
+  path.join(root, 'node_modules', 'katex', 'dist'),
+];
+const srcDir = candidates.find((dir) => fs.existsSync(dir));
 const dstDir = path.join(root, 'public', 'vendor');
 const dstFonts = path.join(dstDir, 'fonts');
 
-if (!fs.existsSync(srcDir)) {
-  console.warn('[sync-katex] node_modules/katex/dist not found; skipping.');
+if (!srcDir) {
+  console.warn('[sync-katex] katex/dist not found; skipping.');
   process.exit(0);
 }
 
