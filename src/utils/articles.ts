@@ -158,6 +158,25 @@ export function formatDateEditorial(date: Date, lang = 'zh-CN'): string {
   return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
 }
 
+export function formatRevisionDateShort(
+  date: Date,
+  referenceDate: Date,
+  lang = 'zh-CN',
+): string {
+  const sameYear = date.getFullYear() === referenceDate.getFullYear();
+  if (lang.startsWith('en')) {
+    return date.toLocaleDateString('en-US', {
+      ...(sameYear ? {} : { year: 'numeric' }),
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+  if (sameYear) {
+    return `${date.getMonth() + 1} 月 ${date.getDate()} 日`;
+  }
+  return formatDateCompact(date);
+}
+
 export function sortArticles<T extends ArticleEntry>(entries: T[]): T[] {
   return [...entries].sort((a, b) => {
     const diff = b.data.pubDate.valueOf() - a.data.pubDate.valueOf();

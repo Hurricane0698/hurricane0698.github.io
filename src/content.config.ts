@@ -13,6 +13,17 @@ const referenceSchema = z.object({
   note: z.string().optional(),
 });
 
+const revisionJumpSchema = z.object({
+  label: z.string(),
+  href: z.string(),
+});
+
+const revisionSchema = z.object({
+  date: z.coerce.date(),
+  summary: z.string(),
+  jumps: z.array(revisionJumpSchema).optional(),
+});
+
 const createArticleSchema = ({ image }: SchemaContext) =>
   z.object({
     title: z.string(),
@@ -50,6 +61,8 @@ const createArticleSchema = ({ image }: SchemaContext) =>
     tocExpanded: z.boolean().default(true),
     /** Optional structured references powering inline `[n]` hover popovers + appendix list */
     references: z.array(referenceSchema).optional(),
+    /** Optional substantive revision milestones powering collapsible top revision drawer */
+    revisions: z.array(revisionSchema).optional(),
     /** Optional outline preview displayed for featured lead essays on homepage */
     outline: z
       .array(

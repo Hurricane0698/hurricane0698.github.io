@@ -16,6 +16,7 @@ import {
   formatDateEditorial,
   formatDateISO,
   formatReadingTime,
+  formatRevisionDateShort,
   getArticleTopics,
   getStaticPdfPath,
 } from '../utils/articles';
@@ -43,6 +44,16 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const fullTitle = `${data.title} · ${t.siteTitle}`;
 const staticPdf = getStaticPdfPath(entry.id, locale);
 const pdfFilename = `${entry.id}${isEn ? '-en' : '-zh'}.pdf`;
+const revisions = [...(data.revisions ?? [])].sort(
+  (a, b) => b.date.valueOf() - a.date.valueOf(),
+);
+const latestRevision = revisions[0];
+const effectiveUpdatedDate = data.updatedDate ?? latestRevision?.date;
+const revisionToggleLabel = latestRevision
+  ? t.article.revisionToggle(
+      formatRevisionDateShort(latestRevision.date, data.pubDate, locale),
+    )
+  : '';
 const aspectClass =
   data.coverAspect && data.coverAspect !== 'auto'
     ? `article-cover__frame--${data.coverAspect.replace('/', '-')}`
@@ -57,7 +68,7 @@ const aspectClass =
   ogType="article"
   ogImage={data.cover?.src}
   pubDate={data.pubDate}
-  updatedDate={data.updatedDate}
+  updatedDate={effectiveUpdatedDate}
   authors={authors}
   doi={data.doi}
   topics={topics}
@@ -86,6 +97,37 @@ const aspectClass =
             <time datetime={formatDateISO(data.pubDate)}>
               {formatDateEditorial(data.pubDate, locale)}
             </time>
+            {
+              latestRevision && (
+                <span class="article-meta-line__revision-wrap">
+                  <span class="article-meta-line__sep" aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    class="article-meta-line__revision"
+                    data-revision-toggle
+                    aria-expanded="false"
+                    aria-controls="article-revisions"
+                    aria-label={`${revisionToggleLabel} — ${t.article.revisionAria}`}
+                  >
+                    <span class="article-meta-line__revision-label">{revisionToggleLabel}</span>
+                    <svg
+                      class="article-meta-line__revision-chevron"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3 4.6L6 7.4L9 4.6"
+                        stroke="currentColor"
+                        stroke-width="1.25"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </span>
+              )
+            }
             <span class="article-meta-line__sep" aria-hidden="true">·</span>
             <span>{readingTimeLabel}</span>
             {
@@ -121,6 +163,48 @@ const aspectClass =
               }
             </span>
           </div>
+
+          {
+            revisions.length > 0 && (
+              <section
+                id="article-revisions"
+                class="revision-drawer"
+                data-revision-drawer
+                aria-label={t.article.revisionHeading}
+                hidden
+              >
+                <ol class="revision-drawer__list">
+                  {revisions.map((rev, idx) => (
+                    <li class:list={['revision-item', { 'revision-item--latest': idx === 0 }]}>
+                      <time
+                        class="revision-item__date"
+                        datetime={formatDateISO(rev.date)}
+                      >
+                        {formatDateISO(rev.date)}
+                      </time>
+                      <div class="revision-item__body">
+                        <p class="revision-item__summary">{rev.summary}</p>
+                        {rev.jumps && rev.jumps.length > 0 && (
+                          <div class="revision-item__jumps">
+                            {rev.jumps.map((jump) => (
+                              <a
+                                class="revision-jump"
+                                href={jump.href}
+                                data-revision-jump
+                              >
+                                <span class="revision-jump__arrow" aria-hidden="true">↗</span>
+                                <span>{jump.label}</span>
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
         </header>
 
         <!-- Print / PDF only quiet colophon line -->
@@ -138,11 +222,11 @@ const aspectClass =
               )
             }
             {
-              data.updatedDate && (
+              effectiveUpdatedDate && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
-                    {isEn ? 'Updated' : '更新'} {formatDateISO(data.updatedDate)}
+                    {isEn ? 'Updated' : '更新'} {formatDateISO(effectiveUpdatedDate)}
                   </span>
                 </>
               )

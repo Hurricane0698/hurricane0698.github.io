@@ -23,7 +23,7 @@ topics:
   - "Meta-Learning"
 license: "CC BY 4.0"
 licenseUrl: "https://creativecommons.org/licenses/by/4.0/"
-licenseNote: "The cover artwork, cited paper figures (Figures 1–7), and other third-party materials are excluded from this CC BY 4.0 license and remain attributed to their respective original authors and publishers."
+licenseNote: "The cover artwork, cited paper figures (Figures 1–9), and other third-party materials are excluded from this CC BY 4.0 license and remain attributed to their respective original authors and publishers."
 aiStatement: |
   This monograph was co-authored through sustained research, discussion, derivation, critique, and revision with ChatGPT 6.2 Sol, GPT 6.3 Astra, Gemini 4 Neon, and Claude Opus 5.5; individual contributions are difficult to disentangle, yet each was indispensable.
 
@@ -37,9 +37,30 @@ outline:
   - part: "Part I"
     label: "How learning is possible: from PAC learning to Kolmogorov complexity"
   - part: "Part II"
-    label: "How learning is designed: structural competition, accessibility, and revealing vs. inducing"
+    label: "How learning is designed: structural competition, accessibility, measurement, and system optimization"
   - part: "Part III"
     label: "How learning improves itself: procedural pretraining, RSI, and goal generalization"
+revisions:
+  - date: 2026-12-21
+    summary: "Introduced Epiplexity as a time-bounded structural measure, added cross-modal decomposition and Rule 54 emergence figures (Figs. 4–5), Lichess forward/reverse contrast, conditional transfer framing, and the open question on intermediate observables."
+    jumps:
+      - label: "§08 Measuring Structure"
+        href: "#how-can-we-measure-structure-in-data-under-finite-compute"
+      - label: "§9.2 Conditional Transfer"
+        href: "#92-how-do-we-tell-whether-a-model-has-truly-become-a-better-learner"
+  - date: 2026-12-12
+    summary: "Added three interactive demos (image resolution, interleaved melody, dog-eye callback), the Zipf long-tail coexistence figure (Fig. 3), the 4-Dyck retrieval vs. sorting control table (Table 1), and the RSI capability distinction."
+    jumps:
+      - label: "§4.1 Resolution"
+        href: "#41-why-might-low-resolution-images-be-better-learning-data"
+      - label: "§7.2 Zipf Coexistence"
+        href: "#72-inducing-target-structure-making-a-computational-mechanism-the-more-rewarding-strategy"
+      - label: "§9.2 Melody & 4-Dyck"
+        href: "#92-how-do-we-tell-whether-a-model-has-truly-become-a-better-learner"
+      - label: "§10.3 RSI Distinction"
+        href: "#103-can-intelligence-actively-decide-how-to-learn"
+  - date: 2026-12-06
+    summary: "Initial publication."
 references:
   - id: 1
     authors: "Ilya Sutskever"
@@ -240,7 +261,7 @@ This touches not only on the efficiency of learning, but also on how the capabil
 This essay is organized into three parts, each tackling a successively deeper question:
 
 - Part I · How Learning Is Possible: Moving from PAC learning to Kolmogorov complexity to understand the relationship between prediction, compression, and knowledge transfer.
-- Part II · How Learning Is Designed: Moving from idealized compressors to realistic learning systems under finite compute to understand why models choose different structures, and whether we can actively steer that choice.
+- Part II · How Learning Is Designed: Moving from idealized compressors to realistic learning systems under finite compute to understand how structures compete, how learnable structure in data can be measured, and whether we can actively reshape learning conditions.
 - Part III · How Learning Further Improves Itself: Examining whether the ability to learn knowledge can itself be learned in advance, whether intelligent systems can participate in designing their own learning processes, and how this continually growing intelligence can keep serving valuable goals.
 
 Ultimately, we care not only about what kind of data helps a model learn better, but about an even deeper question: what kind of learning experience turns the model itself into a better learner?
@@ -552,7 +573,7 @@ Yet two issues still separate this picture from real-world neural networks.
 
 First, conditional compression in theory has direct access to all of $X$, whereas practical pretraining must store whatever knowledge it extracts from $X$ inside finite model parameters.
 
-Second, real models may still sit very far from theoretically optimal compressors. Even when data is rich with valuable structure, a model may fail to discover it under finite resources.
+Second, classical Shannon entropy and Kolmogorov complexity both assume an observer with unlimited compute, whereas real models are computationally bounded and may still sit very far from theoretically optimal compressors. Even when data is rich with valuable structure, a model may fail to discover it under finite resources.
 
 So **what actually determines which structures a model chooses to learn—and can we actively change that choice?**
 
@@ -1039,7 +1060,11 @@ $$
 
 Here, $S_T(X)=|P^*|$ is *epiplexity*, corresponding to the learnable structure retained in model parameters under compute bound $T$; $H_T(X)$ is *time-bounded entropy*, corresponding to the random residual that remains unpredictable even given the optimal model. For neural network training, they return to the prequential coding introduced in Section 3.3, approximating $S_T$ by the difference between the cumulative online code length along training and the final model's NLL—that is, the area under the training loss curve above the final loss (alongside a tighter, more expensive *requential coding* estimator).
 
-This decomposition brings several questions from earlier sections into a single framework. Under finite compute, applying an invertible transformation or reordering to data leaves classical information unchanged, yet part of what previously fell into $H_T$ can shift into $S_T$. Likewise, in the induction problem of Section 7.2, whether a model abandons a shortcut in favor of a target computational mechanism depends on whether the predictive residual saved under inference budget $T_{\mathrm{infer}}$ outweighs the additional model description length and the difference in optimization difficulty under finite training budget $T_{\mathrm{train}}$:
+This decomposition brings several questions from earlier sections into a single framework.
+
+Under finite compute, applying an invertible transformation or reordering to data leaves classical information unchanged, yet part of what previously fell into $H_T$ can shift into $S_T$. Finzi et al.'s Lichess chess experiment illustrates this directly: on the exact same games, predicting the final board state forward from the move sequence achieves lower training loss, whereas reversing the order to infer the moves from the final board yields higher training loss yet markedly higher $S_T$ at larger compute—and substantially stronger downstream performance when fine-tuned on more distribution-shifted centipawn board evaluation. Training loss mainly reflects the residual $H_T$, while out-of-distribution transfer depends on the structure $S_T$ retained in the weights. This aligns with Section 07: high-quality data is not necessarily the easiest data for a model to predict.
+
+Likewise, in the induction problem of Section 7.2, whether a model abandons a shortcut in favor of a target computational mechanism depends on whether the predictive residual saved under inference budget $T_{\mathrm{infer}}$ outweighs the additional model description length and the difference in optimization difficulty under finite training budget $T_{\mathrm{train}}$:
 
 $$
 \begin{aligned}
@@ -1051,6 +1076,22 @@ $$
 $$
 
 Revealing structure (Section 7.1) primarily lowers the final term $\Delta R_{\mathrm{opt}}(T_{\mathrm{train}})$, while inducing structure (Section 7.2) reshapes the data distribution $p$ to widen the gap between the first two terms. Looking back at Chan et al.'s experiment, long-tailed distributions combined with burstiness induce in-context learning precisely because the description length of parameter memorization $|P^{\mathrm{in\text{-}weights}}|$ grows linearly with the number of classes $N$, whereas $|P^{\mathrm{ICL}}|$ stays essentially constant.
+
+Applying the same decomposition across modalities gives the iGPT conjecture in Section 4.1 a direct quantitative counterpart.
+
+![[附件/学习何以可能-跨模态Epiplexity.png]]
+
+*Figure 4 | Decomposition of structural and entropic information across modalities (vertical axis: bits, log scale; solid bars: $S_T$; hatched bars: $H_T$). (a) Requential coding estimates at 1B tokens and $6\times 10^{18}$ FLOPs comparing OpenWebText, reverse chess (`Chess (R)`), forward chess (`Chess`), and raw pixel `CIFAR-5M`: `CIFAR-5M` has the highest total information, yet over 99% sits in $H_T$ with the lowest $S_T$, while `Chess (R)` extracts higher $S_T$ than `Chess`. (b) Scaling-law and prequential estimates at 1T tokens and $10^{25}$ FLOPs: discrete VQ tokenization lifts the $S_T$ of images substantially, whereas video at the same $16^2$ VQ spatial grid (`Vid VQ 16³`) falls below static `Img VQ 16²` in both $S_T$ and $H_T$. Source: Finzi et al., 2026, Figure 8(a)–(b).*
+
+Raw pixels do not lack information; rather, most of the prediction budget is consumed by low-level detail, and learnable structure surfaces once discrete abstraction filters out pixel noise. The fact that video sits below static images at the same spatial resolution likewise suggests that without removing frame-to-frame temporal redundancy, feeding high-frame-rate raw video does not automatically increase structural density.
+
+This lens even reframes what it means to be compute-constrained.
+
+![[附件/学习何以可能-Rule54涌现.png]]
+
+*Figure 5 | Emergence and the compute inflection point in 1D elementary cellular automaton Rule 54. (Left) Macroscopic gliders and triangular patterns emerging top-to-bottom from random initial states under a simple local deterministic rule. (Right) Horizontal axis: compute (FLOPs); left vertical axis: total description length $|P|+\mathbb{E}\log 1/P(X)$; right vertical axis: $S_T(X)$, comparing a non-looped Transformer predicting final states directly (purple) against a looped Transformer that unrolls intermediate states step by step (orange). Below roughly $10^{15}$ FLOPs, $S_T$ climbs steadily for the non-looped model; once compute crosses the threshold where short step-by-step simulation becomes feasible, total description length drops sharply and $S_T$ falls with it. Source: Finzi et al., 2026, Figure 3 (Rule 54) & Figure 6.*
+
+Throughout Part II we have treated finite compute as a constraint on learning, yet this inflection curve reveals its flip side: **many high-level abstractions arise precisely because an observer lacks the compute to brute-force the underlying rules step by step.** When compute is abundant, a system can simply unroll the microscopic rule; when compute is scarce, it must compress the world into macroscopic concepts. For modern models, spending more steps on test-time reasoning versus distilling tighter representations into weights reflects the very same trade-off.
 
 Even so, using $S_T(X)$ directly as a yardstick for pretraining data quality still faces two clear limitations.
 
@@ -1102,9 +1143,9 @@ For a highly general intelligent system, that assumption may not fully hold. We 
 
 Looking back over this section, we started from structural competition under finite compute and saw that data design can steer which structures a model learns by shifting both learning costs and predictive payoffs.
 
-Expanding the system boundary further revealed that a structure's value should not be judged solely at the stage where it forms.
+Through time-bounded description length (epiplexity), we distinguished learnable structure from random residual—bringing reordering, cross-modal abstraction, and induction into a single framework, and showing how finite compute itself often drives the emergence of high-level abstraction.
 
-A structure may yield almost no immediate gain at one stage yet play a pivotal role across countless future tasks.
+At the same time, it is clear that local structural volume at pretraining alone cannot tell us which structures are worth learning. Once we expand the evaluation boundary to the entire learning system, a structure's value is no longer judged solely at the stage where it forms: it may yield almost no immediate loss gain yet play a pivotal role across countless future tasks.
 
 Is there, then, a special class of structures—ones that are not only reused repeatedly by future computation, but actually lower the cost of learning *other* structures in the future?
 
@@ -1134,7 +1175,7 @@ In targeted experiments, the researchers found that pretraining first on 4-Dyck 
 
 ![[附件/学习何以可能-程序化预训练.png]]
 
-*Figure 4 | Left: Procedural data (such as set operations) is generated by simple algorithms and applied prior to standard pretraining. Right: Results across four corpora—perplexity (lower is better) for the first three, and accuracy for mathematics. The three bar types correspond to transferring procedurally pretrained weights for the entire model, only the MLP layers, or only the attention layers; dashed lines show the baseline with standard pretraining alone. Transferring only MLP layers works best on natural language, while transferring only attention layers works best on undocumented code. Source: Jiang et al., 2026, Figure 1.*
+*Figure 6 | Left: Procedural data (such as set operations) is generated by simple algorithms and applied prior to standard pretraining. Right: Results across four corpora—perplexity (lower is better) for the first three, and accuracy for mathematics. The three bar types correspond to transferring procedurally pretrained weights for the entire model, only the MLP layers, or only the attention layers; dashed lines show the baseline with standard pretraining alone. Transferring only MLP layers works best on natural language, while transferring only attention layers works best on undocumented code. Source: Jiang et al., 2026, Figure 1.*
 
 One detail in the right-hand plot stands out: where useful mechanisms reside varies by target domain. Procedural data does not supply a monolithic “general capability,” but modular components that can be separated and reused independently.
 
@@ -1293,7 +1334,7 @@ The authors examine the optimal ratio between atomic facts and multi-step reason
 
 ![[附件/学习何以可能-原子事实配比.png]]
 
-*Figure 5 | In a synthetic world, the relationship between the share of atomic-fact samples (horizontal axis) and multi-step reasoning accuracy, where $L$ is the number of reasoning steps, the red curve shows OOD accuracy, and the red dot marks the optimal ratio: roughly 0.3 at $L=2$, shifting to around 0.8 at $L\geq 3$. Shown here is the row for $q=30\%$ (30% of facts do not appear in reasoning samples); the trend is weaker in the original figure's $q=10\%$ and $50\%$ rows. Source: Huang et al., 2026, Figure 1.*
+*Figure 7 | In a synthetic world, the relationship between the share of atomic-fact samples (horizontal axis) and multi-step reasoning accuracy, where $L$ is the number of reasoning steps, the red curve shows OOD accuracy, and the red dot marks the optimal ratio: roughly 0.3 at $L=2$, shifting to around 0.8 at $L\geq 3$. Shown here is the row for $q=30\%$ (30% of facts do not appear in reasoning samples); the trend is weaker in the original figure's $q=10\%$ and $50\%$ rows. Source: Huang et al., 2026, Figure 1.*
 
 Intuitively, shouldn't more complex reasoning require more reasoning data?
 
@@ -1397,7 +1438,7 @@ The result of learning shows up not only in solving more problems, but in changi
 
 ![[附件/学习何以可能-DreamCoder抽象.png]]
 
-*Figure 6 | DreamCoder's abstraction phase. Programs discovered independently for two tasks ("double each element" and "subtract one from each element") are refactored to expose a shared subexpression (orange), which is compressed under an MDL objective into a new primitive `MAP` and added to the library. Subsequent solutions become shorter, and harder tasks become easier to find via search. Source: Ellis et al., 2021.*
+*Figure 8 | DreamCoder's abstraction phase. Programs discovered independently for two tasks ("double each element" and "subtract one from each element") are refactored to expose a shared subexpression (orange), which is compressed under an MDL objective into a new primitive `MAP` and added to the library. Subsequent solutions become shorter, and harder tasks become easier to find via search. Source: Ellis et al., 2021.*
 
 This figure is practically Section 03 in miniature: discovering shared structure *is* compression, and the product of compression becomes a tool for the next round of learning.
 
@@ -1553,7 +1594,7 @@ CoinRun from the *Goal Misgeneralization* paper is the cleanest example of this.
 
 ![[附件/学习何以可能-CoinRun目标泛化.png|420]]
 
-*Figure 7 | Goal misgeneralization in CoinRun. The vertical axis shows the start of the randomized coin-position range during training (100 = coin fixed at the far right end of the level), the horizontal axis shows the range start at test time, and color represents average reward (maximum 10). Top row of main plot: for an agent trained with the coin fixed at the end, reward drops as soon as the coin moves away from the end; the top inset renders the coin invisible and reward barely changes, showing it was never looking for the coin in the first place. When the coin is randomized within the rightmost 10% during training (second row), reward recovers markedly; widening the range to 20% (third row) brings it close to the maximum score. Source: Shah et al., 2022, Appendix Figure 9.*
+*Figure 9 | Goal misgeneralization in CoinRun. The vertical axis shows the start of the randomized coin-position range during training (100 = coin fixed at the far right end of the level), the horizontal axis shows the range start at test time, and color represents average reward (maximum 10). Top row of main plot: for an agent trained with the coin fixed at the end, reward drops as soon as the coin moves away from the end; the top inset renders the coin invisible and reward barely changes, showing it was never looking for the coin in the first place. When the coin is randomized within the rightmost 10% during training (second row), reward recovers markedly; widening the range to 20% (third row) brings it close to the maximum score. Source: Shah et al., 2022, Appendix Figure 9.*
 
 ### 11.3 Can Learning Knowledge and Using Knowledge Be Partially Decoupled?
 
@@ -1635,9 +1676,9 @@ Having come this far, I want to return to our original question.
 
 Why can predicting the next token give rise to intelligence?
 
-Because shared structure that can be discovered and reused exists across different phenomena and tasks—and learning that structure may happen to be an effective route to improving prediction.
+Because shared structure that can be discovered and reused exists across different phenomena and tasks; under finite compute, compressing the world into such abstract structures is often more economical than brute-forcing microscopic detail, and happens to be an effective route to improving prediction.
 
-For real, resource-bounded learning systems, however, not every structure can be learned with equal efficiency, nor does every structure that yields predictive gains carry the downstream value we hope for.
+Yet for the very same reason of limited resources, not every structure can be learned with equal efficiency, nor does every structure that yields predictive gains carry the downstream value we hope for.
 
 We can therefore attempt to actively improve how intelligence discovers and uses structure by changing how data is organized and what learning signals it provides.
 

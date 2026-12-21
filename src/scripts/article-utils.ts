@@ -251,6 +251,71 @@ function initFigureEnhancements() {
   });
 }
 
+function initRevisionDrawer() {
+  const toggle = document.querySelector<HTMLButtonElement>('[data-revision-toggle]');
+  const drawer = document.querySelector<HTMLElement>('[data-revision-drawer]');
+  if (!toggle || !drawer) return;
+
+  const setOpen = (open: boolean) => {
+    drawer.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+
+  toggle.addEventListener('click', () => {
+    setOpen(Boolean(drawer.hidden));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.hidden) {
+      const focusInside = drawer.contains(document.activeElement);
+      setOpen(false);
+      if (focusInside) toggle.focus();
+    }
+  });
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const flashTimers = new WeakMap<HTMLElement, number>();
+
+  drawer.querySelectorAll<HTMLAnchorElement>('[data-revision-jump]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
+      const rawId = href.slice(1);
+      let decodedId = rawId;
+      try {
+        decodedId = decodeURIComponent(rawId);
+      } catch {
+        // Keep raw fragment if malformed
+      }
+      const target = document.getElementById(decodedId) || document.getElementById(rawId);
+      if (!target) return;
+
+      e.preventDefault();
+      target.scrollIntoView({
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      if (location.hash !== href) {
+        history.pushState(null, '', href);
+      }
+
+      const prevTimer = flashTimers.get(target);
+      if (prevTimer) window.clearTimeout(prevTimer);
+      target.classList.remove('revision-target-flash');
+      void target.offsetWidth;
+      target.classList.add('revision-target-flash');
+      flashTimers.set(
+        target,
+        window.setTimeout(() => {
+          target.classList.remove('revision-target-flash');
+          flashTimers.delete(target);
+        }, 2000),
+      );
+    });
+  });
+}
+
 initCopyButtons();
 initCitationPopovers();
 initFigureEnhancements();
+initRevisionDrawer();

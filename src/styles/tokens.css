@@ -38,6 +38,11 @@
   --accent-olive-soft: #ecf0e6;
   --accent-ochre: #8a6c3a;        /* working-note badges, subtle warnings */
   --accent-ochre-soft: #f4efe3;
+  --accent-dune: #b69152;         /* brushed champagne-sandstone gold — hairlines & seals */
+  --accent-dune-ink: #937035;     /* dry antique gold ink on ivory paper (WCAG AA) */
+  --accent-dune-ink-hover: #735522;
+  --accent-dune-rule: rgba(182, 145, 82, 0.36);
+  --accent-dune-flash: rgba(197, 160, 89, 0.14);
 
   /* Typography */
   --font-serif:
