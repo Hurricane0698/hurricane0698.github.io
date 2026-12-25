@@ -140,12 +140,48 @@ a {
   white-space: nowrap;
 }
 
+/* Self-hosted 3-glyph / name OFL signature subsets (4.4 KB total) */
+@font-face {
+  font-family: 'Signature ZH';
+  src: url('/fonts/signature-zh.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Signature EN';
+  src: url('/fonts/signature-en.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
 .site-brand__name {
   font-family: var(--font-sans);
   font-size: 0.96875rem;
   font-weight: 620;
   letter-spacing: -0.015em;
   transition: color 0.16s ease;
+}
+
+.site-brand__name--zh {
+  font-family: 'Signature ZH', var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  display: inline-block;
+  transform: skewX(-6deg);
+}
+
+.site-brand__name--en {
+  font-family: 'Signature EN', var(--font-serif);
+  font-style: italic;
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
 }
 
 .site-brand:hover .site-brand__name {
@@ -228,6 +264,14 @@ a {
 @media (max-width: 480px) {
   .site-brand__name {
     font-size: 0.875rem;
+  }
+
+  .site-brand__name--zh {
+    font-size: 1.3rem;
+  }
+
+  .site-brand__name--en {
+    font-size: 1.12rem;
   }
 
   .site-nav {

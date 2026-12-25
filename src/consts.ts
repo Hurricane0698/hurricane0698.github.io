@@ -22,6 +22,8 @@ export const SITE = {
     location: 'Harbin, China',
     email: '2025211813@stu.hit.edu.cn',
     github: 'https://github.com/Hurricane0698',
+    x: 'https://x.com/Isaac_X_YUAN',
+    xiaohongshu: 'https://xhslink.com/o/6RAXJRNvzkj',
     linuxdo: 'https://linux.do/u/xyuan_issac/summary',
     wechat: 'kmar359',
   },

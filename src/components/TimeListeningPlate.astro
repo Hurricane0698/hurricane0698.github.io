@@ -1,0 +1,732 @@
+---
+/**
+ * Quiet Editorial Listening Plate — Pink Floyd, "Time" (The Dark Side of the Moon, 1973)
+ *
+ * Restraint-first design informed by Dieter Rams / Braun flat surfaces,
+ * Teenage Engineering hairline readouts, and editorial micro-interactions:
+ *  - Fits inside the 680px reading axis (never breaks horizontal eye-line)
+ *  - Zero audio bytes preloaded (`preload="none"`) until explicit user play
+ *  - Smooth hairline progress scrubber + tabular monospace timecode
+ *  - Collapsible 152px masked lyrics viewport with opacity-only active focus
+ *  - Clean print / A4 PDF fallback
+ */
+import { withBase } from '../consts';
+
+interface Props {
+  lang?: 'zh-CN' | 'en';
+}
+
+const { lang = 'zh-CN' } = Astro.props;
+const isEn = lang === 'en';
+const audioSrc = withBase('/audio/pink-floyd-time-excerpt.m4a');
+
+interface LyricLine {
+  time: number;
+  text: string;
+  cue?: boolean;
+}
+
+/**
+ * Calibrated directly against the 86.0s core excerpt (02:10.0 – 03:36.0)
+ * mastered from the 24-bit/96kHz FLAC source.
+ */
+const LYRICS: LyricLine[] = [
+  { time: 0.0, text: 'Intro · Rototoms & Wurlitzer', cue: true },
+  { time: 8.2, text: 'Ticking away the moments that make up a dull day' },
+  { time: 15.1, text: 'Fritter and waste the hours in an offhand way' },
+  { time: 22.7, text: 'Kicking around on a piece of ground in your hometown' },
+  { time: 29.7, text: 'Waiting for someone or something to show you the way' },
+  { time: 37.2, text: 'Tired of lying in the sunshine, staying home to watch the rain' },
+  { time: 44.7, text: 'You are young and life is long, and there is time to kill today' },
+  { time: 52.5, text: 'And then one day you find ten years have got behind you' },
+  { time: 59.8, text: 'No one told you when to run, you missed the starting gun' },
+  { time: 67.5, text: 'Guitar Solo · David Gilmour', cue: true },
+];
+
+const sungLines = LYRICS.filter((l) => !l.cue);
+---
+
+<aside
+  class="listening-plate"
+  data-listening-plate
+  data-lang={lang}
+  aria-label={isEn ? 'Listening excerpt: Pink Floyd — Time' : '音频节选：Pink Floyd — Time'}
+>
+  <audio preload="none" src={audioSrc} data-role="audio"></audio>
+
+  <!-- Quiet single-axis control deck -->
+  <div class="lp-deck">
+    <button
+      type="button"
+      class="lp-play-btn"
+      data-role="play-toggle"
+      aria-label={isEn ? 'Play Time by Pink Floyd' : '播放 Pink Floyd《Time》'}
+      aria-pressed="false"
+    >
+      <svg class="lp-icon lp-icon--play" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M3.2 2.1L10.1 6L3.2 9.9V2.1Z" fill="currentColor" />
+      </svg>
+      <svg class="lp-icon lp-icon--pause" viewBox="0 0 12 12" aria-hidden="true">
+        <rect x="2.6" y="2.2" width="2.2" height="7.6" rx="0.6" fill="currentColor" />
+        <rect x="7.2" y="2.2" width="2.2" height="7.6" rx="0.6" fill="currentColor" />
+      </svg>
+    </button>
+
+    <div class="lp-center">
+      <div class="lp-meta-row">
+        <span class="lp-title">Time</span>
+        <span class="lp-sep" aria-hidden="true">·</span>
+        <span class="lp-artist">Pink Floyd — <em>The Dark Side of the Moon</em></span>
+        <span class="lp-excerpt-tag">{isEn ? 'Excerpt' : '节选'}</span>
+      </div>
+
+      <div class="lp-progress-row">
+        <div
+          class="lp-scrubber"
+          data-role="scrubber"
+          role="slider"
+          tabindex="0"
+          aria-label={isEn ? 'Audio progress' : '播放进度'}
+          aria-valuemin="0"
+          aria-valuemax="86"
+          aria-valuenow="0"
+        >
+          <div class="lp-track">
+            <div class="lp-fill" data-role="fill"></div>
+            <div class="lp-thumb" data-role="thumb"></div>
+          </div>
+        </div>
+        <span class="lp-time" data-role="time">00:00 / 01:26</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="lp-lyrics-toggle"
+      data-role="lyrics-toggle"
+      aria-expanded="false"
+    >
+      {isEn ? 'Lyrics' : '歌词'}
+    </button>
+  </div>
+
+  <!-- Collapsible masked synced lyrics drawer -->
+  <div class="lp-drawer" data-role="drawer" aria-hidden="true">
+    <div class="lp-drawer-inner">
+      <div class="lp-lyrics-viewport" data-role="viewport">
+        <ul class="lp-lyrics-list" data-role="lyrics-list">
+          {
+            LYRICS.map((line, idx) => (
+              <li
+                class:list={['lp-lyric-line', line.cue && 'lp-lyric-line--cue']}
+                data-line-idx={idx}
+                data-time={line.time}
+              >
+                <button type="button" class="lp-lyric-btn">
+                  {line.text}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean A4 PDF / Print fallback -->
+  <div class="lp-print-fallback">
+    <p class="lp-print-head">
+      <strong>Time</strong> · Pink Floyd, <em>The Dark Side of the Moon</em> (1973)
+    </p>
+    <p class="lp-print-verse">
+      {
+        sungLines.map((l, i) => (
+          <>
+            {l.text}
+            {i < sungLines.length - 1 && <br />}
+          </>
+        ))
+      }
+    </p>
+  </div>
+</aside>
+
+<style>
+  .listening-plate {
+    margin: 1.75rem 0 1.85rem;
+    border: 1px solid #e5e2d7;
+    border-radius: var(--radius-sm, 5px);
+    background: #f7f5ee;
+    overflow: hidden;
+  }
+
+  .lp-deck {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.8rem 1rem;
+  }
+
+  /* Tactile paper-flat play button */
+  .lp-play-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #d4d0c3;
+    background: #faf9f5;
+    color: var(--ink, #141413);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition:
+      border-color 180ms var(--ease-quiet),
+      background-color 180ms var(--ease-quiet),
+      transform 120ms var(--ease-quiet);
+  }
+
+  .lp-play-btn:hover {
+    border-color: #8f8d84;
+    background: #ffffff;
+  }
+
+  .lp-play-btn:active {
+    transform: scale(0.95);
+  }
+
+  .lp-play-btn[aria-pressed='true'] {
+    background: var(--ink, #141413);
+    border-color: var(--ink, #141413);
+    color: #faf9f5;
+  }
+
+  .lp-icon {
+    width: 11px;
+    height: 11px;
+    display: block;
+  }
+
+  .lp-icon--pause {
+    display: none;
+  }
+
+  .lp-play-btn[aria-pressed='true'] .lp-icon--play {
+    display: none;
+  }
+
+  .lp-play-btn[aria-pressed='true'] .lp-icon--pause {
+    display: block;
+  }
+
+  /* Center track info + hairline scrubber */
+  .lp-center {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+  }
+
+  .lp-meta-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lp-title {
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--ink, #141413);
+    letter-spacing: -0.005em;
+  }
+
+  .lp-sep {
+    color: var(--ink-faint, #96948c);
+    font-size: 0.78rem;
+  }
+
+  .lp-artist {
+    font-family: var(--font-sans);
+    font-size: 0.77rem;
+    color: var(--ink-secondary, #5e5d59);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lp-artist em {
+    font-style: italic;
+  }
+
+  .lp-excerpt-tag {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--ink-faint, #96948c);
+    margin-left: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  .lp-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .lp-scrubber {
+    position: relative;
+    flex: 1 1 auto;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    outline: none;
+    touch-action: none;
+  }
+
+  .lp-scrubber:focus-visible .lp-track {
+    box-shadow: 0 0 0 2px rgba(31, 58, 92, 0.24);
+  }
+
+  .lp-track {
+    position: relative;
+    width: 100%;
+    height: 1.5px;
+    background: #d8d5c9;
+    border-radius: 999px;
+    transition: height 180ms var(--ease-quiet);
+  }
+
+  .lp-scrubber:hover .lp-track {
+    height: 2.5px;
+  }
+
+  .lp-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    background: var(--accent-indigo, #1f3a5c);
+    border-radius: 999px;
+  }
+
+  .lp-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink, #141413);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 160ms var(--ease-quiet);
+    pointer-events: none;
+  }
+
+  .lp-scrubber:hover .lp-thumb,
+  .lp-scrubber:focus-visible .lp-thumb,
+  .listening-plate.is-seeking .lp-thumb {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .lp-time {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted, #73726c);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Quiet lyrics toggle */
+  .lp-lyrics-toggle {
+    padding: 0.24rem 0.56rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs, 3px);
+    background: #eceae0;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--ink-secondary, #5e5d59);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color 180ms var(--ease-quiet),
+      color 180ms var(--ease-quiet),
+      border-color 180ms var(--ease-quiet);
+  }
+
+  .lp-lyrics-toggle:hover {
+    color: var(--ink, #141413);
+  }
+
+  .lp-lyrics-toggle[aria-expanded='true'] {
+    background: #faf9f5;
+    border-color: #d4d0c3;
+    color: var(--ink, #141413);
+  }
+
+  /* Smooth zero-bounce lyrics drawer */
+  .lp-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 360ms var(--ease-quiet);
+    border-top: 1px solid transparent;
+  }
+
+  .listening-plate.is-open .lp-drawer {
+    grid-template-rows: 1fr;
+    border-top-color: #e5e2d7;
+  }
+
+  .lp-drawer-inner {
+    overflow: hidden;
+  }
+
+  .lp-lyrics-viewport {
+    position: relative;
+    height: 136px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 0 1.25rem;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 20%,
+      #000 80%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 20%,
+      #000 80%,
+      transparent 100%
+    );
+  }
+
+  .lp-lyrics-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lp-lyrics-list {
+    list-style: none;
+    margin: 0;
+    padding: 46px 0 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .lp-lyric-line {
+    position: relative;
+    padding-left: 0.85rem;
+    opacity: 0.3;
+    transition: opacity 420ms var(--ease-quiet);
+  }
+
+  .lp-lyric-line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 1.5px;
+    height: 12px;
+    border-radius: 1px;
+    background: var(--accent-indigo, #1f3a5c);
+    transform: translateY(-50%) scaleY(0);
+    opacity: 0;
+    transition:
+      transform 340ms var(--ease-quiet),
+      opacity 340ms var(--ease-quiet);
+  }
+
+  .lp-lyric-line:hover {
+    opacity: 0.68;
+  }
+
+  .lp-lyric-line.is-active {
+    opacity: 1;
+  }
+
+  .lp-lyric-line.is-active::before {
+    transform: translateY(-50%) scaleY(1);
+    opacity: 1;
+  }
+
+  .lp-lyric-btn {
+    all: unset;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+    font-family: var(--font-serif);
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: var(--ink, #141413);
+    letter-spacing: -0.005em;
+  }
+
+  .lp-lyric-line--cue .lp-lyric-btn {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted, #73726c);
+    letter-spacing: 0.02em;
+  }
+
+  .lp-print-fallback {
+    display: none;
+  }
+
+  @media (max-width: 560px) {
+    .lp-deck {
+      gap: 0.7rem;
+      padding: 0.75rem 0.85rem;
+    }
+
+    .lp-excerpt-tag {
+      display: none;
+    }
+
+    .lp-lyrics-viewport {
+      padding: 0 0.9rem;
+    }
+
+    .lp-lyric-btn {
+      font-size: 0.88rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp-drawer,
+    .lp-lyric-line,
+    .lp-lyric-line::before,
+    .lp-play-btn {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function fmtTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-listening-plate]').forEach((root) => {
+    const audio = root.querySelector<HTMLAudioElement>('[data-role="audio"]');
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-role="play-toggle"]');
+    const lyricsBtn = root.querySelector<HTMLButtonElement>('[data-role="lyrics-toggle"]');
+    const drawer = root.querySelector<HTMLElement>('[data-role="drawer"]');
+    const viewport = root.querySelector<HTMLElement>('[data-role="viewport"]');
+    const scrubber = root.querySelector<HTMLElement>('[data-role="scrubber"]');
+    const fill = root.querySelector<HTMLElement>('[data-role="fill"]');
+    const thumb = root.querySelector<HTMLElement>('[data-role="thumb"]');
+    const timeEl = root.querySelector<HTMLElement>('[data-role="time"]');
+    const lineEls = Array.from(root.querySelectorAll<HTMLElement>('[data-line-idx]'));
+
+    if (!audio || !playBtn || !lyricsBtn || !drawer || !viewport || !scrubber) return;
+
+    const times = lineEls.map((el) => Number(el.dataset.time || '0'));
+    let duration = 86;
+    let activeIdx = 0;
+    let isSeeking = false;
+    let userScrollUntil = 0;
+    let programmaticScroll = false;
+    let rafId = 0;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function setOpen(open: boolean) {
+      root.classList.toggle('is-open', open);
+      lyricsBtn!.setAttribute('aria-expanded', String(open));
+      drawer!.setAttribute('aria-hidden', String(!open));
+      if (open) {
+        window.setTimeout(() => centerLine(activeIdx, false), 60);
+      }
+    }
+
+    function centerLine(idx: number, smooth = true) {
+      const el = lineEls[idx];
+      if (!el || !viewport) return;
+      const target = Math.max(
+        0,
+        el.offsetTop - viewport.clientHeight / 2 + el.clientHeight / 2,
+      );
+      programmaticScroll = true;
+      viewport.scrollTo({
+        top: target,
+        behavior: smooth && !prefersReduced ? 'smooth' : 'auto',
+      });
+      window.setTimeout(() => {
+        programmaticScroll = false;
+      }, 450);
+    }
+
+    function setActiveLine(idx: number, forceScroll = false) {
+      if (idx === activeIdx && !forceScroll) return;
+      activeIdx = idx;
+      lineEls.forEach((el, i) => {
+        el.classList.toggle('is-active', i === idx);
+      });
+      if (root.classList.contains('is-open') && (forceScroll || Date.now() > userScrollUntil)) {
+        centerLine(idx, true);
+      }
+    }
+
+    function updateProgressUI(t: number) {
+      const clamped = Math.max(0, Math.min(duration, t));
+      const pct = duration > 0 ? (clamped / duration) * 100 : 0;
+      if (fill) fill.style.width = `${pct.toFixed(3)}%`;
+      if (thumb) thumb.style.left = `${pct.toFixed(3)}%`;
+      if (timeEl) timeEl.textContent = `${fmtTime(clamped)} / ${fmtTime(duration)}`;
+      scrubber!.setAttribute('aria-valuenow', String(Math.round(clamped)));
+
+      let idx = 0;
+      for (let i = times.length - 1; i >= 0; i--) {
+        if (clamped >= times[i] - 0.12) {
+          idx = i;
+          break;
+        }
+      }
+      setActiveLine(idx);
+    }
+
+    function tick() {
+      if (!isSeeking && audio && !audio.paused) {
+        updateProgressUI(audio.currentTime);
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    // Initialize first line highlight silently
+    lineEls[0]?.classList.add('is-active');
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        duration = audio.duration;
+        scrubber.setAttribute('aria-valuemax', String(Math.round(duration)));
+        updateProgressUI(audio.currentTime);
+      }
+    });
+
+    const isEn = root.dataset.lang === 'en';
+    const playLabel = isEn ? 'Play Time by Pink Floyd' : '播放 Pink Floyd《Time》';
+    const pauseLabel = isEn ? 'Pause Time by Pink Floyd' : '暂停 Pink Floyd《Time》';
+
+    audio.addEventListener('play', () => {
+      playBtn.setAttribute('aria-pressed', 'true');
+      playBtn.setAttribute('aria-label', pauseLabel);
+      if (!root.classList.contains('is-open')) {
+        setOpen(true);
+      }
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    });
+
+    audio.addEventListener('pause', () => {
+      playBtn.setAttribute('aria-pressed', 'false');
+      playBtn.setAttribute('aria-label', playLabel);
+      cancelAnimationFrame(rafId);
+      updateProgressUI(audio.currentTime);
+    });
+
+    audio.addEventListener('ended', () => {
+      playBtn.setAttribute('aria-pressed', 'false');
+      playBtn.setAttribute('aria-label', playLabel);
+      cancelAnimationFrame(rafId);
+      updateProgressUI(duration);
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    });
+
+    lyricsBtn.addEventListener('click', () => {
+      setOpen(!root.classList.contains('is-open'));
+    });
+
+    // Manual scroll pauses auto-centering for 4s
+    viewport.addEventListener(
+      'scroll',
+      () => {
+        if (!programmaticScroll) {
+          userScrollUntil = Date.now() + 4000;
+        }
+      },
+      { passive: true },
+    );
+
+    // Click any lyric line to seek & play
+    lineEls.forEach((el, idx) => {
+      el.querySelector('button')?.addEventListener('click', () => {
+        const targetTime = times[idx];
+        userScrollUntil = 0;
+        audio.currentTime = targetTime;
+        updateProgressUI(targetTime);
+        setActiveLine(idx, true);
+        if (audio.paused) {
+          audio.play().catch(() => {});
+        }
+      });
+    });
+
+    // Scrubber pointer drag + keyboard seek
+    function seekFromClientX(clientX: number) {
+      const rect = scrubber!.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const t = frac * duration;
+      audio!.currentTime = t;
+      updateProgressUI(t);
+    }
+
+    scrubber.addEventListener('pointerdown', (e) => {
+      isSeeking = true;
+      root.classList.add('is-seeking');
+      scrubber.setPointerCapture(e.pointerId);
+      seekFromClientX(e.clientX);
+    });
+
+    scrubber.addEventListener('pointermove', (e) => {
+      if (!isSeeking) return;
+      seekFromClientX(e.clientX);
+    });
+
+    const endSeek = () => {
+      if (!isSeeking) return;
+      isSeeking = false;
+      root.classList.remove('is-seeking');
+      if (!audio.paused) {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    scrubber.addEventListener('pointerup', endSeek);
+    scrubber.addEventListener('pointercancel', endSeek);
+
+    scrubber.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const delta = e.key === 'ArrowRight' ? 5 : -5;
+        const next = Math.max(0, Math.min(duration, audio.currentTime + delta));
+        audio.currentTime = next;
+        updateProgressUI(next);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      }
+    });
+  });
+</script>

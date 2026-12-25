@@ -5,20 +5,73 @@
  * preserving the warm ivory ground and right-side classical ink/artwork plates.
  * ========================================================================== */
 
-/* Quiet Single-Axis Homepage Opening */
+/* Quiet Editorial Homepage Opening */
 .home-intro {
-  padding: clamp(2.5rem, 5vw, 3.75rem) 0 clamp(2rem, 3.5vw, 2.5rem);
+  padding: clamp(2.4rem, 4.8vw, 3.5rem) 0 clamp(2rem, 3.5vw, 2.5rem);
   border-bottom: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
+  gap: 1.5rem 2rem;
+  align-items: center;
+}
+
+.home-intro__text {
+  min-width: 0;
 }
 
 .home-intro__title {
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: clamp(1.75rem, 2.8vw, 2.15rem);
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
   color: var(--ink);
+  line-height: 1.12;
+}
+
+.home-intro__title--zh {
+  font-family: 'Signature ZH', var(--font-serif);
+  font-size: clamp(2.7rem, 4.4vw, 3.35rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  display: inline-block;
+  transform: skewX(-6deg);
+  transform-origin: left bottom;
+}
+
+.home-intro__title--en {
+  font-family: 'Signature EN', var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.25rem, 3.6vw, 2.85rem);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+
+.home-intro__art {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.home-intro__art img {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+  opacity: 0.88;
+}
+
+@media (max-width: 740px) {
+  .home-intro {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  .home-intro__art {
+    justify-content: flex-start;
+  }
+
+  .home-intro__art img {
+    max-width: 240px;
+  }
 }
 
 .home-intro__lead {

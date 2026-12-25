@@ -37,7 +37,9 @@ function isCurrent(href: string): boolean {
     {
       !isHome ? (
         <a class="site-brand" href={withBase(`${prefix}/`)} aria-label={t.siteTitle}>
-          <span class="site-brand__name">{t.authorName}</span>
+          <span class:list={['site-brand__name', isEn ? 'site-brand__name--en' : 'site-brand__name--zh']}>
+            {t.authorName}
+          </span>
         </a>
       ) : (
         <span class="site-brand-spacer" aria-hidden="true" />

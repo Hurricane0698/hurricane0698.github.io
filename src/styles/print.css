@@ -359,6 +359,43 @@
     border: 0 !important;
   }
 
+  /* Quiet Listening Plate print fallback */
+  .listening-plate {
+    margin: 12pt 0 14pt !important;
+    padding: 8pt 12pt !important;
+    border: 0 !important;
+    border-left: 1.5pt solid #8f8d84 !important;
+    border-radius: 0 !important;
+    background: #f5f4ed !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lp-deck,
+  .lp-drawer {
+    display: none !important;
+  }
+
+  .lp-print-fallback {
+    display: block !important;
+  }
+
+  .lp-print-head {
+    margin: 0 0 5pt !important;
+    font-family: var(--font-sans);
+    font-size: 8.2pt !important;
+    color: #5e5d59 !important;
+  }
+
+  .lp-print-verse {
+    margin: 0 !important;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 8.8pt !important;
+    line-height: 1.55 !important;
+    color: #1f1e1c !important;
+  }
+
   /* Sidenotes inline in print */
   .sidenote {
     float: none !important;

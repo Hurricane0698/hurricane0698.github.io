@@ -52,6 +52,12 @@ const essayHref = withBase(
           <span aria-hidden="true">·</span>
           <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>
           <span aria-hidden="true">·</span>
+          <a href={SITE.author.x} target="_blank" rel="noopener noreferrer">X</a>
+          <span aria-hidden="true">·</span>
+          <a href={SITE.author.xiaohongshu} target="_blank" rel="noopener noreferrer">
+            {isEn ? 'Xiaohongshu' : '小红书'}
+          </a>
+          <span aria-hidden="true">·</span>
           <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">LinuxDo</a>
           <span aria-hidden="true">·</span>
           <a href={withBase(isEn ? '/en/rss.xml' : '/rss.xml')}>RSS</a>
@@ -59,8 +65,8 @@ const essayHref = withBase(
         <p class="subpage-header__lead">
           {
             isEn
-              ? 'Undergraduate at Harbin Institute of Technology. Working on long-context LLM safety, language modeling systems, and data-centric learning mechanisms.'
-              : '哈尔滨工业大学本科在读。关注长上下文大模型安全与对齐、语言模型底层训练系统，以及有限计算下的学习机制与数据设计。'
+              ? 'Undergraduate at Harbin Institute of Technology. Incoming Pre-training Research Intern at Moonshot AI (Kimi) starting Jan 2027. Focused on pushing the upper bound of intelligence through the co-design of data, architecture, and optimizers.'
+              : '哈尔滨工业大学本科在读，2027 年 1 月起加入月之暗面（Kimi）预训练团队实习。专注通过数据、架构、优化器 co-design 追求更高的智能上限。'
           }
         </p>
       </div>
@@ -88,7 +94,7 @@ const essayHref = withBase(
             <h2 class="cv-section__label" id="cv-about">Overview</h2>
             <div class="cv-content">
               <p class="cv-intro">
-                This site is my personal Research Journal for theoretical explorations, language modeling systems work, and technical essays. I am open to research and algorithm internship opportunities at AI labs—feel free to reach out via email or WeChat (<code>{SITE.author.wechat}</code>).
+                This site is my personal Research Journal for theoretical explorations, language modeling systems work, and technical essays. Starting January 2027, I will join Moonshot AI (Kimi) as a Pre-training Research Intern. Always glad to exchange research ideas—feel free to reach out via email or WeChat (<code>{SITE.author.wechat}</code>).
               </p>
               <dl class="cv-kv" style="margin-top:1.35rem;">
                 <div class="cv-kv__row">
@@ -116,6 +122,22 @@ const essayHref = withBase(
                   <dd>
                     <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">
                       github.com/Hurricane0698
+                    </a>
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>X</dt>
+                  <dd>
+                    <a href={SITE.author.x} target="_blank" rel="noopener noreferrer">
+                      @Isaac_X_YUAN
+                    </a>
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>Xiaohongshu</dt>
+                  <dd>
+                    <a href={SITE.author.xiaohongshu} target="_blank" rel="noopener noreferrer">
+                      xhslink.com/o/6RAXJRNvzkj
                     </a>
                   </dd>
                 </div>
@@ -151,11 +173,6 @@ const essayHref = withBase(
                   <span class="cv-entry__period">2025.09 – 2029.06</span>
                 </div>
                 <p class="cv-entry__sub">B.Eng. Candidate · Harbin, China</p>
-                <ul class="cv-list">
-                  <li>
-                    <strong>Core Coursework:</strong> Calculus, Linear Algebra, Probability Theory and Mathematical Statistics (in progress), Signals and Systems, Introduction to Artificial Intelligence &amp; Computing.
-                  </li>
-                </ul>
               </div>
             </div>
           </section>
@@ -167,9 +184,19 @@ const essayHref = withBase(
               <article class="cv-entry">
                 <div class="cv-entry__head">
                   <h3 class="cv-entry__title">
+                    Moonshot AI (Kimi) · Pre-training Research Intern
+                  </h3>
+                  <span class="cv-entry__period">2027.01 –</span>
+                </div>
+                <p class="cv-entry__sub">Pre-training Team · Starting Jan 2027</p>
+              </article>
+
+              <article class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3 class="cv-entry__title">
                     The University of Hong Kong (HKU) · AI Safety Research
                   </h3>
-                  <span class="cv-entry__period">2026.06 – Present</span>
+                  <span class="cv-entry__period">2026.06 – 2026.12</span>
                 </div>
                 <p class="cv-entry__sub">
                   HKU NLP group (advised by a PhD student) · Long-Context LLM Safety &amp; Alignment
@@ -342,7 +369,7 @@ const essayHref = withBase(
             <h2 class="cv-section__label" id="cv-about">简介</h2>
             <div class="cv-content">
               <p class="cv-intro">
-                这里是我长期维护的个人 Research Journal，用于沉淀关于语言模型学习机制、底层训练系统与安全对齐的思考与实验记录。目前开放 AI Lab 研究与算法实习交流，欢迎通过邮件或微信（<code>{SITE.author.wechat}</code>）联系。
+                这里是我长期维护的个人 Research Journal，用于沉淀关于语言模型学习机制、底层训练系统与安全对齐的思考与实验记录。2027 年 1 月起加入月之暗面（Kimi）预训练团队实习，欢迎通过邮件或微信（<code>{SITE.author.wechat}</code>）交流研究想法。
               </p>
               <dl class="cv-kv" style="margin-top:1.35rem;">
                 <div class="cv-kv__row">
@@ -370,6 +397,22 @@ const essayHref = withBase(
                   <dd>
                     <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">
                       github.com/Hurricane0698
+                    </a>
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>X</dt>
+                  <dd>
+                    <a href={SITE.author.x} target="_blank" rel="noopener noreferrer">
+                      @Isaac_X_YUAN
+                    </a>
+                  </dd>
+                </div>
+                <div class="cv-kv__row">
+                  <dt>小红书</dt>
+                  <dd>
+                    <a href={SITE.author.xiaohongshu} target="_blank" rel="noopener noreferrer">
+                      xhslink.com/o/6RAXJRNvzkj
                     </a>
                   </dd>
                 </div>
@@ -403,11 +446,6 @@ const essayHref = withBase(
                   <span class="cv-entry__period">2025.09 – 2029.06</span>
                 </div>
                 <p class="cv-entry__sub">工学本科在读 · Harbin Institute of Technology</p>
-                <ul class="cv-list">
-                  <li>
-                    <strong>核心课程：</strong>微积分、线性代数、概率论与数理统计（在修）、信号与系统、人工智能与计算机导论。
-                  </li>
-                </ul>
               </div>
             </div>
           </section>
@@ -418,8 +456,16 @@ const essayHref = withBase(
             <div class="cv-content">
               <article class="cv-entry">
                 <div class="cv-entry__head">
+                  <h3 class="cv-entry__title">月之暗面（Kimi）· 预训练研究实习生</h3>
+                  <span class="cv-entry__period">2027.01 –</span>
+                </div>
+                <p class="cv-entry__sub">预训练团队 · 2027 年 1 月起</p>
+              </article>
+
+              <article class="cv-entry">
+                <div class="cv-entry__head">
                   <h3 class="cv-entry__title">香港大学 NLP 团队 · AI Safety 研究</h3>
-                  <span class="cv-entry__period">2026.06 – 至今</span>
+                  <span class="cv-entry__period">2026.06 – 2026.12</span>
                 </div>
                 <p class="cv-entry__sub">
                   博士生指导 · Long-Context LLM Safety &amp; Alignment
