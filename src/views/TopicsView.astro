@@ -38,11 +38,6 @@ const topics = [...topicMap.entries()].sort((a, b) => {
   <div class="page-shell">
     <header class="subpage-header">
       <h1 class="subpage-header__title">{t.topics.title}</h1>
-      <p class="subpage-header__lead">
-        {t.topics.leadBefore}{' '}
-        <code>{isEn ? '[[Topic]]' : '[[知识/主题/...]]'}</code>{' '}
-        {t.topics.leadAfter}
-      </p>
     </header>
 
     <ul class="topics-list">

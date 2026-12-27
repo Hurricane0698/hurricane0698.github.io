@@ -16,7 +16,7 @@ const rssHref = withBase(isEn ? '/en/rss.xml' : '/rss.xml');
 
 <footer class="site-footer">
   <div class="page-shell site-footer__inner">
-    <span class="site-footer__copy">
+    <span class="site-footer__copy" data-stats-trigger>
       © {year} {t.authorName}
       <span class="site-footer__sep" aria-hidden="true">·</span>
       <a href={SITE.defaultLicense.url} target="_blank" rel="noopener noreferrer">
@@ -32,4 +32,99 @@ const rssHref = withBase(isEn ? '/en/rss.xml' : '/rss.xml');
       <a href={withBase(`${prefix}/about/`)}>{t.footer.about}</a>
     </nav>
   </div>
+
+  <!-- Hidden by default for all public visitors; author can toggle via Alt+Shift+S, ?stats=1, or triple-clicking copyright -->
+  <div class="page-shell author-stats-bar" data-author-stats hidden>
+    <div class="author-stats-bar__inner">
+      <span>
+        {isEn ? 'Page' : '本页'}{' '}
+        <strong id="vercount_value_page_pv">—</strong>{' '}
+        {isEn ? 'views' : '次阅读'}
+      </span>
+      <span class="site-footer__sep" aria-hidden="true">·</span>
+      <span>
+        {isEn ? 'Site' : '全站'}{' '}
+        <strong id="vercount_value_site_pv">—</strong> PV /{' '}
+        <strong id="vercount_value_site_uv">—</strong> UV
+      </span>
+      <span class="site-footer__sep" aria-hidden="true">·</span>
+      <a href="https://vercount.one" target="_blank" rel="noopener noreferrer">
+        {isEn ? 'Vercount ↗' : 'Vercount 后台 ↗'}
+      </a>
+    </div>
+  </div>
 </footer>
+
+<script>
+  (() => {
+    const STORAGE_KEY = 'rj_author_stats';
+    const bar = document.querySelector<HTMLElement>('[data-author-stats]');
+    const trigger = document.querySelector<HTMLElement>('[data-stats-trigger]');
+
+    // Silently log production traffic via Vercount (skip localhost/file dev sessions)
+    const host = location.hostname;
+    const isLocal =
+      !host ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '[::1]' ||
+      host.endsWith('.local');
+
+    if (!isLocal && !document.querySelector('script[data-vercount-loader]')) {
+      const s = document.createElement('script');
+      s.src = 'https://events.vercount.one/js';
+      s.defer = true;
+      s.dataset.vercountLoader = '1';
+      document.head.appendChild(s);
+    }
+
+    if (!bar) return;
+
+    const setVisible = (show: boolean) => {
+      bar.hidden = !show;
+      try {
+        if (show) localStorage.setItem(STORAGE_KEY, '1');
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+    };
+
+    // URL query override: ?stats=1 or ?stats=0
+    const params = new URLSearchParams(location.search);
+    if (params.get('stats') === '1') {
+      setVisible(true);
+    } else if (params.get('stats') === '0') {
+      setVisible(false);
+    } else {
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === '1') bar.hidden = false;
+      } catch {}
+    }
+
+    // Keyboard shortcut: Alt + Shift + S
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey && e.shiftKey && e.code === 'KeyS') {
+        e.preventDefault();
+        setVisible(Boolean(bar.hidden));
+      }
+    });
+
+    // Subtle author easter egg: triple-click footer copyright text (ignoring link clicks)
+    if (trigger) {
+      let clicks = 0;
+      let timer = 0;
+      trigger.addEventListener('click', (e) => {
+        if ((e.target as Element | null)?.closest('a')) return;
+        clicks++;
+        window.clearTimeout(timer);
+        if (clicks >= 3) {
+          clicks = 0;
+          setVisible(Boolean(bar.hidden));
+        } else {
+          timer = window.setTimeout(() => {
+            clicks = 0;
+          }, 600);
+        }
+      });
+    }
+  })();
+</script>

@@ -70,8 +70,8 @@ export const UI = {
     home: {
       kicker: '',
       title: '杨俊峰',
-      interests: ['技术', '人文哲思', '爱与感受', '商业'],
-      lead: '技术 · 人文哲思 · 爱与感受 · 商业',
+      interests: ['科学', '技术', '人文哲思', '爱与感受', '商业'],
+      lead: '科学 · 技术 · 人文哲思 · 爱与感受 · 商业',
       aboutLink: '关于与简历',
       rssLink: '订阅 RSS',
       featuredLabel: '代表作',
@@ -219,8 +219,8 @@ export const UI = {
     home: {
       kicker: '',
       title: 'Junfeng Yang',
-      interests: ['Technology', 'Humanities', 'Love & Feeling', 'Business'],
-      lead: 'Technology · Humanities · Love & Feeling · Business',
+      interests: ['Science', 'Technology', 'Humanities', 'Love & Feeling', 'Business'],
+      lead: 'Science · Technology · Humanities · Love & Feeling · Business',
       aboutLink: 'About & CV',
       rssLink: 'Subscribe via RSS',
       featuredLabel: 'Featured',

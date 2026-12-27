@@ -347,6 +347,30 @@ a {
   }
 }
 
+/* Private author-only Vercount readout (hidden from public visitors by default) */
+.author-stats-bar[hidden] {
+  display: none;
+}
+
+.author-stats-bar__inner {
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.author-stats-bar__inner strong {
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
 /* Understated inline copy action (e.g. WeChat ID) */
 .inline-copy-btn {
   padding: 0;
