@@ -18,327 +18,483 @@ const essayHref = withBase(
     ? '/en/articles/how-learning-is-possible-and-designed/'
     : '/articles/how-learning-is-possible-and-designed/',
 );
+const yearEndHref = withBase(
+  isEn ? '/en/articles/2026-year-end-review/' : '/articles/2026-year-end-review/',
+);
+const rssHref = withBase(isEn ? '/en/rss.xml' : '/rss.xml');
 ---
 
 <BaseLayout
-  title={`${isEn ? 'About & CV' : '关于与简历'} · ${t.siteTitle}`}
+  title={`${isEn ? 'About' : '关于'} · ${t.siteTitle}`}
   description={
     isEn
-      ? 'Background, research experience, independent writing, and open-source systems projects of Junfeng Yang (Harbin Institute of Technology).'
-      : '杨俊峰（Junfeng Yang）的教育背景、科研经历、独立研究写作与开源项目经历。'
+      ? 'Background, research interests, writing, and open-source systems work of Junfeng Yang (Harbin Institute of Technology, incoming Moonshot AI Kimi Pre-training).'
+      : '杨俊峰（Junfeng Yang）的个人简介、研究经历、独立写作与开源系统项目。'
   }
   lang={lang}
   alternateHref={alternateHref}
   ogImage={portraitImg.src}
 >
-  <div class="page-shell">
-    <header class="subpage-header about-hero">
-      <div>
-        <h1 class="subpage-header__title">
-          {isEn ? `${SITE.author.nameEn} · ${SITE.author.name}` : `${SITE.author.name} · ${SITE.author.nameEn}`}
-        </h1>
-        <p class="about-contact">
-          <a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a>
-          <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            class="inline-copy-btn"
-            data-copy-text={SITE.author.wechat}
-            data-copied-label={isEn ? 'Copied WeChat ID' : '已复制微信号'}
-            title={isEn ? 'Click to copy WeChat ID' : '点击复制微信号'}
-          >
-            {isEn ? `WeChat: ${SITE.author.wechat}` : `微信：${SITE.author.wechat}`}
-          </button>
-          <span aria-hidden="true">·</span>
-          <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-          <span aria-hidden="true">·</span>
-          <a href={SITE.author.x} target="_blank" rel="noopener noreferrer">X</a>
-          <span aria-hidden="true">·</span>
-          <a href={SITE.author.xiaohongshu} target="_blank" rel="noopener noreferrer">
-            {isEn ? 'Xiaohongshu' : '小红书'}
-          </a>
-          <span aria-hidden="true">·</span>
-          <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">LinuxDo</a>
-          <span aria-hidden="true">·</span>
-          <a href={withBase(isEn ? '/en/rss.xml' : '/rss.xml')}>RSS</a>
-        </p>
-        <p class="subpage-header__lead">
-          {
-            isEn
-              ? 'Undergraduate at Harbin Institute of Technology. Incoming Pre-training Research Intern at Moonshot AI (Kimi) starting Jan 2027. Focused on pushing the upper bound of intelligence through the co-design of data, architecture, and optimizers.'
-              : '哈尔滨工业大学本科在读，2027 年 1 月起加入月之暗面（Kimi）预训练团队实习。专注通过数据、架构、优化器 co-design 追求更高的智能上限。'
-          }
-        </p>
-      </div>
-
-      <figure class="about-portrait">
+  <div class="page-shell about-page" id="top">
+    <!-- Hero / Bio: Unified Swiss Two-Column Spine -->
+    <header class="about-hero" id="about">
+      <figure
+        class="about-portrait"
+        tabindex="0"
+        aria-label={isEn ? 'Portrait of Junfeng Yang, Harbin 2026' : '杨俊峰个人肖像，哈尔滨 2026'}
+      >
         <div class="about-portrait__frame">
           <Image
             src={portraitImg}
             alt={isEn ? 'Portrait of Junfeng Yang' : '杨俊峰个人肖像'}
-            widths={[240, 360, 540]}
-            sizes="(max-width: 720px) 124px, 172px"
+            widths={[240, 384, 576]}
+            sizes="(max-width: 720px) 104px, 192px"
             loading="eager"
             fetchpriority="high"
           />
+          <figcaption class="about-portrait__caption">
+            <span>{isEn ? 'Harbin, China' : '哈尔滨'}</span>
+            <span class="about-portrait__year">2026</span>
+          </figcaption>
         </div>
-        <figcaption>{isEn ? 'Harbin, 2026' : '哈尔滨 · 2026'}</figcaption>
       </figure>
+
+      <div class="about-name-row">
+        <h1 class="about-name">
+          {
+            isEn ? (
+              <>
+                <span class="about-name__primary">{SITE.author.nameEn}</span>
+                <span class="about-name__secondary" lang="zh-CN">{SITE.author.name}</span>
+              </>
+            ) : (
+              <>
+                <span class="about-name__primary">{SITE.author.name}</span>
+                <span class="about-name__secondary" lang="en">{SITE.author.nameEn}</span>
+              </>
+            )
+          }
+        </h1>
+      </div>
+
+      <div class="about-bio">
+        {
+          isEn ? (
+            <>
+              <p>
+                I am an undergraduate in Robotics &amp; Intelligent Equipment at{' '}
+                <a href="https://en.hit.edu.cn/" target="_blank" rel="noopener noreferrer">
+                  Harbin Institute of Technology
+                </a>
+                . Starting January 2027, I will join{' '}
+                <a href="https://www.moonshot.ai/" target="_blank" rel="noopener noreferrer">
+                  Moonshot AI (Kimi)
+                </a>{' '}
+                as a Pre-training Research Intern.
+              </p>
+              <p>
+                My research focuses on pushing the upper bound of intelligence through the{' '}
+                <strong>co-design of data, architecture, and optimizers</strong>. Previously, I
+                worked remotely with the HKU NLP group on LLM safety, evaluation, and mechanistic
+                interpretability, built language modeling and Triton kernels from scratch, and
+                created the open-source writing system{' '}
+                <a
+                  href="https://github.com/Hurricane0698/novelwriter"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  NovelWriter
+                </a>
+                .
+              </p>
+              <p>
+                This Research Journal gathers my essays on learning theory, training systems, and
+                human judgment in the AI era. Always glad to trade notes—feel free to write by email
+                or reach out on WeChat.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                我是哈尔滨工业大学机器人与智能装备专业的本科生。2027 年 1 月起，我将加入<a
+                  href="https://www.moonshot.cn/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="about-nowrap"
+                >月之暗面（Kimi）</a>预训练团队担任研究实习生。
+              </p>
+              <p>
+                我关注如何通过<strong>数据、架构与优化器的协同设计（co-design）</strong>追求更高的智能上限。此前我曾作为远程研究助理参与香港大学 NLP 团队的 AI 安全与可解释性研究，从零手写语言模型训练栈与 Triton 算子，并开发了开源长篇写作系统{' '}
+                <a
+                  href="https://github.com/Hurricane0698/novelwriter"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  NovelWriter
+                </a>
+                。
+              </p>
+              <p>
+                这座 Research Journal 记录着我在学习理论、训练系统与技术人文上的长期笔记。在算法飞速演进的时代，我依然在意思考的质感、审美与人的主体性——欢迎随时通过邮件或微信交流想法。
+              </p>
+            </>
+          )
+        }
+      </div>
+
+      <nav class="about-links" aria-label={isEn ? 'Contact and profiles' : '联系方式与主页'}>
+        <a href={`mailto:${SITE.author.email}`} title={SITE.author.email}>
+          {isEn ? 'Email' : '邮箱'}
+        </a>
+        <span class="about-links__dot" aria-hidden="true" />
+        <button
+          type="button"
+          class="about-copy-link"
+          data-copy-text={SITE.author.wechat}
+          data-copied-label={isEn ? 'WeChat copied' : '已复制微信号'}
+          title={isEn ? `Click to copy WeChat ID: ${SITE.author.wechat}` : `点击复制微信号：${SITE.author.wechat}`}
+        >
+          {isEn ? `WeChat (${SITE.author.wechat})` : `微信 (${SITE.author.wechat})`}
+        </button>
+        <span class="about-links__dot" aria-hidden="true" />
+        <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="about-links__dot" aria-hidden="true" />
+        <a href={SITE.author.x} target="_blank" rel="noopener noreferrer">X</a>
+        <span class="about-links__dot" aria-hidden="true" />
+        <a href={SITE.author.xiaohongshu} target="_blank" rel="noopener noreferrer">
+          {isEn ? 'Xiaohongshu' : '小红书'}
+        </a>
+        <span class="about-links__dot" aria-hidden="true" />
+        <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">LinuxDo</a>
+        <span class="about-links__dot" aria-hidden="true" />
+        <a href={rssHref}>RSS</a>
+      </nav>
     </header>
 
     {
       isEn ? (
         <>
-          <!-- Overview & Links (EN) -->
-          <section class="cv-section" aria-labelledby="cv-about">
-            <h2 class="cv-section__label" id="cv-about">Overview</h2>
-            <div class="cv-content">
-              <p class="cv-intro">
-                This site is my personal Research Journal for theoretical explorations, language modeling systems work, and technical essays. Starting January 2027, I will join Moonshot AI (Kimi) as a Pre-training Research Intern. Always glad to exchange research ideas—feel free to reach out via email or WeChat (<code>{SITE.author.wechat}</code>).
-              </p>
-              <dl class="cv-kv" style="margin-top:1.35rem;">
-                <div class="cv-kv__row">
-                  <dt>Email</dt>
-                  <dd>
-                    <a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>WeChat</dt>
-                  <dd>
-                    <button
-                      type="button"
-                      class="inline-copy-btn"
-                      data-copy-text={SITE.author.wechat}
-                      data-copied-label="Copied"
-                      title="Click to copy WeChat ID"
+          <!-- Recent (EN) -->
+          <section class="about-section" aria-labelledby="sec-recent">
+            <h2 class="about-section__heading" id="sec-recent">Recent</h2>
+            <div class="about-section__body">
+              <ul class="about-timeline">
+                <li class="about-timeline__row">
+                  <span>
+                    Joining <strong>Moonshot AI (Kimi)</strong> as a Pre-training Research Intern.
+                  </span>
+                  <time datetime="2027-01">Jan 2027</time>
+                </li>
+                <li class="about-timeline__row">
+                  <span>
+                    Published{' '}
+                    <a href={essayHref}>How Is Learning Possible, and How Can It Be Designed?</a>{' '}
+                    and <a href={yearEndHref}>2026 Year-End Review</a>.
+                  </span>
+                  <time datetime="2026-12">Dec 2026</time>
+                </li>
+                <li class="about-timeline__row">
+                  <span>
+                    Joined the HKU NLP group as a remote RA, spanning long-context safety SFT,
+                    multi-turn evaluation, and agentic misalignment interpretability.
+                  </span>
+                  <time datetime="2026-06">Jun 2026</time>
+                </li>
+                <li class="about-timeline__row">
+                  <span>
+                    Open-source project{' '}
+                    <a
+                      href="https://github.com/Hurricane0698/novelwriter"
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      {SITE.author.wechat}
-                    </button>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>GitHub</dt>
-                  <dd>
-                    <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">
-                      github.com/Hurricane0698
-                    </a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>X</dt>
-                  <dd>
-                    <a href={SITE.author.x} target="_blank" rel="noopener noreferrer">
-                      @Isaac_X_YUAN
-                    </a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>Xiaohongshu</dt>
-                  <dd>
-                    <a href={SITE.author.xiaohongshu} target="_blank" rel="noopener noreferrer">
-                      xhslink.com/o/6RAXJRNvzkj
-                    </a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>Community</dt>
-                  <dd>
-                    <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">
-                      linux.do/u/xyuan_issac
-                    </a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>Syndication</dt>
-                  <dd>
-                    <a href={withBase('/en/rss.xml')}>RSS 2.0 Feed (EN)</a>
-                    {' · '}
-                    <a href={withBase('/rss.xml')}>RSS 2.0 Feed (ZH)</a>
-                  </dd>
-                </div>
-              </dl>
+                      NovelWriter
+                    </a>{' '}
+                    surpassed 300+ GitHub stars.
+                  </span>
+                  <time datetime="2026-03">Mar 2026</time>
+                </li>
+              </ul>
             </div>
           </section>
 
-          <!-- Education (EN) -->
-          <section class="cv-section" aria-labelledby="cv-edu">
-            <h2 class="cv-section__label" id="cv-edu">Education</h2>
-            <div class="cv-content">
-              <div class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
-                    Harbin Institute of Technology · Robotics &amp; Intelligent Equipment
-                  </h3>
-                  <span class="cv-entry__period">2025.09 – 2029.06</span>
+          <!-- Background (EN) -->
+          <section class="about-section" aria-labelledby="sec-background">
+            <h2 class="about-section__heading" id="sec-background">Background</h2>
+            <div class="about-section__body">
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">Moonshot AI (Kimi)</h3>
+                  <span class="about-entry__period">2027.01 –</span>
                 </div>
-                <p class="cv-entry__sub">B.Eng. Candidate · Harbin, China</p>
-              </div>
-            </div>
-          </section>
-
-          <!-- Research Experience (EN) -->
-          <section class="cv-section" aria-labelledby="cv-research">
-            <h2 class="cv-section__label" id="cv-research">Research Experience</h2>
-            <div class="cv-content">
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
-                    Moonshot AI (Kimi) · Pre-training Research Intern
-                  </h3>
-                  <span class="cv-entry__period">2027.01 –</span>
-                </div>
-                <p class="cv-entry__sub">Pre-training Team · Starting Jan 2027</p>
-              </article>
-
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
-                    The University of Hong Kong (HKU) · AI Safety Research
-                  </h3>
-                  <span class="cv-entry__period">2026.06 – 2026.12</span>
-                </div>
-                <p class="cv-entry__sub">
-                  HKU NLP group (advised by a PhD student) · Long-Context LLM Safety &amp; Alignment
+                <p class="about-entry__sub">
+                  Pre-training Research Intern · Data, architecture, and optimizer co-design
                 </p>
-                <ul class="cv-list">
-                  <li>
-                    Investigating long-context LLM safety, jailbreak robustness, and safety generalization across extended input horizons.
-                  </li>
-                  <li>
-                    Conducting LoRA-based SFT experiments on <strong>Qwen2.5-7B</strong> to study how training context length and data organization affect long-context safety alignment.
-                  </li>
-                  <li>
-                    Evaluating the trade-off between <strong>Attack Success Rate (ASR)</strong> and <strong>Over-refusal</strong>, analyzing unintended behavioral shifts introduced by safety fine-tuning.
-                  </li>
-                  <li>
-                    Recent research interests extend to <strong>misalignment</strong> and <strong>interpretability</strong>.
-                  </li>
-                </ul>
+              </article>
+
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">The University of Hong Kong (HKU)</h3>
+                  <span class="about-entry__period">2026.06 – 2026.12</span>
+                </div>
+                <p class="about-entry__sub">
+                  Remote Research Assistant · HKU NLP Group (advised by a PhD student) · Safety
+                  Alignment, Evaluation &amp; Interpretability
+                </p>
+                <p class="about-entry__summary">
+                  Evolved from long-context and multi-turn safety fine-tuning to auditing agentic
+                  misalignment benchmarks and isolating latent evaluation awareness via
+                  residual-stream steering.
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>Research details</span>
+                  </summary>
+                  <ul class="about-list">
+                    <li>
+                      <strong>Long-Context Safety Alignment &amp; Strategy Routing (Jun – Sep):</strong>{' '}
+                      Ran LoRA SFT and controlled <code>2K–120K</code> diagnostics on{' '}
+                      <strong>Qwen2.5-7B-Instruct</strong> across{' '}
+                      <code>direct / bounded / refuse</code> policies; introduced bidirectional
+                      error-prefix recovery (<code>V7</code>) to mitigate over-refusal and
+                      fictional-task regressions while diagnosing NLL-vs-generation mismatch.
+                    </li>
+                    <li>
+                      <strong>Multi-Turn Fairness &amp; Customer-Service Evaluation (Sep):</strong>{' '}
+                      Audited refusal-keyword shortcuts in <code>FairMT-10K</code> and ran a
+                      120-dialogue, 5-turn transfer study (1,800 rollouts), alongside scoping
+                      multi-turn policy and tool-boundary safety evaluations for telecom agents.
+                    </li>
+                    <li>
+                      <strong>Agentic Misalignment Audit &amp; Evaluation Awareness (Oct – Dec):</strong>{' '}
+                      Audited <code>AM-Bench</code> across open-weight reasoning models (735
+                      rollouts); combined a 462-trace CoT audit, <code>Heretic</code>{' '}
+                      refusal-ablation controls (100% → 8.3% refusal with minimal misalignment
+                      shift), and natural scenario rewrites to rule out general refusal transfer and
+                      identify sandbox evaluation awareness.
+                    </li>
+                    <li>
+                      <strong>Residual-Stream Activation Steering (Dec):</strong> Extracted an{' '}
+                      <code>Eval vs. Deploy</code> direction at layers 15–17 of{' '}
+                      <strong>Qwen3-14B</strong> (held-out AUROC 1.0000); bidirectional steering
+                      shifted explicit misalignment monotonically 6× (6.7% → 13.3% → 40.0%,
+                      non-compliance up to 53.3%) while preserving tool use and benign capability,
+                      demonstrating that latent evaluation awareness systematically depresses static
+                      benchmark risk estimates.
+                    </li>
+                  </ul>
+                </details>
+              </article>
+
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">Harbin Institute of Technology</h3>
+                  <span class="about-entry__period">2025.09 – 2029.06</span>
+                </div>
+                <p class="about-entry__sub">
+                  B.Eng. Candidate in Robotics &amp; Intelligent Equipment · Harbin, China
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>Honors &amp; awards</span>
+                  </summary>
+                  <ul class="about-honors">
+                    <li>
+                      <span class="about-honors__tag">Physics</span>
+                      <span>Provincial First Prize, Chinese Physics Olympiad (CPhO)</span>
+                    </li>
+                    <li>
+                      <span class="about-honors__tag">Math</span>
+                      <span>Municipal First Prize, High School Mathematics Olympiad</span>
+                    </li>
+                  </ul>
+                </details>
               </article>
             </div>
           </section>
 
-          <!-- Selected Research Writing (EN) -->
-          <section class="cv-section" aria-labelledby="cv-writing">
-            <h2 class="cv-section__label" id="cv-writing">Selected Research Writing</h2>
-            <div class="cv-content">
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
+          <!-- Selected Work (EN) -->
+          <section class="about-section" aria-labelledby="sec-work">
+            <h2 class="about-section__heading" id="sec-work">Selected Work</h2>
+            <div class="about-section__body">
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">
                     <a href={essayHref}>
                       How Is Learning Possible, and How Can It Be Designed?
                     </a>
                   </h3>
-                  <span class="cv-entry__period">2026.12</span>
+                  <span class="about-entry__period">2026.12</span>
                 </div>
-                <p class="cv-entry__sub">
-                  Independent Research Essay ·{' '}
+                <p class="about-entry__sub">
+                  Independent Research Essay · DOI 10.5281/zenodo.24888383 ·{' '}
                   <a href={essayHref}>Read online</a>
                 </p>
-                <ul class="cv-list">
-                  <li>
-                    Examines learning mechanisms in intelligent systems from the perspective of structural learning, information compression, and generalization under finite compute and representation capacity.
-                  </li>
-                  <li>
-                    Analyzes how data structure and invertible representations alter the learnability of information for compute-limited learners without increasing total Shannon information, contrasting structure-revealing and structure-inducing data design.
-                  </li>
-                  <li>
-                    Synthesizes Pretraining, SFT, RL, In-context Learning, and Meta-learning within a unified pipeline view, connecting training objectives, data distributions, representation competition, and goal generalization.
-                  </li>
-                </ul>
+                <p class="about-entry__summary">
+                  A monograph examining structural learning, information compression, and
+                  generalization under finite compute—synthesizing pretraining, SFT, RL, in-context
+                  learning, and meta-learning in a unified pipeline view.
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>Core thesis</span>
+                  </summary>
+                  <ul class="about-list">
+                    <li>
+                      Maps the structural competition among training objectives, data distributions,
+                      representation learning, and finite compute budgets.
+                    </li>
+                    <li>
+                      Analyzes how data structure and invertible representations alter learnability
+                      without increasing Shannon information, contrasting structure-revealing vs.
+                      structure-inducing data design.
+                    </li>
+                    <li>
+                      Connects capability generalization and goal generalization across the modern
+                      LLM training pipeline.
+                    </li>
+                  </ul>
+                </details>
               </article>
-            </div>
-          </section>
 
-          <!-- Technical & Open-Source Projects (EN) -->
-          <section class="cv-section" aria-labelledby="cv-projects">
-            <h2 class="cv-section__label" id="cv-projects">Selected Projects</h2>
-            <div class="cv-content">
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
-                    Stanford CS336: Language Modeling from Scratch
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">
+                    <a
+                      href="https://github.com/Hurricane0698/TransformerLM-from-scratch"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Stanford CS336: Language Modeling from Scratch
+                    </a>
                   </h3>
-                  <span class="cv-entry__period">2026.05 – 2026.07</span>
+                  <span class="about-entry__period">2026.05 – 2026.07</span>
                 </div>
-                <p class="cv-entry__sub">
-                  Assignment 1 + Assignment 2 (through DDP) ·{' '}
+                <p class="about-entry__sub">
+                  B200 / H200 · Triton FlashAttention-2 · Overlapped DDP ·{' '}
                   <a
                     href="https://github.com/Hurricane0698/TransformerLM-from-scratch"
                     target="_blank"
                     rel="noopener noreferrer"
-                    style="white-space:nowrap;"
                   >
-                    Hurricane0698/TransformerLM-from-scratch
+                    GitHub
                   </a>
                 </p>
-                <ul class="cv-list">
-                  <li>
-                    <strong>End-to-End TransformerLM &amp; Ablations (Assignment 1):</strong> Implemented BPE tokenizer, RMSNorm, RoPE, Causal MHA, SwiGLU FFN, cross-entropy, AdamW, cosine schedule, gradient clipping, and <code>np.memmap</code> data pipeline from scratch. Ran LR sweeps and architecture ablations (Pre-Norm / Post-Norm / no-RMSNorm) on a ~17M model (4L, <code>d_model=512</code>), training ~328M TinyStories tokens on a single B200 (best val loss 1.3637, ~225k tok/s, 98–99% GPU utilization), alongside temperature / top-k / top-p decoding comparisons.
-                  </li>
-                  <li>
-                    <strong>Profiling &amp; FlashAttention-2 in Triton (Assignment 2):</strong> Profiled Small–10B models via Nsight Systems and PyTorch Memory Snapshot to break down forward/backward kernels and BF16 activation memory (~1628.8 MiB/block, with softmax accounting for ~63%). Implemented tiled FlashAttention-2 forward and recomputation backward kernels in Triton; a 27-config sweep on B200 found <code>64×64×8</code> achieving 9.40× F+B speedup over naive PyTorch SDPA (13.41 ms vs. 126.07 ms) and 2.90× over Triton-fwd + compiled-bwd at <code>N=65536, d=64</code> (BF16 causal).
-                  </li>
-                  <li>
-                    <strong>Distributed Data Parallelism (Assignment 2):</strong> Benchmarked single-node NCCL all-reduce latency across 2/4/6 H200 GPUs (1 MiB–1 GiB); implemented Naive DDP, Flat-buffer Batched DDP, and Overlapped DDP via <code>register_post_accumulate_grad_hook</code>, reducing 2×H200 XL step latency from 739.5 ms to 699.2 ms (-5.45%).
-                  </li>
-                </ul>
+                <p class="about-entry__summary">
+                  Implemented an end-to-end TransformerLM, custom tiled FlashAttention-2 Triton
+                  kernels (9.40× F+B speedup on B200), and overlapped multi-GPU DDP from scratch.
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>Implementation &amp; benchmarks</span>
+                  </summary>
+                  <ul class="about-list">
+                    <li>
+                      <strong>End-to-End TransformerLM &amp; Ablations (Assignment 1):</strong>{' '}
+                      Implemented BPE tokenizer, RMSNorm, RoPE, Causal MHA, SwiGLU FFN,
+                      cross-entropy, AdamW, cosine schedule, gradient clipping, and{' '}
+                      <code>np.memmap</code> data pipeline from scratch. Ran LR sweeps and
+                      architecture ablations (Pre-Norm / Post-Norm / no-RMSNorm) on a ~17M model
+                      (4L, <code>d_model=512</code>), training ~328M TinyStories tokens on a single
+                      B200 (best val loss 1.3637, ~225k tok/s, 98–99% GPU utilization), alongside
+                      temperature / top-k / top-p decoding comparisons.
+                    </li>
+                    <li>
+                      <strong>Profiling &amp; FlashAttention-2 in Triton (Assignment 2):</strong>{' '}
+                      Profiled Small–10B models via Nsight Systems and PyTorch Memory Snapshot to
+                      break down forward/backward kernels and BF16 activation memory (~1628.8
+                      MiB/block, softmax ~63%). Implemented tiled FlashAttention-2 forward and
+                      recomputation backward kernels in Triton; a 27-config sweep on B200 found{' '}
+                      <code>64×64×8</code> achieving 9.40× F+B speedup over naive PyTorch SDPA
+                      (13.41 ms vs. 126.07 ms) and 2.90× over Triton-fwd + compiled-bwd at{' '}
+                      <code>N=65536, d=64</code> (BF16 causal).
+                    </li>
+                    <li>
+                      <strong>Distributed Data Parallelism (Assignment 2):</strong> Benchmarked
+                      single-node NCCL all-reduce latency across 2/4/6 H200 GPUs (1 MiB–1 GiB);
+                      implemented Naive DDP, Flat-buffer Batched DDP, and Overlapped DDP via{' '}
+                      <code>register_post_accumulate_grad_hook</code>, reducing 2×H200 XL step
+                      latency from 739.5 ms to 699.2 ms (-5.45%).
+                    </li>
+                  </ul>
+                </details>
               </article>
 
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
-                    NovelWriter: Structured World-Model-Driven Long-Form AI Writing System
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">
+                    <a
+                      href="https://github.com/Hurricane0698/novelwriter"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      NovelWriter
+                    </a>
                   </h3>
-                  <span class="cv-entry__period">2025.12 – 2026.03</span>
+                  <span class="about-entry__period">2025.12 – 2026.03</span>
                 </div>
-                <p class="cv-entry__sub">
-                  Independent / Open-Source · 300+ GitHub Stars, 60+ Forks ·{' '}
+                <p class="about-entry__sub">
+                  Open-Source · 300+ Stars, 60+ Forks · Rust / PyO3 ·{' '}
                   <a
                     href="https://github.com/Hurricane0698/novelwriter"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Hurricane0698/novelwriter
+                    GitHub
                   </a>
                 </p>
-                <ul class="cv-list">
-                  <li>
-                    <strong>Structured Memory &amp; Tooling:</strong> Designed a three-tier external memory (<em>World System — Entities — Relations</em>) with dynamic context assembly and a Find–Open–Read agent retrieval toolchain to mitigate context forgetting and lore drift in long-form generation.
-                  </li>
-                  <li>
-                    <strong>Retrieval Evaluation &amp; Compression:</strong> Built a 5-novel benchmark (4,417 chapters / 14.65M Chinese characters; 407 entity and 465 relation anchors) evaluated with Precision, Recall, NDCG, and MRR. Under a Top-64 entity / Top-96 relation budget, improved entity hits from 36/407 to 80/407 (Precision 14.1% → 31.3%) and compressed candidate prompt tokens by ~51.3% on a 6.38M-character evaluation set.
-                  </li>
-                  <li>
-                    <strong>Systems Performance:</strong> Rewrote candidate scanning, co-occurrence counting, and state-index construction in Rust/PyO3, reaching ~417 ms build time and 144 MB peak RSS on a 5.24M-character corpus.
-                  </li>
-                </ul>
+                <p class="about-entry__summary">
+                  A structured world-model-driven long-form AI writing system featuring three-tier
+                  external memory, a 14.65M-character retrieval benchmark, and a Rust/PyO3 indexing
+                  engine.
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>Architecture &amp; evaluation</span>
+                  </summary>
+                  <ul class="about-list">
+                    <li>
+                      <strong>Structured Memory &amp; Tooling:</strong> Designed a three-tier
+                      external memory (<em>World System — Entities — Relations</em>) with dynamic
+                      context assembly and a Find–Open–Read agent retrieval toolchain to mitigate
+                      context forgetting and lore drift in long-form generation.
+                    </li>
+                    <li>
+                      <strong>Retrieval Evaluation &amp; Compression:</strong> Built a 5-novel
+                      benchmark (4,417 chapters / 14.65M Chinese characters; 407 entity and 465
+                      relation anchors) evaluated with Precision, Recall, NDCG, and MRR. Under a
+                      Top-64 entity / Top-96 relation budget, improved entity hits from 36/407 to
+                      80/407 (Precision 14.1% → 31.3%) and compressed candidate prompt tokens by
+                      ~51.3% on a 6.38M-character evaluation set.
+                    </li>
+                    <li>
+                      <strong>Systems Performance:</strong> Rewrote candidate scanning,
+                      co-occurrence counting, and state-index construction in Rust/PyO3, reaching
+                      ~417 ms build time and 144 MB peak RSS on a 5.24M-character corpus.
+                    </li>
+                  </ul>
+                </details>
               </article>
             </div>
           </section>
 
-          <!-- Skills & Honors (EN) -->
-          <section class="cv-section" aria-labelledby="cv-skills">
-            <h2 class="cv-section__label" id="cv-skills">Skills &amp; Honors</h2>
-            <div class="cv-content">
-              <dl class="cv-kv">
-                <div class="cv-kv__row">
+          <!-- Skills (EN) -->
+          <section class="about-section" aria-labelledby="sec-skills">
+            <h2 class="about-section__heading" id="sec-skills">Skills</h2>
+            <div class="about-section__body">
+              <dl class="about-kv">
+                <div class="about-kv__row">
                   <dt>ML &amp; Training</dt>
                   <dd>
-                    Python, PyTorch, NumPy, Matplotlib; hands-on implementation and empirical analysis across tokenization, Transformer blocks, optimization, decoding, LoRA-based SFT, and safety evaluation.
+                    Python, PyTorch, NumPy, Matplotlib — tokenization, Transformer internals,
+                    optimization, decoding, LoRA SFT, and safety evaluation.
                   </dd>
                 </div>
-                <div class="cv-kv__row">
+                <div class="about-kv__row">
                   <dt>Systems &amp; Kernels</dt>
                   <dd>
-                    Linux, Git, tmux, Nsight Systems, PyTorch Memory Profiler; practical experience with Triton FlashAttention implementation/tuning, single-node multi-GPU NCCL / DDP, and Rust / PyO3 extensions.
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>Honors</dt>
-                  <dd>
-                    Provincial First Prize in High School Physics Olympiad; Municipal First Prize in Mathematics Olympiad.
+                    Linux, Git, tmux, Nsight Systems, PyTorch Memory Profiler — Triton
+                    FlashAttention kernels, multi-GPU NCCL / DDP, and Rust / PyO3 extensions.
                   </dd>
                 </div>
               </dl>
@@ -346,283 +502,345 @@ const essayHref = withBase(
           </section>
 
           <!-- Colophon (EN) -->
-          <section class="cv-section" aria-labelledby="cv-colophon">
-            <h2 class="cv-section__label" id="cv-colophon">Colophon</h2>
-            <div class="cv-content">
-              <p class="cv-intro">
-                Statically built with Astro, TypeScript, and Markdown/MDX and hosted on GitHub Pages. Body prose is set in Source Serif 4 paired with Noto Serif SC; headings and interface labels use Inter and Noto Sans SC; code and equations use JetBrains Mono and KaTeX. Every article supports archival A4 PDF export.
+          <section class="about-section about-section--quiet" aria-labelledby="sec-colophon">
+            <h2 class="about-section__heading" id="sec-colophon">Colophon</h2>
+            <div class="about-section__body">
+              <p class="about-colophon">
+                Built with Astro, TypeScript, and Markdown/MDX on GitHub Pages. Set in Source Serif
+                4, Noto Serif SC, Inter, Noto Sans SC, JetBrains Mono, and KaTeX, with archival A4
+                PDF export for every essay.
               </p>
-              <p class="cv-intro">
-                The publication grid and editorial tokens adapt open-source ideas from Distill v2 (Apache-2.0) and Research Article Template (CC-BY-4.0), studying the long-form publishing practices of Anthropic Research and Transformer Circuits. Unless noted otherwise, original text is licensed under{' '}
+              <p class="about-colophon">
+                Editorial layout studies Distill v2 (Apache-2.0), Research Article Template
+                (CC-BY-4.0), Anthropic Research, and Transformer Circuits. Original prose is
+                licensed under{' '}
                 <a href={SITE.defaultLicense.url} target="_blank" rel="noopener noreferrer">
                   CC BY 4.0
                 </a>
-                ; museum cover art (Art Institute of Chicago CC0 open access) and cited figures carry individual attributions. Every article with material AI involvement includes an explicit AI Collaboration Statement.
+                ; museum artworks (Art Institute of Chicago CC0) and cited figures carry individual
+                attributions, and essays with material AI involvement include an explicit AI
+                Collaboration Statement.
               </p>
             </div>
           </section>
         </>
       ) : (
         <>
-          <!-- Overview & Links (ZH) -->
-          <section class="cv-section" aria-labelledby="cv-about">
-            <h2 class="cv-section__label" id="cv-about">简介</h2>
-            <div class="cv-content">
-              <p class="cv-intro">
-                这里是我长期维护的个人 Research Journal，用于沉淀关于语言模型学习机制、底层训练系统与安全对齐的思考与实验记录。2027 年 1 月起加入月之暗面（Kimi）预训练团队实习，欢迎通过邮件或微信（<code>{SITE.author.wechat}</code>）交流研究想法。
-              </p>
-              <dl class="cv-kv" style="margin-top:1.35rem;">
-                <div class="cv-kv__row">
-                  <dt>邮箱</dt>
-                  <dd>
-                    <a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>微信</dt>
-                  <dd>
-                    <button
-                      type="button"
-                      class="inline-copy-btn"
-                      data-copy-text={SITE.author.wechat}
-                      data-copied-label="已复制"
-                      title="点击复制微信号"
+          <!-- Recent (ZH) -->
+          <section class="about-section" aria-labelledby="sec-recent">
+            <h2 class="about-section__heading" id="sec-recent">近期动态</h2>
+            <div class="about-section__body">
+              <ul class="about-timeline">
+                <li class="about-timeline__row">
+                  <span>
+                    加入<strong>月之暗面（Kimi）</strong>预训练团队，担任预训练研究实习生。
+                  </span>
+                  <time datetime="2027-01">2027.01</time>
+                </li>
+                <li class="about-timeline__row">
+                  <span>
+                    发布独立研究长文<a href={essayHref}>《学习何以可能，又何以被设计？》</a>与
+                    <a href={yearEndHref}>《2026 年终总结》</a>。
+                  </span>
+                  <time datetime="2026-12">2026.12</time>
+                </li>
+                <li class="about-timeline__row">
+                  <span>
+                    加入香港大学 NLP 团队担任远程研究助理，先后开展长上下文安全对齐、多轮评测与
+                    Agentic Misalignment 机制研究。
+                  </span>
+                  <time datetime="2026-06">2026.06</time>
+                </li>
+                <li class="about-timeline__row">
+                  <span>
+                    开源长篇写作系统{' '}
+                    <a
+                      href="https://github.com/Hurricane0698/novelwriter"
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      {SITE.author.wechat}
-                    </button>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>GitHub</dt>
-                  <dd>
-                    <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">
-                      github.com/Hurricane0698
-                    </a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>X</dt>
-                  <dd>
-                    <a href={SITE.author.x} target="_blank" rel="noopener noreferrer">
-                      @Isaac_X_YUAN
-                    </a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>小红书</dt>
-                  <dd>
-                    <a href={SITE.author.xiaohongshu} target="_blank" rel="noopener noreferrer">
-                      xhslink.com/o/6RAXJRNvzkj
-                    </a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>社区主页</dt>
-                  <dd>
-                    <a href={SITE.author.linuxdo} target="_blank" rel="noopener noreferrer">
-                      linux.do/u/xyuan_issac
-                    </a>
-                  </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>订阅更新</dt>
-                  <dd>
-                    <a href={withBase('/rss.xml')}>RSS 2.0 Feed（中文）</a>
-                    {' · '}
-                    <a href={withBase('/en/rss.xml')}>RSS 2.0 Feed (EN)</a>
-                  </dd>
-                </div>
-              </dl>
+                      NovelWriter
+                    </a>{' '}
+                    在 GitHub 突破 300+ Stars。
+                  </span>
+                  <time datetime="2026-03">2026.03</time>
+                </li>
+              </ul>
             </div>
           </section>
 
-          <!-- Education (ZH) -->
-          <section class="cv-section" aria-labelledby="cv-edu">
-            <h2 class="cv-section__label" id="cv-edu">教育背景</h2>
-            <div class="cv-content">
-              <div class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">哈尔滨工业大学 · 机器人与智能装备</h3>
-                  <span class="cv-entry__period">2025.09 – 2029.06</span>
+          <!-- Background (ZH) -->
+          <section class="about-section" aria-labelledby="sec-background">
+            <h2 class="about-section__heading" id="sec-background">经历与背景</h2>
+            <div class="about-section__body">
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">月之暗面（Kimi）</h3>
+                  <span class="about-entry__period">2027.01 –</span>
                 </div>
-                <p class="cv-entry__sub">工学本科在读 · Harbin Institute of Technology</p>
-              </div>
-            </div>
-          </section>
-
-          <!-- Research Experience (ZH) -->
-          <section class="cv-section" aria-labelledby="cv-research">
-            <h2 class="cv-section__label" id="cv-research">科研经历</h2>
-            <div class="cv-content">
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">月之暗面（Kimi）· 预训练研究实习生</h3>
-                  <span class="cv-entry__period">2027.01 –</span>
-                </div>
-                <p class="cv-entry__sub">预训练团队 · 2027 年 1 月起</p>
+                <p class="about-entry__sub">预训练研究实习生 · 数据、架构与优化器协同设计</p>
               </article>
 
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">香港大学 NLP 团队 · AI Safety 研究</h3>
-                  <span class="cv-entry__period">2026.06 – 2026.12</span>
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">香港大学 NLP 团队</h3>
+                  <span class="about-entry__period">2026.06 – 2026.12</span>
                 </div>
-                <p class="cv-entry__sub">
-                  博士生指导 · Long-Context LLM Safety &amp; Alignment
+                <p class="about-entry__sub">
+                  远程研究助理（博士生指导）· 安全对齐、基准评测与机制可解释性
                 </p>
-                <ul class="cv-list">
-                  <li>
-                    研究长上下文条件下大语言模型的安全性、越狱攻击与安全对齐泛化问题。
-                  </li>
-                  <li>
-                    基于 <strong>Qwen2.5-7B</strong> 开展 <strong>LoRA-based SFT</strong> 实验，系统考察不同上下文长度与训练数据设计对安全对齐的影响。
-                  </li>
-                  <li>
-                    评估 <strong>Attack Success Rate (ASR)</strong> 与 <strong>Over-refusal</strong> 之间的权衡，分析安全训练产生的非预期拒答与行为偏移。
-                  </li>
-                  <li>
-                    近期研究兴趣延伸至 <strong>Misalignment</strong> 与<strong>可解释性</strong>问题。
-                  </li>
-                </ul>
+                <p class="about-entry__summary">
+                  研究主线从长上下文与多轮安全对齐逐步演进至 Agentic Misalignment
+                  基准审计与机制可解释性，聚焦安全边界失效、评测失真与模型的评测意识（Evaluation
+                  Awareness）。
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>研究细节</span>
+                  </summary>
+                  <ul class="about-list">
+                    <li>
+                      <strong>长上下文安全对齐与策略路由（06 – 09 月）：</strong>基于{' '}
+                      <strong>Qwen2.5-7B-Instruct</strong> 开展 LoRA SFT 与可控{' '}
+                      <code>2K–120K</code> 长上下文诊断，构建{' '}
+                      <code>direct / bounded / refuse</code> 三分类策略数据与双向错误前缀恢复训练
+                      （<code>V7</code>），缓解过拒答与虚构任务退化，并定位固定候选 NLL
+                      与自由生成之间的错位。
+                    </li>
+                    <li>
+                      <strong>多轮公平性与客服安全评测（09 月）：</strong>审计{' '}
+                      <code>FairMT-10K</code> 评分器的拒答关键词捷径并完成 120 段 5 轮迁移诊断
+                      （1,800 条回复），同时调研多轮安全与工具评测基准，设计面向移动客服 Agent
+                      的规则与越权评测方案。
+                    </li>
+                    <li>
+                      <strong>Agentic Misalignment 审计与评测意识诊断（10 – 12 月）：</strong>在{' '}
+                      <code>AM-Bench</code> 上跨多款开源推理模型（735 条轨迹）分析基准区分度与
+                      Judge 敏感性；结合 462 条 CoT 全量审计、<code>Heretic</code> 去拒答对照
+                      （拒答率 100% → 8.3% 而失对齐率几乎不变）与自然化场景改写，排除一般拒答迁移假说，定位沙盒结构穿帮与评测意识。
+                    </li>
+                    <li>
+                      <strong>残差流 Activation Steering 因果验证（12 月）：</strong>在{' '}
+                      <strong>Qwen3-14B</strong> L15–17 残差流提取 <code>Eval vs. Deploy</code>{' '}
+                      方向（held-out AUROC 1.0000），双向干预使高触发场景明确失对齐率单调跃升
+                      6×（6.7% → 13.3% → 40.0%，非合规率达 53.3%），同时工具调用与正常能力保持完好，证实静默评测意识会导致静态模拟基准系统性低估部署风险。
+                    </li>
+                  </ul>
+                </details>
+              </article>
+
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">哈尔滨工业大学</h3>
+                  <span class="about-entry__period">2025.09 – 2029.06</span>
+                </div>
+                <p class="about-entry__sub">
+                  机器人与智能装备 · 工学本科在读 · Harbin Institute of Technology
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>竞赛荣誉</span>
+                  </summary>
+                  <ul class="about-honors">
+                    <li>
+                      <span class="about-honors__tag">物理竞赛</span>
+                      <span>全国中学生物理竞赛省级一等奖</span>
+                    </li>
+                    <li>
+                      <span class="about-honors__tag">数学竞赛</span>
+                      <span>全国高中数学联赛市级一等奖</span>
+                    </li>
+                  </ul>
+                </details>
               </article>
             </div>
           </section>
 
-          <!-- Selected Research Writing (ZH) -->
-          <section class="cv-section" aria-labelledby="cv-writing">
-            <h2 class="cv-section__label" id="cv-writing">独立研究与写作</h2>
-            <div class="cv-content">
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
+          <!-- Selected Work (ZH) -->
+          <section class="about-section" aria-labelledby="sec-work">
+            <h2 class="about-section__heading" id="sec-work">研究与项目</h2>
+            <div class="about-section__body">
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">
                     <a href={essayHref}>《学习何以可能，又何以被设计？》</a>
                   </h3>
-                  <span class="cv-entry__period">2026.12</span>
+                  <span class="about-entry__period">2026.12</span>
                 </div>
-                <p class="cv-entry__sub">
-                  独立研究长文 ·{' '}
+                <p class="about-entry__sub">
+                  独立研究长文 · DOI 10.5281/zenodo.24888383 ·{' '}
                   <a href={essayHref}>在线阅读</a>
                 </p>
-                <ul class="cv-list">
-                  <li>
-                    从有限计算资源下的结构学习、信息压缩与泛化出发，探讨智能系统的学习机制，梳理学习目标、数据分布、表征学习与计算资源之间的结构竞争关系。
-                  </li>
-                  <li>
-                    分析在信息总量不增加的前提下，数据结构与可逆表示变换如何改变有限计算系统对信息的可学习性，并区分「显露结构」与「诱导结构」两类数据设计方向。
-                  </li>
-                  <li>
-                    尝试从统一学习 pipeline 视角串联 Pretraining、SFT、RL、In-context Learning 与 Meta-learning，进一步讨论能力泛化与目标泛化问题。
-                  </li>
-                </ul>
+                <p class="about-entry__summary">
+                  从有限计算资源下的结构学习、信息压缩与泛化出发，在统一学习 pipeline
+                  视角下串联 Pretraining、SFT、RL、ICL 与 Meta-learning。
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>核心论点</span>
+                  </summary>
+                  <ul class="about-list">
+                    <li>
+                      梳理学习目标、数据分布、表征学习与计算资源之间的结构竞争关系。
+                    </li>
+                    <li>
+                      分析在香农信息总量不增加的前提下，数据结构与可逆表示变换如何改变有限计算系统的可学习性，区分「显露结构」与「诱导结构」两类数据设计。
+                    </li>
+                    <li>
+                      围绕能力泛化与目标泛化，连接现代语言模型训练各阶段的底层机制。
+                    </li>
+                  </ul>
+                </details>
               </article>
-            </div>
-          </section>
 
-          <!-- Projects (ZH) -->
-          <section class="cv-section" aria-labelledby="cv-projects">
-            <h2 class="cv-section__label" id="cv-projects">技术与开源项目</h2>
-            <div class="cv-content">
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
-                    Stanford CS336: Language Modeling from Scratch
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">
+                    <a
+                      href="https://github.com/Hurricane0698/TransformerLM-from-scratch"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Stanford CS336: Language Modeling from Scratch
+                    </a>
                   </h3>
-                  <span class="cv-entry__period">2026.05 – 2026.07</span>
+                  <span class="about-entry__period">2026.05 – 2026.07</span>
                 </div>
-                <p class="cv-entry__sub">
-                  Assignment 1 + Assignment 2（至 DDP）·{' '}
+                <p class="about-entry__sub">
+                  B200 / H200 · Triton FlashAttention-2 · Overlapped DDP ·{' '}
                   <a
                     href="https://github.com/Hurricane0698/TransformerLM-from-scratch"
                     target="_blank"
                     rel="noopener noreferrer"
-                    style="white-space:nowrap;"
                   >
-                    Hurricane0698/TransformerLM-from-scratch
+                    GitHub
                   </a>
                 </p>
-                <ul class="cv-list">
-                  <li>
-                    <strong>端到端 TransformerLM 与消融实验（Assignment 1）：</strong>独立手写 BPE tokenizer、RMSNorm、RoPE、Causal MHA、SwiGLU FFN、cross-entropy、AdamW、cosine schedule、gradient clipping 与 <code>np.memmap</code> 数据管线；完成约 17M 参数模型（4L / <code>d_model=512</code>）的学习率 sweep 与结构消融（Pre-Norm / Post-Norm / 无 RMSNorm），在单卡 B200 上训练 TinyStories 约 328M tokens（最佳 val loss 1.3637，约 225k tok/s，GPU 利用率 98–99%），并对比 temperature / top-k / top-p 解码行为。
-                  </li>
-                  <li>
-                    <strong>系统剖析与 FlashAttention-2 Triton 算子（Assignment 2）：</strong>基于 Nsight Systems 与 PyTorch Memory Snapshot 剖析 Small–10B 模型的前/反向 kernel 耗时与 BF16 激活显存（单 Block 1628.8 MiB，其中 softmax 占约 63%）；以 Triton 实现分块 FlashAttention-2 前向与重计算反向 kernel，在 B200 上完成 27 组 <code>(Q_TILE, K_TILE, num_warps)</code> 搜索（<code>N=65536, d=64</code> BF16 causal 下 <code>64×64×8</code> 较朴素 SDPA 提速 9.40×，较 Triton 前向 + <code>torch.compile</code> 反向提速 2.90×）。
-                  </li>
-                  <li>
-                    <strong>分布式数据并行（Assignment 2 · DDP）：</strong>在单机 2/4/6×H200 上评测 1 MiB – 1 GiB NCCL All-Reduce 延迟；依次实现 Naive DDP、Flat-buffer Batched DDP 及基于 <code>post_accumulate_grad_hook</code> 的 Overlapped DDP，将 2×H200 XL 模型单步训练耗时从 739.5 ms 降至 699.2 ms（-5.45%）。
-                  </li>
-                </ul>
+                <p class="about-entry__summary">
+                  从零实现端到端 TransformerLM 训练栈、分块 FlashAttention-2 Triton 算子（B200
+                  前反向较朴素 SDPA 提速 9.40×）及单机多卡 Overlapped DDP。
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>实现与性能基准</span>
+                  </summary>
+                  <ul class="about-list">
+                    <li>
+                      <strong>端到端 TransformerLM 与消融实验（Assignment 1）：</strong>独立手写
+                      BPE tokenizer、RMSNorm、RoPE、Causal MHA、SwiGLU FFN、cross-entropy、AdamW、
+                      cosine schedule、gradient clipping 与 <code>np.memmap</code> 数据管线；完成约
+                      17M 参数模型（4L / <code>d_model=512</code>）的学习率 sweep 与结构消融
+                      （Pre-Norm / Post-Norm / 无 RMSNorm），在单卡 B200 上训练 TinyStories 约 328M
+                      tokens（最佳 val loss 1.3637，约 225k tok/s，GPU 利用率 98–99%），并对比
+                      temperature / top-k / top-p 解码行为。
+                    </li>
+                    <li>
+                      <strong>系统剖析与 FlashAttention-2 Triton 算子（Assignment 2）：</strong>
+                      基于 Nsight Systems 与 PyTorch Memory Snapshot 剖析 Small–10B
+                      模型的前/反向 kernel 耗时与 BF16 激活显存（单 Block 1628.8 MiB，其中 softmax
+                      占约 63%）；以 Triton 实现分块 FlashAttention-2 前向与重计算反向 kernel，在
+                      B200 上完成 27 组 <code>(Q_TILE, K_TILE, num_warps)</code> 搜索（
+                      <code>N=65536, d=64</code> BF16 causal 下 <code>64×64×8</code> 较朴素 SDPA
+                      提速 9.40×，较 Triton 前向 + <code>torch.compile</code> 反向提速 2.90×）。
+                    </li>
+                    <li>
+                      <strong>分布式数据并行（Assignment 2 · DDP）：</strong>在单机 2/4/6×H200 上评测
+                      1 MiB – 1 GiB NCCL All-Reduce 延迟；依次实现 Naive DDP、Flat-buffer Batched
+                      DDP 及基于 <code>post_accumulate_grad_hook</code> 的 Overlapped DDP，将
+                      2×H200 XL 模型单步训练耗时从 739.5 ms 降至 699.2 ms（-5.45%）。
+                    </li>
+                  </ul>
+                </details>
               </article>
 
-              <article class="cv-entry">
-                <div class="cv-entry__head">
-                  <h3 class="cv-entry__title">
-                    NovelWriter：结构化世界模型驱动的长篇小说 AI 写作系统
+              <article class="about-entry">
+                <div class="about-entry__head">
+                  <h3 class="about-entry__title">
+                    <a
+                      href="https://github.com/Hurricane0698/novelwriter"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      NovelWriter
+                    </a>
                   </h3>
-                  <span class="cv-entry__period">2025.12 – 2026.03</span>
+                  <span class="about-entry__period">2025.12 – 2026.03</span>
                 </div>
-                <p class="cv-entry__sub">
-                  独立开源项目 · 300+ GitHub Stars, 60+ Forks ·{' '}
+                <p class="about-entry__sub">
+                  独立开源项目 · 300+ Stars, 60+ Forks · Rust / PyO3 ·{' '}
                   <a
                     href="https://github.com/Hurricane0698/novelwriter"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Hurricane0698/novelwriter
+                    GitHub
                   </a>
                 </p>
-                <ul class="cv-list">
-                  <li>
-                    <strong>结构化记忆与工具链：</strong>针对长文本生成中的上下文遗忘与设定漂移，设计「世界体系—实体—关系」三层结构化外部记忆与动态 context assembly，并实现 Find–Open–Read 风格的按需检索 Agent 工具链。
-                  </li>
-                  <li>
-                    <strong>检索评测与压缩：</strong>基于《三体》《西游记》等 5 部作品构建评测集（4,417 章 / 1,464.6 万字符，标注 407 实体与 465 关系锚点），以 Precision / Recall / NDCG / MRR 量化召回；在 Top-64 实体 / Top-96 关系预算下，实体命中从 36/407 提升至 80/407（Precision 14.1% → 31.3%），在 638 万字符评测集上将候选 prompt token 压缩约 51.3%。
-                  </li>
-                  <li>
-                    <strong>性能优化：</strong>以 Rust / PyO3 重写候选扫描、共现统计与状态索引构建，在 524 万字符样例上实现约 417 ms 耗时与 144 MB Peak RSS。
-                  </li>
-                </ul>
+                <p class="about-entry__summary">
+                  结构化世界模型驱动的长篇小说 AI 写作系统：三层外部记忆、1,464.6
+                  万字检索评测基准，以及 Rust / PyO3 索引引擎。
+                </p>
+                <details class="about-drawer">
+                  <summary class="about-drawer__summary">
+                    <span>架构与评测指标</span>
+                  </summary>
+                  <ul class="about-list">
+                    <li>
+                      <strong>结构化记忆与工具链：</strong>针对长文本生成中的上下文遗忘与设定漂移，
+                      设计「世界体系—实体—关系」三层结构化外部记忆与动态 context assembly，并实现
+                      Find–Open–Read 风格的按需检索 Agent 工具链。
+                    </li>
+                    <li>
+                      <strong>检索评测与压缩：</strong>基于《三体》《西游记》等 5 部作品构建评测集
+                      （4,417 章 / 1,464.6 万字符，标注 407 实体与 465 关系锚点），以 Precision /
+                      Recall / NDCG / MRR 量化召回；在 Top-64 实体 / Top-96 关系预算下，实体命中从
+                      36/407 提升至 80/407（Precision 14.1% → 31.3%），在 638 万字符评测集上将候选
+                      prompt token 压缩约 51.3%。
+                    </li>
+                    <li>
+                      <strong>性能优化：</strong>以 Rust / PyO3 重写候选扫描、共现统计与状态索引构建，
+                      在 524 万字符样例上实现约 417 ms 耗时与 144 MB Peak RSS。
+                    </li>
+                  </ul>
+                </details>
               </article>
             </div>
           </section>
 
-          <!-- Skills & Honors (ZH) -->
-          <section class="cv-section" aria-labelledby="cv-skills">
-            <h2 class="cv-section__label" id="cv-skills">技术能力与荣誉</h2>
-            <div class="cv-content">
-              <dl class="cv-kv">
-                <div class="cv-kv__row">
-                  <dt>编程与深度学习</dt>
+          <!-- Skills (ZH) -->
+          <section class="about-section" aria-labelledby="sec-skills">
+            <h2 class="about-section__heading" id="sec-skills">技术能力</h2>
+            <div class="about-section__body">
+              <dl class="about-kv">
+                <div class="about-kv__row">
+                  <dt>深度学习与训练</dt>
                   <dd>
-                    Python、PyTorch、NumPy、Matplotlib；具备从 tokenizer、Transformer 架构、优化器与解码采样到 LoRA-based SFT 及安全评测闭环的底层实现与实验分析经验。
+                    Python、PyTorch、NumPy、Matplotlib；涵盖 tokenizer、Transformer 架构、优化器与采样解码、LoRA SFT 及安全评测闭环。
                   </dd>
                 </div>
-                <div class="cv-kv__row">
-                  <dt>系统与算子实践</dt>
+                <div class="about-kv__row">
+                  <dt>系统与算子</dt>
                   <dd>
-                    Linux、Git、tmux、Nsight Systems、PyTorch Memory Profiler；具备 Triton FlashAttention 算子实现与调优、单机多卡 NCCL / DDP 分布式训练实践，以及 Rust / PyO3 性能扩展经验。
+                    Linux、Git、tmux、Nsight Systems、PyTorch Memory Profiler；涵盖 Triton FlashAttention 调优、单机多卡 NCCL / DDP 与 Rust / PyO3。
                   </dd>
-                </div>
-                <div class="cv-kv__row">
-                  <dt>竞赛荣誉</dt>
-                  <dd>全国中学生物理竞赛省级一等奖、数学竞赛市级一等奖。</dd>
                 </div>
               </dl>
             </div>
           </section>
 
           <!-- Colophon (ZH) -->
-          <section class="cv-section" aria-labelledby="cv-colophon">
-            <h2 class="cv-section__label" id="cv-colophon">出版与版本说明</h2>
-            <div class="cv-content">
-              <p class="cv-intro">
-                本站基于 Astro、TypeScript 与 Markdown/MDX 静态构建并部署至 GitHub Pages，支持中英双语切换与 A4 归档 PDF 导出。正文排版采用 Source Serif 4 搭配思源宋体（Noto Serif SC），标题与界面采用 Inter 搭配思源黑体（Noto Sans SC），代码与公式采用 JetBrains Mono 与 KaTeX。
+          <section class="about-section about-section--quiet" aria-labelledby="sec-colophon">
+            <h2 class="about-section__heading" id="sec-colophon">版本说明</h2>
+            <div class="about-section__body">
+              <p class="about-colophon">
+                本站基于 Astro、TypeScript 与 Markdown/MDX 静态构建并部署至 GitHub Pages，支持中英双语切换与 A4 归档 PDF 导出。排版采用 Source Serif 4 / 思源宋体、Inter / 思源黑体、JetBrains Mono 与 KaTeX。
               </p>
-              <p class="cv-intro">
-                版式与网格体系参考了 Distill v2（Apache-2.0）、Research Article Template（CC-BY-4.0）以及 Anthropic Research 与 Transformer Circuits 的长文出版实践。除另有说明外，本站原创正文遵循{' '}
+              <p class="about-colophon">
+                版式与网格体系参考 Distill v2（Apache-2.0）、Research Article Template（CC-BY-4.0）以及 Anthropic Research 与 Transformer Circuits 的出版实践。原创正文遵循{' '}
                 <a href={SITE.defaultLicense.url} target="_blank" rel="noopener noreferrer">
                   CC BY 4.0
                 </a>{' '}
-                协议；第三方封面艺术品（含 Art Institute of Chicago CC0 开放馆藏）与论文引用原图均在图注中单独标明出处。每篇有 AI 深度参与写作或推导的文章均在文末附有明确的 AI 协作声明。
+                协议；馆藏封面（Art Institute of Chicago CC0）与引用原图均单独标注出处，凡有 AI 深度参与的文章均附明确协作声明。
               </p>
             </div>
           </section>
@@ -630,4 +848,24 @@ const essayHref = withBase(
       )
     }
   </div>
+
+  <script>
+    // Expand progressive-disclosure drawers automatically when printing / exporting CV to PDF
+    const drawers = Array.from(document.querySelectorAll<HTMLDetailsElement>('.about-drawer'));
+    let openedForPrint: HTMLDetailsElement[] = [];
+
+    window.addEventListener('beforeprint', () => {
+      openedForPrint = drawers.filter((d) => !d.open);
+      openedForPrint.forEach((d) => {
+        d.open = true;
+      });
+    });
+
+    window.addEventListener('afterprint', () => {
+      openedForPrint.forEach((d) => {
+        d.open = false;
+      });
+      openedForPrint = [];
+    });
+  </script>
 </BaseLayout>

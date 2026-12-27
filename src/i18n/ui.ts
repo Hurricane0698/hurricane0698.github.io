@@ -70,7 +70,8 @@ export const UI = {
     home: {
       kicker: '',
       title: '杨俊峰',
-      lead: '哈尔滨工业大学本科在读。这里记录我关于人工智能基础理论、数据与结构学习、语言模型系统，以及技术人文的长文与笔记。',
+      interests: ['技术', '人文哲思', '爱与感受', '商业'],
+      lead: '技术 · 人文哲思 · 爱与感受 · 商业',
       aboutLink: '关于与简历',
       rssLink: '订阅 RSS',
       featuredLabel: '代表作',
@@ -218,7 +219,8 @@ export const UI = {
     home: {
       kicker: '',
       title: 'Junfeng Yang',
-      lead: 'Undergraduate at Harbin Institute of Technology. Long-form essays and notes on foundations of AI, data-centric learning, language model systems, and human judgment.',
+      interests: ['Technology', 'Humanities', 'Love & Feeling', 'Business'],
+      lead: 'Technology · Humanities · Love & Feeling · Business',
       aboutLink: 'About & CV',
       rssLink: 'Subscribe via RSS',
       featuredLabel: 'Featured',

@@ -1,9 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import homeCosmicArt from '../assets/home-blackhole-egan.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleRow from '../components/ArticleRow.astro';
-import { SITE, withBase } from '../consts';
+import RelativisticBlackHole from '../components/RelativisticBlackHole.astro';
+import { withBase } from '../consts';
 import { UI, localePrefix, type Locale } from '../i18n/ui';
 import {
   type ArticleEntry,
@@ -22,7 +22,6 @@ const isEn = lang === 'en';
 const t = UI[lang];
 const prefix = localePrefix(lang);
 const alternateHref = isEn ? '/' : '/en/';
-const rssHref = withBase(isEn ? '/en/rss.xml' : '/rss.xml');
 
 const featured = articles.find((e) => e.data.featured) ?? articles[0];
 const rest = articles.filter((e) => e.id !== featured?.id);
@@ -39,47 +38,26 @@ const hasNote = rest.some((e) => e.data.category === 'note');
   alternateHref={alternateHref}
 >
   <div class="page-shell">
-    <!-- Quiet Editorial Opening with Original Relativistic Copperplate -->
+    <!-- Quiet Frontispiece Opening: Calligraphic Signature + Restrained Themes + Relativistic Black Hole -->
     <section class="home-intro" aria-labelledby="home-title">
       <div class="home-intro__text">
         <h1 class:list={['home-intro__title', isEn ? 'home-intro__title--en' : 'home-intro__title--zh']} id="home-title">
           {t.home.title}
         </h1>
-        <p class="home-intro__lead">{t.home.lead}</p>
-        <p class="home-intro__links">
-          <a href={withBase(`${prefix}/about/`)}>{t.home.aboutLink}</a>
-          <span aria-hidden="true">·</span>
-          <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-          <span aria-hidden="true">·</span>
-          <a href={SITE.author.x} target="_blank" rel="noopener noreferrer">X</a>
-          <span aria-hidden="true">·</span>
-          <a href={SITE.author.xiaohongshu} target="_blank" rel="noopener noreferrer">
-            {isEn ? 'Xiaohongshu' : '小红书'}
-          </a>
-          <span aria-hidden="true">·</span>
-          <a href={rssHref}>{t.home.rssLink}</a>
-          <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            class="inline-copy-btn"
-            data-copy-text={SITE.author.wechat}
-            data-copied-label={isEn ? 'Copied' : '已复制'}
-            title={isEn ? 'Click to copy WeChat ID' : '点击复制微信号'}
-          >
-            {isEn ? `WeChat: ${SITE.author.wechat}` : `微信：${SITE.author.wechat}`}
-          </button>
+        <p class="home-intro__themes" aria-label={t.home.lead}>
+          {
+            t.home.interests.map((item, idx) => (
+              <>
+                {idx > 0 && <span class="home-intro__dot" aria-hidden="true">·</span>}
+                <span>{item}</span>
+              </>
+            ))
+          }
         </p>
       </div>
 
-      <div class="home-intro__art" aria-hidden="true">
-        <Image
-          src={homeCosmicArt}
-          alt=""
-          widths={[360, 560, 760]}
-          sizes="(max-width: 780px) 240px, 340px"
-          loading="eager"
-          fetchpriority="high"
-        />
+      <div class="home-intro__art">
+        <RelativisticBlackHole isEn={isEn} />
       </div>
     </section>
 

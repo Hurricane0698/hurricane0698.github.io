@@ -1,0 +1,920 @@
+---
+import { Image } from 'astro:assets';
+import homeCosmicArt from '../assets/home-blackhole-egan.png';
+
+interface Props {
+  isEn?: boolean;
+}
+
+const { isEn = false } = Astro.props;
+const label = isEn
+  ? 'Relativistic black hole copperplate with silky Keplerian accretion filaments and gravitational lensing'
+  : '广义相对论黑洞铜版画：遵循史瓦西测地线光线偏折与开普勒差速旋转的丝绸吸积云带与星尘';
+---
+
+<div class="bh-plate" data-bh-plate role="img" aria-label={label}>
+  <!-- Static copperplate fallback (instant paint, print, prefers-reduced-motion) -->
+  <Image
+    src={homeCosmicArt}
+    alt=""
+    class="bh-plate__fallback"
+    widths={[360, 560, 760]}
+    sizes="(max-width: 740px) 320px, 324px"
+    loading="eager"
+    fetchpriority="high"
+  />
+  <canvas class="bh-plate__canvas" data-bh-canvas aria-hidden="true"></canvas>
+</div>
+
+<script>
+  /**
+   * Relativistic Copperplate-Silk & Stardust Black Hole Renderer
+   * ----------------------------------------------------------------------------
+   * Aesthetic craft:
+   *  - Harmonizes seamlessly with the journal's warm ivory paper (#faf9f5),
+   *    calligraphic sumi ink (#141413), champagne sandstone gold (#b69152),
+   *    and Prussian slate indigo (#1f3a5c, echoing the ink-koi vortex below).
+   *  - Zero muddy brown shadows, zero polygonal kinks: combines a whisper-soft
+   *    pre-baked relativistic geodesic silk veil with ~1,650 needle-fine
+   *    quadratic-smoothed curved filaments & crystalline Interstellar stardust
+   *    streaks gliding along exact curved Schwarzschild orbits.
+   *
+   * Hardcore astrophysics (geometric units G = c = M = 1):
+   *  1. Exact Schwarzschild null geodesic Binet ODE integrated via 4th-order RK4:
+   *       d²u/dφ² + u = 3 u²,   u(φ) = 1 / r(φ)
+   *     Inverted into an exact monotonic forward-lensing table b_exact(r, φ)
+   *     projecting every orbiting filament simultaneously into:
+   *       - Primary image (n = 0): foreground sweep + tall upper Einstein arch
+   *       - Secondary image (n = 1): graceful under-bent lower arch
+   *  2. Exact relativistic Keplerian differential rotation (prograde a = 0.72):
+   *       Ω(r) = 1 / (r^(3/2) + a)
+   *     Inner golden strands visibly overtake slower outer Prussian-indigo streams.
+   *  3. Exact Luminet (1979) gravitational redshift & Doppler beaming factor:
+   *       g = sqrt(1 - 3 / r) / (1 + Ω(r) * X * sin i)
+   */
+
+  const B_CRIT = 3 * Math.sqrt(3); // 5.1961524227...
+  const SPIN_A = 0.72;
+  const R_IN = 3.85;
+  const R_OUT = 19.6;
+
+  // Sleek Interstellar near-edge-on inclination i = 83.4°
+  const INC_RAD = (83.4 * Math.PI) / 180;
+  const COS_I = Math.cos(INC_RAD);
+  const SIN_I = Math.sin(INC_RAD);
+
+  const NR = 104;
+  const NPHI = 256;
+  const PHI_MAX_LUT = 1.98 * Math.PI;
+  const R_MIN_LUT = R_IN * 0.9;
+  const R_MAX_LUT = R_OUT * 1.04;
+  const INV_R_SPAN = (NR - 1) / (R_MAX_LUT - R_MIN_LUT);
+  const INV_PHI_SPAN = (NPHI - 1) / PHI_MAX_LUT;
+
+  function buildForwardLensingTable(): Float32Array {
+    const NB = 680;
+    const B_MIN = 0.03;
+    const B_MAX = 26.0;
+    const K = 3.35;
+    const S0 = 0.34;
+    const denHi = Math.sinh(K * (1 - S0));
+    const denLo = Math.sinh(K * S0);
+    const aHi = (B_MAX - B_CRIT) / denHi;
+    const aLo = (B_CRIT - B_MIN) / denLo;
+
+    const bGrid = new Float64Array(NB);
+    for (let i = 0; i < NB; i++) {
+      const s = i / (NB - 1);
+      bGrid[i] =
+        s >= S0
+          ? B_CRIT + aHi * Math.sinh(K * (s - S0))
+          : B_CRIT - aLo * Math.sinh(K * (S0 - s));
+    }
+
+    const rSamples = new Float32Array(NPHI * NB);
+    const dPhi = PHI_MAX_LUT / (NPHI - 1);
+    const subSteps = 4;
+    const h = dPhi / subSteps;
+
+    for (let ib = 0; ib < NB; ib++) {
+      const b = bGrid[ib];
+      let u = 0.0;
+      let du = 1.0 / b;
+      let alive = true;
+
+      for (let ip = 0; ip < NPHI; ip++) {
+        if (alive && u > 1e-5 && u < 0.495) {
+          rSamples[ip * NB + ib] = 1.0 / u;
+        }
+        if (ip === NPHI - 1 || !alive) continue;
+
+        for (let k = 0; k < subSteps; k++) {
+          const k1u = du;
+          const k1v = 3.0 * u * u - u;
+
+          const u2 = u + 0.5 * h * k1u;
+          const v2 = du + 0.5 * h * k1v;
+          const k2u = v2;
+          const k2v = 3.0 * u2 * u2 - u2;
+
+          const u3 = u + 0.5 * h * k2u;
+          const v3 = du + 0.5 * h * k2v;
+          const k3u = v3;
+          const k3v = 3.0 * u3 * u3 - u3;
+
+          const u4 = u + h * k3u;
+          const v4 = du + h * k3v;
+          const k4u = v4;
+          const k4v = 3.0 * u4 * u4 - u4;
+
+          u += (h / 6.0) * (k1u + 2.0 * k2u + 2.0 * k3u + k4u);
+          du += (h / 6.0) * (k1v + 2.0 * k2v + 2.0 * k3v + k4v);
+
+          if (u >= 0.5 || (u <= 0.0 && ip > 0)) {
+            alive = false;
+            break;
+          }
+        }
+      }
+    }
+
+    const lut = new Float32Array(NPHI * NR);
+    for (let ip = 1; ip < NPHI; ip++) {
+      const rowOff = ip * NB;
+      let loIdx = 0;
+      while (loIdx < NB && rSamples[rowOff + loIdx] === 0) loIdx++;
+      let hiIdx = NB - 1;
+      while (hiIdx >= loIdx && rSamples[rowOff + hiIdx] === 0) hiIdx--;
+      if (hiIdx <= loIdx) continue;
+
+      let cursor = loIdx;
+      for (let ir = 0; ir < NR; ir++) {
+        const targetR = R_MIN_LUT + (ir / (NR - 1)) * (R_MAX_LUT - R_MIN_LUT);
+        if (targetR < rSamples[rowOff + loIdx]) {
+          lut[ip * NR + ir] = bGrid[loIdx];
+          continue;
+        }
+        if (targetR > rSamples[rowOff + hiIdx]) {
+          lut[ip * NR + ir] = 0;
+          continue;
+        }
+        while (cursor < hiIdx - 1 && rSamples[rowOff + cursor + 1] < targetR) {
+          cursor++;
+        }
+        const rA = rSamples[rowOff + cursor];
+        const rB = rSamples[rowOff + cursor + 1];
+        const frac = rB > rA ? (targetR - rA) / (rB - rA) : 0;
+        lut[ip * NR + ir] = bGrid[cursor] + frac * (bGrid[cursor + 1] - bGrid[cursor]);
+      }
+    }
+
+    return lut;
+  }
+
+  let sharedLut: Float32Array | null = null;
+  function getForwardLut(): Float32Array {
+    if (!sharedLut) sharedLut = buildForwardLensingTable();
+    return sharedLut;
+  }
+
+  function lookupImpactB(lut: Float32Array, r: number, phi: number): number {
+    const fr = (r - R_MIN_LUT) * INV_R_SPAN;
+    const fp = phi * INV_PHI_SPAN;
+    if (fr < 0 || fr >= NR - 1 || fp < 1 || fp >= NPHI - 1) return 0;
+    const ir = fr | 0;
+    const ip = fp | 0;
+    const dr = fr - ir;
+    const dp = fp - ip;
+    const idx0 = ip * NR + ir;
+    const idx1 = idx0 + NR;
+    const b00 = lut[idx0];
+    const b10 = lut[idx0 + 1];
+    const b01 = lut[idx1];
+    const b11 = lut[idx1 + 1];
+    if (b00 === 0 || b10 === 0 || b01 === 0 || b11 === 0) return 0;
+    const top = b00 + dr * (b10 - b00);
+    const bot = b01 + dr * (b11 - b01);
+    return top + dp * (bot - top);
+  }
+
+  function projectDiskPoint(
+    lut: Float32Array,
+    r: number,
+    ang: number,
+    isSecondary: boolean,
+    cx: number,
+    cy: number,
+    scale: number,
+  ): [number, number] | null {
+    const px = Math.cos(ang);
+    const sinAng = Math.sin(ang);
+    const py = -sinAng * COS_I;
+    const pz = sinAng * SIN_I;
+
+    const rScreen = Math.hypot(px, py);
+    if (rScreen < 1e-5) return null;
+
+    const phi0 = Math.acos(Math.max(-1, Math.min(1, pz)));
+    const phiGeo = isSecondary ? Math.PI * 2 - phi0 : phi0;
+    const b = lookupImpactB(lut, r, phiGeo);
+    if (b <= 0) return null;
+
+    const sign = isSecondary ? -1 : 1;
+    const wx = (sign * px * b) / rScreen;
+    const wy = (sign * py * b) / rScreen;
+    return [cx + wx * scale, cy - wy * scale];
+  }
+
+  function createRng(seed: number) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  interface Filament {
+    r: number;
+    rn: number;
+    phi0: number;
+    arcLen: number;
+    omega: number;
+    weight: number;
+    hasSecondary: boolean;
+    isCrest: boolean;
+    isSpark: boolean;
+    spiralDrift: number;
+  }
+
+  function buildFilaments(): Filament[] {
+    const rand = createRng(20261227);
+    const list: Filament[] = [];
+
+    // 1) 760 needle-fine silky curved copperplate orbital filaments
+    for (let i = 0; i < 760; i++) {
+      const u = rand();
+      const rn = Math.pow(u, 1.18);
+      const r = R_IN + rn * (R_OUT - R_IN);
+      const omega = 1.0 / (Math.pow(r, 1.5) + SPIN_A);
+      const isInner = rn < 0.44;
+      const isCrest = isInner && rand() < 0.36;
+
+      list.push({
+        r,
+        rn,
+        phi0: rand() * Math.PI * 2,
+        arcLen: (isInner ? 0.36 : 0.28) + rand() * (isInner ? 0.62 : 0.48),
+        omega,
+        weight: 0.38 + rand() * 0.62,
+        hasSecondary: rn < 0.84 && rand() < 0.72,
+        isCrest,
+        isSpark: false,
+        spiralDrift: (rand() - 0.5) * 0.08,
+      });
+    }
+
+    // 2) 920 fine crystalline stardust streaks (makes Keplerian shear immediately visible!)
+    for (let i = 0; i < 920; i++) {
+      const u = rand();
+      const rn = Math.pow(u, 1.12);
+      const r = R_IN + rn * (R_OUT - R_IN);
+      const omega = 1.0 / (Math.pow(r, 1.5) + SPIN_A);
+      const isCrest = rn < 0.52 && rand() < 0.44;
+
+      list.push({
+        r,
+        rn,
+        phi0: rand() * Math.PI * 2,
+        arcLen: 0.045 + rand() * 0.11,
+        omega,
+        weight: 0.42 + rand() * 0.58,
+        hasSecondary: rn < 0.76 && rand() < 0.52,
+        isCrest,
+        isSpark: true,
+        spiralDrift: (rand() - 0.5) * 0.04,
+      });
+    }
+
+    return list;
+  }
+
+  /**
+   * Draw a mathematically smooth quadratic spline through projected points,
+   * breaking cleanly if consecutive points ever jump across a branch boundary.
+   */
+  function strokeSmoothChain(
+    path: Path2D,
+    ptsX: Float64Array,
+    ptsY: Float64Array,
+    count: number,
+    maxJumpSq: number,
+  ) {
+    if (count < 2) return;
+    let started = false;
+    for (let i = 0; i < count; i++) {
+      const x = ptsX[i];
+      const y = ptsY[i];
+      if (!started) {
+        path.moveTo(x, y);
+        started = true;
+        continue;
+      }
+      const dx = x - ptsX[i - 1];
+      const dy = y - ptsY[i - 1];
+      if (dx * dx + dy * dy > maxJumpSq) {
+        path.moveTo(x, y);
+        continue;
+      }
+      if (i < count - 1) {
+        const nx = ptsX[i + 1];
+        const ny = ptsY[i + 1];
+        const ndx = nx - x;
+        const ndy = ny - y;
+        if (ndx * ndx + ndy * ndy > maxJumpSq) {
+          path.lineTo(x, y);
+        } else {
+          path.quadraticCurveTo(x, y, (x + nx) * 0.5, (y + ny) * 0.5);
+        }
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+  }
+
+  /**
+   * Pre-bake whisper-light static geodesic copperplate silk veil + exact outer
+   * deflected Schwarzschild null-geodesic hairlines. This gives the delicate
+   * gossamer cloud depth behind our 1,680 moving filaments with ZERO muddy dark blob.
+   */
+  function buildBackdropVeil(
+    lut: Float32Array,
+    w: number,
+    h: number,
+    cx: number,
+    cy: number,
+    scale: number,
+    dpr: number,
+  ): { backVeil: HTMLCanvasElement; frontVeil: HTMLCanvasElement } {
+    const backVeil = document.createElement('canvas');
+    backVeil.width = w;
+    backVeil.height = h;
+    const bCtx = backVeil.getContext('2d');
+
+    const frontVeil = document.createElement('canvas');
+    frontVeil.width = w;
+    frontVeil.height = h;
+    const fCtx = frontVeil.getContext('2d');
+
+    if (!bCtx || !fCtx) return { backVeil, frontVeil };
+
+    // 1) Faint exact outer Schwarzschild deflected null-geodesic hairlines (4 curves top & bottom)
+    const impactParams = [13.2, 15.1, 17.4, 19.8];
+    const opacities = [0.18, 0.13, 0.085, 0.05];
+    bCtx.lineCap = 'round';
+    for (let idx = 0; idx < impactParams.length; idx++) {
+      const b = impactParams[idx];
+      const pts: [number, number][] = [];
+      let u = 1e-4;
+      let du = 1.0 / b;
+      const dPhi = 0.015;
+      for (let step = 0; step < 320; step++) {
+        const phi = step * dPhi;
+        if (u > 1e-4) {
+          const r = 1.0 / u;
+          if (r < 25.0) pts.push([r * Math.cos(phi - 0.02), r * Math.sin(phi - 0.02)]);
+        }
+        const k1u = du;
+        const k1v = 3 * u * u - u;
+        const u2 = u + 0.5 * dPhi * k1u;
+        const v2 = du + 0.5 * dPhi * k1v;
+        const k2u = v2;
+        const k2v = 3 * u2 * u2 - u2;
+        const u3 = u + 0.5 * dPhi * k2u;
+        const v3 = du + 0.5 * dPhi * k2v;
+        const k3u = v3;
+        const k3v = 3 * u3 * u3 - u3;
+        const u4 = u + dPhi * k3u;
+        const v4 = du + dPhi * k3v;
+        const k4u = v4;
+        const k4v = 3 * u4 * u4 - u4;
+        u += (dPhi / 6) * (k1u + 2 * k2u + 2 * k3u + k4u);
+        du += (dPhi / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+        if (u <= 0 && step > 10) break;
+      }
+      if (pts.length < 4) continue;
+      for (const signY of [-1, 1]) {
+        const grad = bCtx.createLinearGradient(cx - 19 * scale, cy, cx + 19 * scale, cy);
+        const op = opacities[idx];
+        grad.addColorStop(0.0, 'rgba(94, 93, 89, 0)');
+        grad.addColorStop(0.25, `rgba(94, 93, 89, ${op * 0.7})`);
+        grad.addColorStop(0.5, `rgba(94, 93, 89, ${op})`);
+        grad.addColorStop(0.75, `rgba(94, 93, 89, ${op * 0.7})`);
+        grad.addColorStop(1.0, 'rgba(94, 93, 89, 0)');
+        bCtx.strokeStyle = grad;
+        bCtx.lineWidth = 0.55 * dpr;
+        bCtx.beginPath();
+        for (let j = 0; j < pts.length; j++) {
+          const sx = cx + pts[j][0] * scale;
+          const sy = cy + signY * pts[j][1] * scale;
+          if (j === 0) bCtx.moveTo(sx, sy);
+          else bCtx.lineTo(sx, sy);
+        }
+        bCtx.stroke();
+      }
+    }
+
+    // 2) Feather-light continuous geodesic silk wash across the exact lensed disk geometry
+    //    (gives creamy ivory-gold inner luminosity & soft Prussian outer cloud body)
+    const rings = 46;
+    const steps = 96;
+    const maxJumpSq = (3.2 * scale) ** 2;
+    const tmpX = new Float64Array(steps + 1);
+    const tmpY = new Float64Array(steps + 1);
+
+    for (let ir = 0; ir < rings; ir++) {
+      const rn = ir / (rings - 1);
+      const r = R_IN + rn * (R_OUT - R_IN);
+      const fadeIn = Math.min(1, rn / 0.14);
+      const fadeOut = Math.min(1, (1 - rn) / 0.24);
+      const env = fadeIn * fadeOut;
+
+      // Clean chromatic transition: luminous pale champagne gold -> soft warm stone -> Prussian slate mist
+      let strokeRgb: string;
+      let baseAlpha: number;
+      if (rn < 0.45) {
+        strokeRgb = '218, 188, 126';
+        baseAlpha = 0.15 * env;
+      } else if (rn < 0.68) {
+        strokeRgb = '176, 158, 128';
+        baseAlpha = 0.105 * env;
+      } else {
+        strokeRgb = '58, 86, 116';
+        baseAlpha = 0.115 * env;
+      }
+
+      const drawHalf = (
+        ctx: CanvasRenderingContext2D,
+        angStart: number,
+        angEnd: number,
+        isSec: boolean,
+        alphaScale: number,
+      ) => {
+        let count = 0;
+        for (let s = 0; s <= steps; s++) {
+          const ang = angStart + (s / steps) * (angEnd - angStart);
+          const pt = projectDiskPoint(lut, r, ang, isSec, cx, cy, scale);
+          if (!pt) continue;
+          tmpX[count] = pt[0];
+          tmpY[count] = pt[1];
+          count++;
+        }
+        if (count < 2) return;
+        const p = new Path2D();
+        strokeSmoothChain(p, tmpX, tmpY, count, maxJumpSq);
+        // Subtle left-to-right Doppler warmth gradient across the silk wash
+        const grad = ctx.createLinearGradient(cx - 16 * scale, cy, cx + 16 * scale, cy);
+        const aL = baseAlpha * alphaScale * 1.25;
+        const aR = baseAlpha * alphaScale * 0.72;
+        grad.addColorStop(0.0, `rgba(${strokeRgb}, ${aL.toFixed(4)})`);
+        grad.addColorStop(0.55, `rgba(${strokeRgb}, ${(baseAlpha * alphaScale).toFixed(4)})`);
+        grad.addColorStop(1.0, `rgba(${strokeRgb}, ${aR.toFixed(4)})`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = Math.max(1.2, 0.58 * scale);
+        ctx.lineCap = 'round';
+        ctx.stroke(p);
+      };
+
+      // Back half (upper Einstein arch, φ ∈ [-π, 0])
+      drawHalf(bCtx, -Math.PI + 0.02, -0.02, false, 1.0);
+      // Secondary image (lower lensed arch)
+      if (rn < 0.88) {
+        drawHalf(bCtx, -Math.PI + 0.04, -0.04, true, 0.88);
+      }
+      // Front half (foreground equatorial ribbon, φ ∈ [0, π])
+      drawHalf(fCtx, 0.02, Math.PI - 0.02, false, 1.15);
+    }
+
+    return { backVeil, frontVeil };
+  }
+
+  /**
+   * Pre-bake velvety mezzotint-stippled Event Horizon Shadow + blazing crisp
+   * double-hairline champagne-ivory Photon Ring (b_c = 3√3 M).
+   */
+  function buildShadowSprite(
+    w: number,
+    h: number,
+    cx: number,
+    cy: number,
+    scale: number,
+    dpr: number,
+  ): HTMLCanvasElement {
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const ctx = off.getContext('2d');
+    if (!ctx) return off;
+
+    const rShadow = B_CRIT * scale;
+
+    // 1) Crisp golden-ivory photon-sphere glow hugging exact b_c
+    const halo = ctx.createRadialGradient(
+      cx - rShadow * 0.14,
+      cy,
+      rShadow * 0.94,
+      cx,
+      cy,
+      rShadow * 1.22,
+    );
+    halo.addColorStop(0.0, 'rgba(255, 250, 238, 0.94)');
+    halo.addColorStop(0.24, 'rgba(222, 188, 122, 0.48)');
+    halo.addColorStop(0.62, 'rgba(182, 145, 82, 0.10)');
+    halo.addColorStop(1.0, 'rgba(182, 145, 82, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rShadow * 1.22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2) Velvety deep sumi-ink Event Horizon Shadow
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, rShadow, 0, Math.PI * 2);
+    ctx.clip();
+
+    const abyssGrad = ctx.createRadialGradient(
+      cx - rShadow * 0.16,
+      cy - rShadow * 0.12,
+      rShadow * 0.06,
+      cx,
+      cy,
+      rShadow * 1.02,
+    );
+    abyssGrad.addColorStop(0.0, '#0e0e0f');
+    abyssGrad.addColorStop(0.78, '#131312');
+    abyssGrad.addColorStop(1.0, '#1c1b18');
+    ctx.fillStyle = abyssGrad;
+    ctx.fillRect(cx - rShadow - 2, cy - rShadow - 2, rShadow * 2 + 4, rShadow * 2 + 4);
+
+    // Subtle fine copperplate mezzotint grain inside the black hole shadow
+    const rand = createRng(9973);
+    ctx.fillStyle = 'rgba(250, 249, 245, 0.065)';
+    const dotSize = Math.max(0.8, 0.55 * dpr);
+    for (let i = 0; i < 600; i++) {
+      const ang = rand() * Math.PI * 2;
+      const rad = Math.sqrt(rand()) * (rShadow * 0.95);
+      ctx.fillRect(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, dotSize, dotSize);
+    }
+    ctx.restore();
+
+    // 3) Razor-sharp n = 2 critical Photon Ring (brighter on approaching left!)
+    const ringGrad = ctx.createLinearGradient(cx - rShadow, cy, cx + rShadow, cy);
+    ringGrad.addColorStop(0.0, 'rgba(255, 251, 239, 0.96)');
+    ringGrad.addColorStop(0.45, 'rgba(232, 204, 148, 0.80)');
+    ringGrad.addColorStop(1.0, 'rgba(182, 145, 82, 0.48)');
+
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 1.0 * dpr;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rShadow - 0.45 * dpr, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Whisper-fine inner n = 2 echo ring (echoing home-blackhole-egan.png)
+    const echoGrad = ctx.createLinearGradient(cx - rShadow, cy, cx + rShadow, cy);
+    echoGrad.addColorStop(0.0, 'rgba(250, 242, 222, 0.72)');
+    echoGrad.addColorStop(0.5, 'rgba(210, 184, 134, 0.42)');
+    echoGrad.addColorStop(1.0, 'rgba(166, 152, 126, 0.24)');
+
+    ctx.strokeStyle = echoGrad;
+    ctx.lineWidth = 0.6 * dpr;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rShadow * 0.918, 0, Math.PI * 2);
+    ctx.stroke();
+
+    return off;
+  }
+
+  interface StrokeBucket {
+    style: string;
+    width: number;
+    path: Path2D;
+  }
+
+  // Ultra-fine copperplate-needle widths (0.36–0.85 * dpr) -> silky engraving precision!
+  function createPaletteBuckets(dpr: number): StrokeBucket[] {
+    return [
+      // 0: Radiant pale ivory-gold highlight silk (approaching inner crests & foreground gleam)
+      { style: 'rgba(255, 249, 234, 0.88)', width: 0.68 * dpr, path: new Path2D() },
+      // 1: Luminous champagne gold (approaching inner-to-mid streams)
+      { style: 'rgba(218, 180, 108, 0.68)', width: 0.56 * dpr, path: new Path2D() },
+      // 2: Brushed sandstone gold (--accent-dune)
+      { style: 'rgba(182, 145, 82, 0.56)', width: 0.48 * dpr, path: new Path2D() },
+      // 3: Deep dry antique gold (--accent-dune-ink, engraved inner filament)
+      { style: 'rgba(147, 112, 53, 0.48)', width: 0.44 * dpr, path: new Path2D() },
+      // 4: Warm stone transition silk
+      { style: 'rgba(162, 146, 120, 0.36)', width: 0.42 * dpr, path: new Path2D() },
+      // 5: Prussian indigo (--accent-indigo, crisp outer cloud streams matching ink koi!)
+      { style: 'rgba(31, 58, 92, 0.54)', width: 0.48 * dpr, path: new Path2D() },
+      // 6: Luminous slate indigo (mid-outer stratiform wisps)
+      { style: 'rgba(62, 90, 120, 0.38)', width: 0.42 * dpr, path: new Path2D() },
+      // 7: Soft Prussian mist (feathered gossamer outer rim)
+      { style: 'rgba(104, 124, 146, 0.22)', width: 0.36 * dpr, path: new Path2D() },
+      // 8: Razor-fine sumi-graphite copperplate drypoint needle
+      { style: 'rgba(26, 27, 29, 0.34)', width: 0.36 * dpr, path: new Path2D() },
+      // 9: Crisp incandescent ivory-gold stardust spark (high-g left limb glints)
+      { style: 'rgba(255, 250, 236, 0.94)', width: 0.84 * dpr, path: new Path2D() },
+      // 10: Brushed champagne stardust streak
+      { style: 'rgba(204, 162, 88, 0.78)', width: 0.72 * dpr, path: new Path2D() },
+      // 11: Crisp Prussian-indigo outer stardust streak
+      { style: 'rgba(34, 62, 96, 0.58)', width: 0.62 * dpr, path: new Path2D() },
+    ];
+  }
+
+  function initBlackHole(plate: HTMLElement) {
+    const canvas = plate.querySelector<HTMLCanvasElement>('[data-bh-canvas]');
+    if (!canvas) return;
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const lut = getForwardLut();
+    const filaments = buildFilaments();
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let cx = 0;
+    let cy = 0;
+    let scale = 1;
+    let backVeil: HTMLCanvasElement | null = null;
+    let frontVeil: HTMLCanvasElement | null = null;
+    let shadowSprite: HTMLCanvasElement | null = null;
+
+    const resize = () => {
+      const rect = plate.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nw = Math.round(rect.width * dpr);
+      const nh = Math.round(rect.height * dpr);
+      if (nw === w && nh === h) return;
+
+      w = nw;
+      h = nh;
+      canvas.width = w;
+      canvas.height = h;
+
+      // Balanced airy framing with generous top & bottom headroom
+      scale = Math.min(w / 42.5, h / 26.8);
+      cx = w * 0.5;
+      cy = h * 0.518;
+
+      const veils = buildBackdropVeil(lut, w, h, cx, cy, scale, dpr);
+      backVeil = veils.backVeil;
+      frontVeil = veils.frontVeil;
+      shadowSprite = buildShadowSprite(w, h, cx, cy, scale, dpr);
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(plate);
+
+    // Reusable buffers for smooth quadratic-curved filament projection
+    const MAX_PTS = 18;
+    const ptsX = new Float64Array(MAX_PTS);
+    const ptsY = new Float64Array(MAX_PTS);
+
+    function appendCurvedArc(
+      path: Path2D,
+      rBase: number,
+      spiralDrift: number,
+      phiStart: number,
+      arcLen: number,
+      segs: number,
+      isSecondary: boolean,
+      wantFrontOnly: boolean,
+      wantBackOnly: boolean,
+      maxJumpSq: number,
+    ) {
+      let count = 0;
+      for (let s = 0; s <= segs; s++) {
+        const frac = s / segs;
+        const ang = phiStart - frac * arcLen;
+        const sinAng = Math.sin(ang);
+
+        // Strictly split across equatorial horizon line so front never bleeds into back or jumps
+        if (wantFrontOnly && sinAng <= 0.005) {
+          if (count >= 2) strokeSmoothChain(path, ptsX, ptsY, count, maxJumpSq);
+          count = 0;
+          continue;
+        }
+        if (wantBackOnly && sinAng >= -0.005) {
+          if (count >= 2) strokeSmoothChain(path, ptsX, ptsY, count, maxJumpSq);
+          count = 0;
+          continue;
+        }
+
+        const r = rBase + (frac - 0.5) * spiralDrift;
+        const pt = projectDiskPoint(lut, r, ang, isSecondary, cx, cy, scale);
+        if (!pt) {
+          if (count >= 2) strokeSmoothChain(path, ptsX, ptsY, count, maxJumpSq);
+          count = 0;
+          continue;
+        }
+
+        ptsX[count] = pt[0];
+        ptsY[count] = pt[1];
+        count++;
+      }
+
+      if (count >= 2) strokeSmoothChain(path, ptsX, ptsY, count, maxJumpSq);
+    }
+
+    function pickBucketIndex(f: Filament, worldX: number, isFront: boolean): number {
+      const gDenom = Math.max(0.42, 1.0 + f.omega * worldX * SIN_I);
+      const g = Math.sqrt(Math.max(0.15, 1.0 - 3.0 / f.r)) / gDenom;
+
+      if (f.isSpark) {
+        if (f.rn < 0.48 && (g > 1.05 || (isFront && Math.abs(worldX) < B_CRIT * 1.15))) {
+          return f.isCrest ? 9 : 10;
+        }
+        if (f.rn < 0.58) return 10;
+        return 11;
+      }
+
+      // Luminous inner foreground threads gleaming against the pitch-black abyss
+      if (isFront && Math.abs(worldX) < B_CRIT * 1.1 && f.rn < 0.56) {
+        return f.isCrest || g > 1.03 ? 0 : 1;
+      }
+
+      if (f.rn < 0.36) {
+        if (f.isCrest && g > 0.96) return 0;
+        return g > 1.0 ? 1 : 2;
+      }
+
+      if (f.rn < 0.60) {
+        if (g > 1.08) return 1;
+        if (f.weight > 0.80) return 8;
+        return g > 0.94 ? 2 : 3;
+      }
+
+      if (f.rn < 0.80) {
+        if (f.weight > 0.84) return 8;
+        return g > 0.95 ? 5 : 6;
+      }
+
+      return f.weight > 0.60 ? 6 : 7;
+    }
+
+    let rafId = 0;
+    let visible = true;
+    const t0 = performance.now();
+    let readyRevealed = false;
+
+    const render = (now: number) => {
+      if (!visible) {
+        rafId = 0;
+        return;
+      }
+      if (w < 10 || h < 10) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
+
+      const elapsed = (now - t0) * 0.001;
+      const timeScaled = elapsed * 2.4;
+      const maxJumpSq = (2.8 * scale) ** 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1) Whisper-light back silk veil + exact outer asymptotic Schwarzschild hairlines
+      if (backVeil) ctx.drawImage(backVeil, 0, 0);
+
+      const backBuckets = createPaletteBuckets(dpr);
+      const frontBuckets = createPaletteBuckets(dpr);
+
+      for (let i = 0; i < filaments.length; i++) {
+        const f = filaments[i];
+        const phiNow = f.phi0 - f.omega * timeScaled;
+        const midAng = phiNow - 0.5 * f.arcLen;
+        const cosMid = Math.cos(midAng);
+        const approxX = cosMid * f.r;
+        const segs = f.isSpark ? 4 : 14;
+
+        // Check whether arc spans front, back, or crosses the horizon line
+        const sinStart = Math.sin(phiNow);
+        const sinEnd = Math.sin(phiNow - f.arcLen);
+        const touchesFront = sinStart > 0 || sinEnd > 0 || Math.sin(midAng) > 0;
+        const touchesBack = sinStart < 0 || sinEnd < 0 || Math.sin(midAng) < 0;
+
+        if (touchesBack) {
+          const bIdx = pickBucketIndex(f, approxX, false);
+          appendCurvedArc(
+            backBuckets[bIdx].path,
+            f.r,
+            f.spiralDrift,
+            phiNow,
+            f.arcLen,
+            segs,
+            false,
+            false,
+            true,
+            maxJumpSq,
+          );
+
+          // Secondary lensed image (n = 1: graceful lower arch beneath black hole)
+          if (f.hasSecondary) {
+            const secIdx = pickBucketIndex(f, -approxX * 0.7, false);
+            appendCurvedArc(
+              backBuckets[secIdx].path,
+              f.r,
+              f.spiralDrift,
+              phiNow,
+              f.arcLen * 0.94,
+              f.isSpark ? 3 : 12,
+              true,
+              false,
+              true,
+              maxJumpSq,
+            );
+          }
+        }
+
+        if (touchesFront) {
+          const fIdx = pickBucketIndex(f, approxX, true);
+          appendCurvedArc(
+            frontBuckets[fIdx].path,
+            f.r,
+            f.spiralDrift,
+            phiNow,
+            f.arcLen,
+            segs,
+            false,
+            true,
+            false,
+            maxJumpSq,
+          );
+        }
+      }
+
+      // 2) Draw back upper Einstein arch + secondary lower lensed arch (BEHIND shadow)
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let b = backBuckets.length - 1; b >= 0; b--) {
+        const bk = backBuckets[b];
+        ctx.strokeStyle = bk.style;
+        ctx.lineWidth = bk.width;
+        ctx.stroke(bk.path);
+      }
+
+      // 3) Draw velvety mezzotint-stippled Event Horizon Shadow + Razor-Sharp Photon Ring
+      if (shadowSprite) ctx.drawImage(shadowSprite, 0, 0);
+
+      // 4) Draw feather-light foreground silk veil sweeping smoothly across the dark shadow
+      if (frontVeil) ctx.drawImage(frontVeil, 0, 0);
+
+      // 5) Draw foreground equatorial silky filaments & sparkling stardust IN FRONT OF shadow
+      for (let b = frontBuckets.length - 1; b >= 0; b--) {
+        const bk = frontBuckets[b];
+        ctx.strokeStyle = bk.style;
+        ctx.lineWidth = bk.width;
+        ctx.stroke(bk.path);
+      }
+
+      if (!readyRevealed) {
+        readyRevealed = true;
+        plate.classList.add('is-live');
+      }
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+        if (visible && !rafId) {
+          rafId = requestAnimationFrame(render);
+        }
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(plate);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        visible = false;
+      } else {
+        visible = true;
+        if (!rafId) rafId = requestAnimationFrame(render);
+      }
+    });
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-bh-plate]').forEach(initBlackHole);
+</script>
